@@ -265,7 +265,8 @@ def route(q, model=None, limit=10, per_page=2, trace=False):
 def trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, keyword_list, sem, added, sem_blocked, secs, defs):
     """One entry per library section, in index order: how far it got in each branch of one route call.
     kw_score is the score the keyword ranking sorts by (BM25 times the kind's weight); kw_rank its 1-based place among
-    sections scoring above 0. kw_loss: picked (in the keyword-and-topic list, or added as a definition), topic_fill
+    sections scoring above 0. kw_loss: picked (in the keyword-and-topic list, or added as a definition), topic_limit
+    (named by a matched topic, cut because the topic sections alone passed the list's limit), topic_fill
     (one of the keyword picks, cut when topic sections filled the list), keyword_page_cap (reached by the keyword
     picks but its page already had its share), keyword_cut (ranked, never reached), no_keyword_score.
     similarity and meaning_rank (1-based over every section, by similarity) are null when meaning matching did not run.
@@ -285,6 +286,8 @@ def trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, keyword_list, 
         i = r["id"]
         if i in listed or i in def_ids:
             kw_loss = "picked"
+        elif i in mapped_ids:
+            kw_loss = "topic_limit"
         elif i in kw_set:
             kw_loss = "topic_fill"
         elif i in kw_capped:

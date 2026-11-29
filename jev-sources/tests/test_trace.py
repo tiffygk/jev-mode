@@ -1,13 +1,13 @@
 """Trace mode: route.route(..., trace=True) and jev.bundle(..., trace=True) record how far every library section got,
 and change nothing else. The cases are real questions on the dated library copy the eval runs on."""
-import json, os, sys
+import json, os, subprocess, sys
 import pytest
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(CODE, "scripts")
 TRIAL = os.path.expanduser("~/.claude/jev-sources-trials/library-2026-11-29")
-pytestmark = pytest.mark.skipif(not os.path.exists(os.path.join(TRIAL, "sections.jsonl")),
-                                reason="no dated library copy at " + TRIAL)
+needs_trial = pytest.mark.skipif(not os.path.exists(os.path.join(TRIAL, "sections.jsonl")),
+                                 reason="no dated library copy at " + TRIAL)
 QUESTIONS = [p["q"] for f in ("paraphrases.json", "release_questions.json")
              for p in json.load(open(os.path.join(CODE, "tests", f), encoding="utf-8"))]
 FIELDS = {"id", "kw_score", "kw_rank", "kw_loss", "similarity", "meaning_rank", "meaning_loss", "topic_hit", "depth"}
@@ -31,6 +31,7 @@ def entries(res):
     return {e["id"]: e for e in tr}
 
 
+@needs_trial
 def test_trace_leaves_output_unchanged(mods):
     route, jev = mods
     for q in QUESTIONS:
@@ -43,6 +44,7 @@ def test_trace_leaves_output_unchanged(mods):
         assert json.dumps(bp) == json.dumps({k: v for k, v in bt.items() if k != "trace"}), q
 
 
+@needs_trial
 def test_two_branches_recorded(mods):
     """A section the keyword cut and the meaning floor both stop: rank 9 by keywords, similarity 0.31."""
     route, _ = mods
@@ -60,6 +62,7 @@ def test_two_branches_recorded(mods):
     assert zero and all(x["kw_rank"] is None and x["kw_loss"] == "no_keyword_score" for x in zero)
 
 
+@needs_trial
 def test_topic_fill_recorded(mods):
     """A keyword pick cut when the topic sections filled the list."""
     route, _ = mods
@@ -71,6 +74,7 @@ def test_topic_fill_recorded(mods):
     assert all(x["kw_loss"] == "picked" for x in tr.values() if x["topic_hit"] and x["depth"])
 
 
+@needs_trial
 def test_page_cap_both_branches(mods):
     """The 2-per-page limit, at the keyword picks and again at meaning matching."""
     route, _ = mods
@@ -81,6 +85,62 @@ def test_page_cap_both_branches(mods):
     assert m["meaning_loss"] == "meaning_page_cap" and m["similarity"] >= route.SEM_FLOOR and m["depth"] is None
 
 
+@needs_trial
+@needs_trial
+def test_topic_limit_recorded(mods):
+    """A section a matched topic named, cut because the topic sections alone passed the 10-section limit."""
+    route, _ = mods
+    res = route.route("How much cheaper and faster is it to bundle 13 questions in one request versus calling 13 times?", trace=True)
+    tr = entries(res)
+    assert sum(e["topic_hit"] for e in tr.values()) > 10
+    e = tr["docs/primitives#8"]
+    assert e["topic_hit"] and e["kw_loss"] == "topic_limit" and e["depth"] is None
+
+
+PAGES = {  # an invented library: one question, "widget too large", reaches every keyword label
+    "docs/models.md": "# Models\n\nversions listed\n## Context length\n\nwindow\n## Long context\n\nlong\n",
+    "docs/model-jaggedness.md": "# Jaggedness\n\nuneven\n",
+    "docs/primitives.md": "# How many questions you can ask\n\nsome\n",
+    "docs/wmany.md": "# Wa\n\nwidget widget widget\n# Wb\n\nwidget widget widget\n# Wc\n\nwidget widget widget\n",
+    **{f"docs/w{n}.md": f"# W{n}\n\nwidget gear\n" for n in range(1, 9)},
+    "docs/other.md": "# Other\n\nnothing here\n",
+}
+
+
+def test_keyword_labels_on_an_invented_library(tmp_path, monkeypatch):
+    """Runs anywhere: no library copy, no numpy (meaning matching off)."""
+    data = tmp_path / "lib"
+    (data / "docs").mkdir(parents=True)
+    rows = []
+    for p, body in PAGES.items():
+        (data / p).write_text(body)
+        lines = body.split("\n")
+        heads = [i for i, l in enumerate(lines) if l.startswith("#")]
+        for n, i in enumerate(heads):
+            h = lines[i].lstrip("#")
+            rows.append(dict(id="%s#%d" % (p[:-3], n), path=p, heading=h.strip(), level=len(lines[i]) - len(h),
+                             line_start=i + 1, line_end=heads[n + 1] if n + 1 < len(heads) else len(lines), kind="reference", tokens=50))
+    (data / "sections.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    monkeypatch.setenv("JEV_SOURCES_DATA", str(data))
+    monkeypatch.setenv("JEV_SEMANTIC", "off")
+    monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
+    sys.path.insert(0, SCRIPTS)
+    import route
+    res = route.route("widget too large", trace=True)
+    assert res["semantic"].startswith("off") and res["topics"] == ["size limits"]
+    tr = {e["id"]: e for e in res["trace"]}
+    assert len(tr) == len(rows)
+    assert all(e["similarity"] is None and e["meaning_rank"] is None and e["meaning_loss"] is None for e in tr.values())
+    kw = {i: e["kw_loss"] for i, e in tr.items()}
+    assert kw["docs/other#0"] == "no_keyword_score" and tr["docs/other#0"]["kw_rank"] is None
+    assert kw["docs/wmany#2"] == "keyword_page_cap"
+    assert {i for i, l in kw.items() if l == "topic_fill"} == {"docs/w2#0", "docs/w3#0", "docs/w4#0"}
+    assert {i for i, l in kw.items() if l == "keyword_cut"} == {f"docs/w{n}#0" for n in range(5, 9)}
+    assert {i for i, e in tr.items() if e["topic_hit"]} <= {i for i, l in kw.items() if l == "picked"}
+    assert {i for i, e in tr.items() if e["depth"]} == {s["id"] for s in res["sections"] + res["definitions"]}
+
+
+@needs_trial
 def test_pointer_unless_limiting_word(mods):
     """A meaning pick is named without text (EXTRACT) unless the question has a limiting word."""
     route, _ = mods
@@ -93,6 +153,7 @@ def test_pointer_unless_limiting_word(mods):
     assert all(e["depth"] == "READ FULL" for e in limit_m)
 
 
+@needs_trial
 def test_token_cap_in_bundle(mods):
     """Sections picked to read in full but past the bundle cap are marked not_read; the rest printed or extract."""
     _, jev = mods
@@ -102,8 +163,16 @@ def test_token_cap_in_bundle(mods):
     t = b["trace"]
     assert [c["question"] for c in t["calls"]] == qs and all(c["semantic"] == "on" for c in t["calls"])
     assert b["not_read"], "the four questions should overflow the 12,000-token cap"
-    want = {**{i: "printed" for i in b["read_ids"]}, **{s["id"]: "not_read" for s in b["not_read"]},
-            **{s["id"]: "extract" for s in b["extract"]}}
-    assert t["cap"] == want
+    printed = subprocess.run([sys.executable, os.path.join(SCRIPTS, "jev.py"), qs[0], *[a for q in qs[1:] for a in ("--also", q)]],
+                             capture_output=True, text=True, env=dict(os.environ, JEV_LOG="off"), check=True).stdout.split("\n")
+    extract_lines = [l for l in printed if l.startswith("EXTRACT ")]
+    later_lines = [l for l in printed if l.startswith("NOT YET READ ") or l.startswith("  python3 ")]  # or a reader batch line
+    for i, where in t["cap"].items():
+        if where == "extract":
+            assert any(f"read.py '{i}'" in l for l in extract_lines), i
+        elif where == "not_read":
+            assert any(i in l for l in later_lines), i
+    assert len(extract_lines) == list(t["cap"].values()).count("extract") > 0
+    assert sorted(i for i, w in t["cap"].items() if w == "printed") == sorted(b["read_ids"])
     for s in b["not_read"]:  # picked to read in full in some call
         assert any(e["id"] == s["id"] and e["depth"] == "READ FULL" for c in t["calls"] for e in c["trace"])

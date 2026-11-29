@@ -56,10 +56,13 @@ def test_unknown_setup_name_exits(setups, monkeypatch):
 
 
 def test_switch_read_in_one_place():
+    """No file in the skill but setups.py names the variable: scripts, hooks, refresh.sh and the rest; tests aside."""
     readers = []
-    for name in sorted(os.listdir(SCRIPTS)):
-        p = os.path.join(SCRIPTS, name)
-        if os.path.isfile(p) and name != "setups.py" and "JEV_SOURCES_SETUP" in open(p, encoding="utf-8", errors="replace").read():
-            readers.append(name)
+    for dirpath, dirnames, filenames in os.walk(CODE):
+        dirnames[:] = [d for d in dirnames if d not in ("tests", "__pycache__")]
+        for name in filenames:
+            p = os.path.join(dirpath, name)
+            if p != os.path.join(SCRIPTS, "setups.py") and b"JEV_SOURCES_SETUP" in open(p, "rb").read():
+                readers.append(os.path.relpath(p, CODE))
     assert readers == []
     assert "JEV_SOURCES_SETUP" in open(os.path.join(SCRIPTS, "setups.py"), encoding="utf-8").read()
