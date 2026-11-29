@@ -1,6 +1,6 @@
 """Trace mode: route.route(..., trace=True) and jev.bundle(..., trace=True) record how far every library section got,
 and change nothing else. The cases are real questions on the dated library copy the eval runs on."""
-import json, os, subprocess, sys
+import json, os, re, shlex, subprocess, sys
 import pytest
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -86,7 +86,6 @@ def test_page_cap_both_branches(mods):
 
 
 @needs_trial
-@needs_trial
 def test_topic_limit_recorded(mods):
     """A section a matched topic named, cut because the topic sections alone passed the 10-section limit."""
     route, _ = mods
@@ -97,8 +96,12 @@ def test_topic_limit_recorded(mods):
     assert e["topic_hit"] and e["kw_loss"] == "topic_limit" and e["depth"] is None
 
 
-PAGES = {  # an invented library: one question, "widget too large", reaches every keyword label
-    "docs/models.md": "# Models\n\nversions listed\n## Context length\n\nwindow\n## Long context\n\nlong\n",
+PAGES = {  # an invented library: "widget too large" reaches every keyword label; TOPIC_LIMIT_Q names 11 topic sections
+    "docs/models.md": "# Models\n\nversions listed\n## Context length\n\nwindow\n## Long context\n\nlong\n"
+                      "## Current models\n\nlisted\n## Aliases\n\nnames\n## Rate limits\n\nper minute\n",
+    "docs/primitives__noul.md": "# Structured instructions\n\nfields\n# Good practice: ask more than one question per request\n\nmany\n",
+    "docs/concepts__state.md": "# Shape\n\ninput\n",
+    "docs/api.md": "# Handling rate limits\n\nbackoff\n",
     "docs/model-jaggedness.md": "# Jaggedness\n\nuneven\n",
     "docs/primitives.md": "# How many questions you can ask\n\nsome\n",
     "docs/wmany.md": "# Wa\n\nwidget widget widget\n# Wb\n\nwidget widget widget\n# Wc\n\nwidget widget widget\n",
@@ -138,6 +141,17 @@ def test_keyword_labels_on_an_invented_library(tmp_path, monkeypatch):
     assert {i for i, l in kw.items() if l == "keyword_cut"} == {f"docs/w{n}#0" for n in range(5, 9)}
     assert {i for i, e in tr.items() if e["topic_hit"]} <= {i for i, l in kw.items() if l == "picked"}
     assert {i for i, e in tr.items() if e["depth"]} == {s["id"] for s in res["sections"] + res["definitions"]}
+    # four topics name 11 sections (batching 3, model version 3 with its page's best section, Rate limits; size limits 4;
+    # rate limits 1 more, docs/api#0, mapped last); the list holds 10
+    res = route.route(TOPIC_LIMIT_Q, trace=True)
+    tr = {e["id"]: e for e in res["trace"]}
+    hit = [i for i, e in tr.items() if e["topic_hit"]]
+    assert len(hit) > 10
+    assert {i for i in hit if tr[i]["kw_loss"] == "topic_limit"} == {"docs/api#0"}
+    assert tr["docs/api#0"]["kw_rank"] is not None and tr["docs/api#0"]["depth"] is None
+
+
+TOPIC_LIMIT_Q = "which version alias, what rate limit, and is it too large per request in one call?"
 
 
 @needs_trial
@@ -153,6 +167,25 @@ def test_pointer_unless_limiting_word(mods):
     assert all(e["depth"] == "READ FULL" for e in limit_m)
 
 
+def read_command_ids(lines):
+    """The whole section id on each printed read.py command line (quoted or not), never a part of one."""
+    out = set()
+    for l in lines:
+        m = re.search(r"read\.py ('[^']*'|\S+)", l)  # the quoted id, or the bare one up to the first space
+        if m:
+            out.add(shlex.split(m.group(1))[0])
+    return out
+
+
+def test_read_command_ids_are_whole():
+    """docs/models#2 is not printed when only docs/models#21 is."""
+    lines = ["NOT YET READ (past the bundle cap; read it yourself): python3 /x/read.py 'docs/models#21'  # docs/models.md#Limits",
+             "EXTRACT (claims from it are unverified until read in full): python3 /x/read.py 'docs/models#21'",
+             "  python3 /x/read.py docs/models#21   # docs/models.md#Limits"]
+    assert read_command_ids(lines) == {"docs/models#21"}
+    assert "docs/models#2" not in read_command_ids(lines)
+
+
 @needs_trial
 def test_token_cap_in_bundle(mods):
     """Sections picked to read in full but past the bundle cap are marked not_read; the rest printed or extract."""
@@ -164,15 +197,15 @@ def test_token_cap_in_bundle(mods):
     assert [c["question"] for c in t["calls"]] == qs and all(c["semantic"] == "on" for c in t["calls"])
     assert b["not_read"], "the four questions should overflow the 12,000-token cap"
     printed = subprocess.run([sys.executable, os.path.join(SCRIPTS, "jev.py"), qs[0], *[a for q in qs[1:] for a in ("--also", q)]],
-                             capture_output=True, text=True, env=dict(os.environ, JEV_LOG="off"), check=True).stdout.split("\n")
-    extract_lines = [l for l in printed if l.startswith("EXTRACT ")]
-    later_lines = [l for l in printed if l.startswith("NOT YET READ ") or l.startswith("  python3 ")]  # or a reader batch line
-    for i, where in t["cap"].items():
-        if where == "extract":
-            assert any(f"read.py '{i}'" in l for l in extract_lines), i
-        elif where == "not_read":
-            assert any(i in l for l in later_lines), i
-    assert len(extract_lines) == list(t["cap"].values()).count("extract") > 0
-    assert sorted(i for i, w in t["cap"].items() if w == "printed") == sorted(b["read_ids"])
+                             capture_output=True, text=True, env=dict(os.environ, JEV_LOG="off", JEV_CHECK="off"),
+                             check=True).stdout.split("\n")
+    cap = t["cap"]
+    want = {w: {i for i, x in cap.items() if x == w} for w in ("printed", "not_read", "extract")}
+    extract = read_command_ids(l for l in printed if l.startswith("EXTRACT "))
+    later = read_command_ids(l for l in printed if l.startswith("NOT YET READ ") or l.startswith("  python3 "))  # or a reader batch
+    assert extract == want["extract"] and want["extract"]
+    assert later == want["not_read"]
+    assert sum(l.startswith("CITE AS: ") for l in printed) == len(want["printed"])  # one CITE AS line per printed section
+    assert not want["printed"] & (extract | later)
     for s in b["not_read"]:  # picked to read in full in some call
         assert any(e["id"] == s["id"] and e["depth"] == "READ FULL" for c in t["calls"] for e in c["trace"])
