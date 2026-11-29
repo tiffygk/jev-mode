@@ -45,3 +45,13 @@ def test_read_help_prints_usage_and_logs_nothing(library, flag):
     assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
     assert r.stdout.startswith("usage: read.py"), r.stdout
     assert (library / "logs" / "read.jsonl").read_text(encoding="utf-8") == EARLIER
+
+
+def test_bare_h_inside_an_unquoted_question_is_routed(library):
+    env = {**{k: v for k, v in os.environ.items() if k != "JEV_LOG"}, "JEV_SOURCES_DATA": str(library), "JEV_SEMANTIC": "off"}
+    r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "route.py"), "what", "does", "-h", "mean"],
+                       capture_output=True, text=True, env=env)
+    assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
+    assert "usage:" not in r.stdout, r.stdout
+    lines = (library / "logs" / "route.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2 and '"question": "what does -h mean"' in lines[1], lines

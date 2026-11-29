@@ -254,7 +254,7 @@ USAGE = 'usage: route.py [--json] [--model <jev-model>] "<question>"'
 
 
 def main():
-    if any(a in ("-h", "--help") for a in sys.argv[1:]):  # a help flag is never a question, so it is not routed or logged
+    if sys.argv[1:2] in (["-h"], ["--help"]):  # a help flag is never a question, so it is not routed or logged
         print(USAGE); return
     args, model = [a for a in sys.argv[1:] if a != "--json"], None
     if "--model" in args:
