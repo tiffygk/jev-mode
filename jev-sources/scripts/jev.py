@@ -103,18 +103,23 @@ def reader_block(plan_id, n, batch, qs):
         "----- END READER BRIEF -----"])
 
 
-def bundle(questions, model=None, cap=CAP, log=True, coverage=True):
+def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False):
     """questions: strings, or a list of phrasings of one question (a question and its docs-words phrasing). One cap and one
-    dedupe cover them all; coverage says, per question, which READ FULL sections it reached and where each one went."""
+    dedupe cover them all; coverage says, per question, which READ FULL sections it reached and where each one went.
+    trace=True adds "trace": each route call's question, semantic state and route trace, and where the cap put each
+    routed section (printed, not_read or extract); nothing else in the result changes."""
     groups = [[q] if isinstance(q, str) else list(q) for q in questions]
     flat = [p for g in groups for p in g]
     seen, sem, reached, full_for = {}, "off", [[] for _ in groups], [set() for _ in groups]
     model = model or applicability.find_model(" ".join(flat))  # found once, from every phrasing; the oldest wins
     used_model = model
+    calls = []
     for gi, g in enumerate(groups):
         for q in g:
-            res = R.route(q, model=model)
+            res = R.route(q, model=model, trace=True) if trace else R.route(q, model=model)  # without trace, today's call
             sem = res["semantic"]
+            if trace:
+                calls.append({"question": q, "semantic": res["semantic"], "trace": res["trace"]})
             if log:
                 usage_log.write("route", question=q, model=model, via="jev.py", semantic=res["semantic"],
                                 sections=[{"id": s["id"], "depth": s["depth"], "kind": s["kind"], "by": s.get("by")} for s in res["sections"]],
@@ -163,6 +168,11 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True):
         out["coverage"] = [{"q": g[0], "read": [i for i in ids if i in rd and i in ff], "planned": [i for i in ids if i in nr and i in ff],
                             "extract": [i for i in ids if i not in ff]}
                            for g, ids, ff in zip(groups, reached, full_for)]
+    if trace:
+        where = {i: "printed" for i in read_ids}
+        where.update({s["id"]: "not_read" for s in not_read})
+        where.update({s["id"]: "extract" for s in extract})
+        out["trace"] = {"calls": calls, "cap": where}
     return out
 
 

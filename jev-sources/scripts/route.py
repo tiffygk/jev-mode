@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import CODE as CODE_DIR, DATA, SCRIPTS, REFRESH
 import usage_log
 import applicability
+import setups
 try:
     import semantic
 except ImportError:  # numpy missing: BM25 alone
@@ -156,9 +157,11 @@ def topic_section(rows, ref):
     return fam[0] if len(fam) == 1 else None
 
 
-def route(q, model=None, limit=10, per_page=2):
+def route(q, model=None, limit=10, per_page=2, trace=False):
     """limit caps the keyword-and-topic sections (10 today) and per_page the sections a page may add (2 today);
-    map mode widens both. The defaults are the routing every other caller gets."""
+    map mode widens both. The defaults are the routing every other caller gets. trace=True adds a "trace" key, one
+    entry per library section saying how far it got (trace_entries); nothing else in the result changes."""
+    setups.active()  # a setup name outside setups.KNOWN stops here, before any routing
     model = model or applicability.find_model(q)
     rows, texts = load()
     base, extra = expand(q)
@@ -178,10 +181,12 @@ def route(q, model=None, limit=10, per_page=2):
         boost = BOOST[r["kind"]] if r["kind"] != "sdk" else sdkw
         return scores[r["id"]] * boost
     ranked = sorted((r for r in rows if scores[r["id"]] > 0), key=final, reverse=True)
-    picked, per_file = [], Counter()
+    picked, per_file, kw_capped = [], Counter(), set()
     for r in ranked:
         if per_file[r["path"]] < per_page:
             picked.append(r); per_file[r["path"]] += 1
+        elif trace:  # reached, but its page already had per_page picks
+            kw_capped.add(r["id"])
         if len(picked) == max(1, limit - 4):
             break
     # topic map first: the best-scoring section of each mapped page (fix-catalog seeds)
@@ -214,16 +219,19 @@ def route(q, model=None, limit=10, per_page=2):
             for r in cands[:t.get("top", 1)]:
                 if r["id"] not in {m["id"] for m in mapped}:
                     mapped.append(r)
+    kw_ids = [r["id"] for r in picked]
     picked = mapped + [r for r in picked if r["id"] not in {m["id"] for m in mapped}][:max(0, limit - 2 - len(mapped))]
     picked = picked[:limit]
     if sem:  # meaning complements the keyword list: append only, never reorder or drop
         have, per_file = {r["id"] for r in picked}, Counter(r["path"] for r in picked)
-        added = []
+        added, sem_blocked = [], {}
         for r in sorted(rows, key=lambda r: (-sem[r["id"]], r["id"])):
             if len(added) == SEM_ADD or sem[r["id"]] < SEM_FLOOR:
                 break
             if r["id"] not in have and per_file[r["path"]] < per_page and (r["kind"] != "sdk" or code):
                 added.append(r); per_file[r["path"]] += 1
+            elif trace and r["id"] not in have:  # reached, but blocked: the page limit first, then the SDK code-word rule
+                sem_blocked[r["id"]] = "meaning_page_cap" if per_file[r["path"]] >= per_page else "meaning_sdk_rule"
         picked += added
     n_keyword = len(picked) - (len(added) if sem else 0)
     constraint = bool(CONSTRAINT.search(q))
@@ -246,8 +254,55 @@ def route(q, model=None, limit=10, per_page=2):
     if model:  # a section the model can't run is still listed, after every section that applies
         secs = sorted(secs, key=lambda x: not applicability.allowed(x, model))
         defs = sorted(defs, key=lambda x: not applicability.allowed(x, model))
-    return {"question": q, "model": model, "topics": [t["name"] for t in hit], "constraint": constraint, "sections": secs, "definitions": defs,
-            "semantic": sem_why, "n_keyword": n_keyword}
+    out = {"question": q, "model": model, "topics": [t["name"] for t in hit], "constraint": constraint, "sections": secs, "definitions": defs,
+           "semantic": sem_why, "n_keyword": n_keyword}
+    if trace:
+        out["trace"] = trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, picked[:n_keyword], sem,
+                                     [r["id"] for r in added] if sem else [], sem_blocked if sem else {}, secs, defs)
+    return out
+
+
+def trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, keyword_list, sem, added, sem_blocked, secs, defs):
+    """One entry per library section, in index order: how far it got in each branch of one route call.
+    kw_score is the score the keyword ranking sorts by (BM25 times the kind's weight); kw_rank its 1-based place among
+    sections scoring above 0. kw_loss: picked (in the keyword-and-topic list, or added as a definition), topic_fill
+    (one of the keyword picks, cut when topic sections filled the list), keyword_page_cap (reached by the keyword
+    picks but its page already had its share), keyword_cut (ranked, never reached), no_keyword_score.
+    similarity and meaning_rank (1-based over every section, by similarity) are null when meaning matching did not run.
+    meaning_loss: picked (appended by meaning), meaning_page_cap or meaning_sdk_rule (reached by meaning matching but
+    blocked), meaning_floor (outside its additions or under SEM_FLOOR); null when the keyword list already held the
+    section (meaning matching runs only over the rest) or meaning matching did not run. topic_hit: a matched topic
+    named the section, whether or not it stayed in the list. depth: as printed (READ FULL or EXTRACT), null if not."""
+    kw_rank = {r["id"]: k + 1 for k, r in enumerate(ranked)}
+    kw_set, mapped_ids, listed = set(kw_ids), {r["id"] for r in mapped}, {r["id"] for r in keyword_list}
+    def_ids = {d["id"] for d in defs}
+    sem_rank = {r["id"]: k + 1 for k, r in enumerate(sorted(rows, key=lambda r: (-sem[r["id"]], r["id"])))} if sem else {}
+    depth = {s["id"]: s["depth"] for s in secs}
+    depth.update({d["id"]: "READ FULL" for d in defs})
+    added = set(added)
+    out = []
+    for r in rows:
+        i = r["id"]
+        if i in listed or i in def_ids:
+            kw_loss = "picked"
+        elif i in kw_set:
+            kw_loss = "topic_fill"
+        elif i in kw_capped:
+            kw_loss = "keyword_page_cap"
+        elif i in kw_rank:
+            kw_loss = "keyword_cut"
+        else:
+            kw_loss = "no_keyword_score"
+        if not sem or i in listed:
+            meaning_loss = None
+        elif i in added:
+            meaning_loss = "picked"
+        else:
+            meaning_loss = sem_blocked.get(i, "meaning_floor")
+        out.append({"id": i, "kw_score": final(r), "kw_rank": kw_rank.get(i), "kw_loss": kw_loss,
+                    "similarity": sem[i] if sem else None, "meaning_rank": sem_rank.get(i), "meaning_loss": meaning_loss,
+                    "topic_hit": i in mapped_ids, "depth": depth.get(i)})
+    return out
 
 
 USAGE = 'usage: route.py [--json] [--model <jev-model>] "<question>"'
