@@ -294,9 +294,15 @@ def _ref(r):
     return _safe(f"{r['path']}#{head}") + (f" [{r['id']}]" if several or cut else "")
 
 
+USAGE = "usage: read.py <section id> [--extract terms | --check-quote \"<quote>\" | --check-quote -]"
+
+
 def main():
     if len(sys.argv) < 2:
-        sys.exit("usage: read.py <section id> [--extract terms | --check-quote \"<quote>\" | --check-quote -]")
+        sys.exit(USAGE)
+    if sys.argv[1] in ("-h", "--help"):  # a help flag is never a section id, so it is not looked up or logged
+        print(USAGE)
+        return 0
     sid = sys.argv[1]
     if "--check-quote" in sys.argv:
         i = sys.argv.index("--check-quote")
