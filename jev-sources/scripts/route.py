@@ -254,8 +254,6 @@ USAGE = 'usage: route.py [--json] [--model <jev-model>] "<question>"'
 
 
 def main():
-    if sys.argv[1:2] in (["-h"], ["--help"]):  # a help flag is never a question, so it is not routed or logged
-        print(USAGE); return
     args, model = [a for a in sys.argv[1:] if a != "--json"], None
     if "--model" in args:
         i = args.index("--model")
@@ -267,6 +265,8 @@ def main():
             model = applicability.checked(model)
     if not args:
         sys.exit(USAGE)
+    if args in (["-h"], ["--help"]):  # a help flag alone is never a question, so it is not routed or logged
+        print(USAGE); return
     res = route(" ".join(args), model=model)
     usage_log.write("route", question=res["question"], constraint=res["constraint"], topics=res["topics"], semantic=res["semantic"], cwd=os.getcwd(),
                     sections=[{"id": s["id"], "depth": s["depth"], "kind": s["kind"], "by": s["by"]}

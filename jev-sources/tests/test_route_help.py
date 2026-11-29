@@ -55,3 +55,12 @@ def test_bare_h_inside_an_unquoted_question_is_routed(library):
     assert "usage:" not in r.stdout, r.stdout
     lines = (library / "logs" / "route.jsonl").read_text(encoding="utf-8").splitlines()
     assert len(lines) == 2 and '"question": "what does -h mean"' in lines[1], lines
+
+
+@pytest.mark.parametrize("argv", [["--json", "--help"], ["--model", "jev-1.13.0", "-h"]])
+def test_help_after_other_flags_prints_usage_and_logs_nothing(library, argv):
+    env = {**{k: v for k, v in os.environ.items() if k != "JEV_LOG"}, "JEV_SOURCES_DATA": str(library), "JEV_SEMANTIC": "off"}
+    r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "route.py"), *argv], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
+    assert r.stdout.startswith("usage: route.py"), r.stdout
+    assert (library / "logs" / "route.jsonl").read_text(encoding="utf-8") == EARLIER
