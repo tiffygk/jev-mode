@@ -96,6 +96,8 @@ def test_topic_limit_recorded(mods):
     assert e["topic_hit"] and e["kw_loss"] == "topic_limit" and e["depth"] is None
 
 
+TOPIC_LIMIT_Q = "which version alias, what rate limit, and is it too large per request in one call?"
+
 PAGES = {  # an invented library: "widget too large" reaches every keyword label; TOPIC_LIMIT_Q names 11 topic sections
     "docs/models.md": "# Models\n\nversions listed\n## Context length\n\nwindow\n## Long context\n\nlong\n"
                       "## Current models\n\nlisted\n## Aliases\n\nnames\n## Rate limits\n\nper minute\n",
@@ -150,8 +152,6 @@ def test_keyword_labels_on_an_invented_library(tmp_path, monkeypatch):
     assert {i for i in hit if tr[i]["kw_loss"] == "topic_limit"} == {"docs/api#0"}
     assert tr["docs/api#0"]["kw_rank"] is not None and tr["docs/api#0"]["depth"] is None
 
-
-TOPIC_LIMIT_Q = "which version alias, what rate limit, and is it too large per request in one call?"
 
 
 @needs_trial
