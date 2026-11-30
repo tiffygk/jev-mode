@@ -141,27 +141,34 @@ TOOLING = re.compile(r"route\.py|read\.py|refresh\.sh|build_index|topics\.json|s
 # Step 4.8 (2026-11-30), tuned on the firing set's development half. A snake-case jev_ name in code (jev_client,
 # jev_tagger) names Jev code; an all-caps setting (JEV_LOG) names this skill's tooling and doesn't count.
 JEV_ID = re.compile(r"\bjev_[a-z]\w*")
-# A repo chore (fix round 2): the message's main ask is a chore verb, and nothing else in it asks for work on something
-# that calls Jev. The text is split into pieces (sentences, then clauses joined by a comma, "and", "then", "but" or
-# "so"); each piece is read from its first word, after fillers ("please", "can you", "then"):
-# - a chore piece opens with a chore ask: rebase, squash, cherry-pick, merge, push, tag a release, rename, delete
-#   branches or tags, re-run or re-check CI, move or mv files into a folder, update the git remotes, fix the lint,
-#   write release notes or a changelog, bump a tool's version, or open a PR with no clause on what it does; or it is a
-#   question about CI, a build or a deploy's status whose Jev words name only repo material ("did CI pass on the jev
-#   PR?", not "is Jev just a provenance check?");
+# A repo chore (fix rounds 2 and 3): the message's main ask is a chore verb, and nothing else in it asks for work on
+# something that calls Jev. The text is split into pieces (sentences, then clauses joined by a comma, "and", "then",
+# "but" or "so"); each piece is read from its first word, after fillers ("please", "can you", "then", "first"):
+# - a chore piece opens with a chore ask: rebase, squash, cherry-pick, merge (of a PR, branch or main, not "merge in"),
+#   push, commit, tag a release, delete branches or tags, re-run or re-check CI, update the git remotes, fix the lint,
+#   write release notes, bump a tool's version, open a PR with no clause on what it does, rename, or move files into a
+#   folder; or it is a question about CI, a build or a deploy's status. Round 3: except for rename and move, a chore
+#   piece whose Jev words name more than repo material ("merge the jev tagger with the router", "push a fix for the jev
+#   timeout") is work, not a chore;
 # - an admin piece opens with an instruction about the report or the limits (report, list, output, skip, don't, wait);
 # - a piece that opens with an article, pronoun, preposition or question word describes; it asks for work when it holds
-#   a need or a problem (should, needs, broken, wrong) or a Jev word that names something other than repo material
-#   ("the jev PR", "the jev branch", "the jev module" are repo material; "the jev tagger" is not);
-# - any other piece opens with some other verb, and asks for work when it names Jev or points back with "it" or "them".
-# Bare nouns (PR, branch, release, deploy, workflow, commit) never make a chore on their own.
+#   a work verb that is rarely a noun ("if not fix the classifier"), a need or a problem (should, needs, broken, wrong) or a Jev word that
+#   names something other than repo material ("the jev PR", "the jev module" are repo material; "the jev tagger" is not);
+# - a piece that opens with a work verb (WORK) asks for work, whatever it names: the message holds a Jev word, so "then
+#   wire the tagger in" is Jev work (round 3); a piece opening with any other word asks for work when it names Jev or
+#   points back with "it" or "them".
+# A purpose clause ("so the router can import it") is work too. Bare nouns (PR, branch, release, deploy, workflow,
+# commit) never make a chore on their own.
+_MOVE = (r"(?:move|mv|relocate)\b[^.?!\n]{0,60}?\b(?:in|into|to|under)\s+(?:(?:the|a|an)\s+)?"
+         r"(?:\S*/(?=[\s,.;:)]|$)|[\w-]+\s+(?:folder|directory|dir)\b|archive\b)")
+RENAME_OR_MOVE = re.compile(r"renam\w*|" + _MOVE, re.I)
 CHORE_OPEN = re.compile(
-    r"(?:rebas\w*|squash\w*(?:[- ]merg\w*)?|cherry[- ]?pick\w*|merg(?:e|ing)|push|renam\w*|"
+    r"(?:rebas\w*|squash\w*(?:[- ](?:and[- ])?merg\w*)?|cherry[- ]?pick\w*|merg(?:e|ing)\b(?!\s+in\b)(?![^.?!\n]*\binto one\b)|"
+    r"push|commit\b|renam\w*|"
     r"tag\b[^.?!\n]{0,30}\b(?:releases?|versions?|v\d)|"
     r"(?:delete|remove|prune|clean up)\b[^.?!\n]{0,40}\b(?:branch(?:es)?|tags)\b|"
     r"(?:re-?run|re-?trigger|re-?check|restart)\b[^.?!\n]{0,20}\b(?:ci|checks|builds?|pipelines?|workflows?|jobs?|actions)\b|"
-    r"(?:move|mv|relocate)\b[^.?!\n]{0,60}?\b(?:in|into|to|under)\s+(?:(?:the|a|an)\s+)?"
-    r"(?:\S*/(?=[\s,.;:)]|$)|[\w-]+\s+(?:folder|directory|dir)\b|archive\b)|"
+    + _MOVE + r"|"
     r"(?:update|fix|change|set)\b[^.?!\n]{0,20}\b(?:git )?remotes?\b|"
     r"fix\b[^.?!\n]{0,10}\blint\w*|"
     r"(?:write|draft|generate)\b[^.?!\n]{0,20}\b(?:release notes|changelogs?)\b|"
@@ -169,15 +176,34 @@ CHORE_OPEN = re.compile(
     r"open (?:a|the) (?:pr|pull request)\b(?!\s+(?:that|which|to|with|adding|for|on)\b))", re.I)
 STATUS_Q = re.compile(r"^(?:is|are|did|does|has|have|was|were|whats|what's|what is)\b.*\b(?:ci|checks|builds?|pipelines?|"
                       r"deploy\w*|merged?|workflows?|actions)\b", re.I)
-ADMIN = re.compile(r"(?:report|list|output|skip|don'?t|do not|never|wait|keep|leave|stop|return|say|tell me|show|"
+ADMIN = re.compile(r"(?:report|list|output|skip|don'?t|do not|never|wait|leave|stop|return|say|tell me|show|"
                    r"no (?:other )?(?:changes|edits)|done when)\b", re.I)
 DESCRIBE = re.compile(r"(?:the|a|an|this|that|these|those|my|our|your|its|their|one|each|every|all|some|any|no|both|it|"
                       r"it'?s|we|we'?re|we'?ve|i|i'?m|i'?ve|you|they|there|ci|jev|including|included|once|after|before|"
                       r"when|if|since|because|as|while|until|in|on|for|from|with|without|of|at|by|plus|or|but|what|"
                       r"which|who|why|how|where|not|only|\d+)\b", re.I)
+# a verb that asks for work on something (round 3): opening a piece, or anywhere in a describing piece
+WORK = re.compile(r"\b(?:fix|debug|review|add|wire|build|make|write|change|update|refactor|implement|extend|evaluate|rate|"
+                  r"test|check|verify|get|handle|clean|rework|port|ship|deploy|improve|replace|tighten|loosen|look|"
+                  r"investigate|figure|find|audit|have a look|take a look|see|try|tune|adjust|swap|hook|integrate|connect|"
+                  r"call|use|support|teach|train|score|label|route|retry|validate|harden|speed|optimi[sz]e|rewrite|redo|"
+                  r"finish|complete|split|combine|merge|push|squash|commit|move|put|set|teach|keep|run|create|open|"
+                  r"remove|delete|drop|stop|let)\b", re.I)
+# WORK inside a describing piece: only the verbs that are rarely nouns ("the jev classifier test file", "one commit
+# touched the jev module" describe; "if not fix the classifier" asks)
+WORK_IN_DESCRIBE = re.compile(r"\b(?:fix|debug|add|wire|build|make|write|refactor|implement|extend|evaluate|rate|verify|"
+                              r"get|handle|clean|rework|port|ship|deploy|improve|replace|tighten|loosen|investigate|figure|"
+                              r"find|audit|have a look|take a look|try|tune|adjust|swap|integrate|connect|teach|train|"
+                              r"validate|harden|optimi[sz]e|rewrite|redo|finish|split|combine|create|remove|delete)\b", re.I)
 FILLER = re.compile(r"^(?:(?:please|pls|also|just|now|then|and|so|first|next|finally|ok|okay|go ahead and|"
                     r"(?:can|could|would) (?:you|u))\b[\s,]*)+", re.I)
-SPLIT = re.compile(r"(?<=[.?!;:])\s+|\n+|,\s*(?:and\s+|then\s+|but\s+)?|\s+(?:and then|and|then|but|so that|so|& )\s+", re.I)
+# round 3: a subordinate clause is its own piece ("squash merge the jev PR after you debug the retry logic")
+SPLIT = re.compile(r"(?<=[.?!;:])\s+|\n+|,\s*(?:and\s+|then\s+|but\s+)?|"
+                   r"\s+(?:and then|and|then|but|so that|so|& |after|before|once|when|until|while|if)\s+", re.I)
+# a purpose clause: "so the router can import it", "so it handles refunds", "in order to"
+PURPOSE = re.compile(r"(?<=\w) (?:so|so that) (?!far\b|on\b|forth\b|much\b|many\b)\w+|\bin order to\b", re.I)
+# a commit message in quotes belongs to the commit ("commit and push, message 'jev labeler wip'")
+COMMIT_MSG = re.compile(r"(?:\bmessage|\bmsg|-m)\s*[:=]?\s*(['\"])[^'\"\n]*\1", re.I)
 # a need or a problem in a describing piece ("is named wrong" names a rename)
 NEED = re.compile(r"\b(?:should|needs?|must|has to|have to|want\w*|let'?s|broken|bug(?!\s?fix)|buggy|(?<!named )wrong|"
                   r"mislabel\w*|crash\w*|tim(?:es|ing) out|error\w*|doesn'?t|won'?t|isn'?t|not working|drops?|"
@@ -201,28 +227,32 @@ def _piece_kind(piece):
     p = FILLER.sub("", piece.strip(" \t,;:-()\"'")).strip()
     if not p:
         return "ok"
-    if CHORE_OPEN.match(p):
+    if CHORE_OPEN.match(p) and (RENAME_OR_MOVE.match(p) or not _jev_beyond_repo(p)):
         return "chore"
     if STATUS_Q.match(p) and not NEED.search(p) and not _jev_beyond_repo(p):  # "did CI pass on the jev PR?"
         return "chore"
     if ADMIN.match(p):
         return "admin"
+    if WORK.match(p):
+        return "ask"
     if DESCRIBE.match(p):
-        return "ask" if NEED.search(p) or _jev_beyond_repo(p) else "ok"
+        return "ask" if NEED.search(p) or WORK_IN_DESCRIBE.search(p) or _jev_beyond_repo(p) else "ok"
     return "ask" if JEV.search(p) or JEV_ID.search(p) or POINTER.search(p) else "ok"
 
 
 def repo_chore(text):
     """True when the text's main ask is a repo chore and nothing else in it asks for work on something that calls Jev."""
+    text = COMMIT_MSG.sub(" ", text)
     t = topic_text(text)
-    if DESIGN.search(t) or BUILD.search(t):
+    if DESIGN.search(t) or BUILD.search(t) or PURPOSE.search(t):
         return False
     kinds = [_piece_kind(x) for x in SPLIT.split(strip_code(text)) if x and x.strip()]
     return "chore" in kinds and "ask" not in kinds
 
 
-# a request inside a relayed note: a task verb opening a sentence or clause, or after "please" or "can/could/would you"
-REQUEST = re.compile(r"(?:^|[.:;!?]\s*|\bplease\s+|\b(?:can|could|would) you\s+)(?:fix|review|debug|add|change|extend|write|"
+# a request inside a relayed note: a task verb opening a sentence or clause (after a comma too, round 3), or after
+# "please" or "can/could/would you"
+REQUEST = re.compile(r"(?:^|[.:;!?,]\s*|\bplease\s+|\b(?:can|could|would) you\s+)(?:fix|review|debug|add|change|extend|write|"
                      r"refactor|audit|implement|build|make|wire|evaluate|investigate|explain|improve|replace|integrate|rate|"
                      r"update|take a look|have a look|look (?:at|into)|check|test|verify)\b", re.I)
 

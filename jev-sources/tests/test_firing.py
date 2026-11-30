@@ -97,14 +97,12 @@ def test_hook_talk_quiet():
         assert decide(p, "skip_continuations")[0], p
 
 
-def test_jev_sources_named_as_the_tool_quiet():
+def test_jev_sources_named_as_the_tool_fires_as_today():
+    # fix round 3: quieting the skill's own name added nothing on the development half, so that family is dropped and the
+    # name counts as a Jev word, as under skip_continuations
     for p in ["Jev Sources should index the cookbooks after each refresh", "make the jev-sources README shorter",
-              "can you update Jev's sources so the router reads headings too"]:
-        assert not decide(p, NEW)[0], p
-        assert decide(p, "skip_continuations")[0], p
-    # another Jev word in the same message, or a question about how Jev works, still fires
-    assert decide("use Jev Sources to check whether Jev caps tokens per call", NEW)[0]
-    assert decide("what do the Jev sources say about batching questions?", NEW)[0]
+              "use Jev Sources to check whether Jev caps tokens per call", "what do the Jev sources say about batching questions?"]:
+        assert decide(p, NEW)[0] and decide(p, "skip_continuations")[0], p
 
 
 def test_repo_chore_quiet():
@@ -350,18 +348,18 @@ def test_report_cwd_join_with_jev_py_lines(tmp_path):
     assert "READ FULL sections routed but never read: 1" in out and "    docs/b#2" in out
 
 
-# Bars: each data set gets its own, measured with the kept rule (skip_mentions, step 4.8 fix round 2) on the data the
+# Bars: each data set gets its own, measured with the kept rule (skip_mentions, step 4.8 fix round 3) on the data the
 # test reads, per message with no session state, each minus 0.05 and rounded down to 3 decimals.
 CASES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "firing_cases.json")
 with open(CASES_PATH, encoding="utf-8") as _f:
     CASES = json.load(_f)
-# firing_cases.json (60 invented cases), fix round 2: recall 24/24 = 1.0, specificity 21/36 = 0.5833 ("current" scores 18/36). The
-# invented set weighs messages that only name Jev tools or TypeSafe far more than real prompts do. Widening the matcher
-# lowers specificity.
-PUBLIC_RECALL_BAR, PUBLIC_SPECIFICITY_BAR = 0.95, 0.533
-# The owner's blind-labeled real prompts of 2026-10-14 (JEV_FIRING_PRIVATE_CASES, unsure rows dropped), fix round 2:
-# recall 68/77 = 0.8831, specificity 200/321 = 0.6231 (skip_continuations: 69/77 and 197/321).
-RECALL_BAR, SPECIFICITY_BAR = 0.833, 0.573
+# firing_cases.json (60 invented cases), fix round 3: recall 24/24 = 1.0, specificity 19/36 = 0.5278 ("current" scores
+# 18/36). The invented set weighs messages that only name Jev tools or TypeSafe far more than real prompts do. Widening
+# the matcher lowers specificity.
+PUBLIC_RECALL_BAR, PUBLIC_SPECIFICITY_BAR = 0.95, 0.477
+# The owner's blind-labeled real prompts of 2026-10-14 (JEV_FIRING_PRIVATE_CASES, unsure rows dropped), fix round 3:
+# recall 69/77 = 0.8961, specificity 198/321 = 0.6168 (skip_continuations: 69/77 and 197/321).
+RECALL_BAR, SPECIFICITY_BAR = 0.846, 0.566
 
 def rates(rows, rule):
     pos = [r for r in rows if r[1]]

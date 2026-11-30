@@ -15,14 +15,14 @@ _OTHER = r"(?:the|another|other|a|an|a different|the other|that)\s+(?:[\w-]+\s+)
 NOTE = re.compile(_LEAD + r"(?:(?:[^\n.:]{0,40}?\b(?:notes?|status|updates?|messages?|fyi|heads[- ]up|word)\s+)?from\s+"
                   + _OTHER + r"sessions?\b|relay(?:ing|ed)\b|"
                   r"(?!(?:this|my|our|the|current|same)\b)[\w-]+(?:\s+[\w-]+)?\s+session(?:'s|’s)?\s+"
-                  r"(?:notes?|status|updates?|messages?)\b)", re.I)
+                  r"(?:notes?|status|updates?|messages?)\b|"
+                  # fix round 3: "other session left a note: ..."
+                  r"(?:(?:the|another|other|a|that)\s+)?(?:other\s+|[\w-]+\s+)?session\s+(?:left|sent|dropped|posted)\s+"
+                  r"(?:a\s+|this\s+)?(?:notes?|messages?|updates?)\b)", re.I)
 # talk about this skill's own hooks (the reminder, the dispatch check, "the jev-sources hook"), unless it asks to make one
 HOOK_TALK = re.compile(r"\b(?:(?:docs |jev )?reminder hooks?|dispatch (?:hooks?|checks?)|jev[- ]sources(?: \w+)? hooks?|"
                        r"jev-prompt-reminder|jev-dispatch-check)\b", re.I)
 MAKE_HOOK = re.compile(r"\b(?:write|add|build|create|make|implement|set up)\b[^.?!\n]{0,40}\bhooks?\b", re.I)
-# this skill's own name; it names the tool, not Jev, unless the message asks a question or asks how Jev works
-SOURCES_NAME = re.compile(r"\bjev(?:'s|\u2019s|s)?[ -]sources?\b", re.I)
-QUESTION = re.compile(r"\?|\b(?:what|how|does)\b", re.I)
 RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined", "skip_mentions")
 WINDOW = 10  # prompts in one session within which the same Jev words don't fire again
 DEFAULT_RULE = "skip_mentions"  # kept in step 4.8 over skip_continuations on the firing set's development half
@@ -63,9 +63,9 @@ def decide(prompt, rule="current", recent=frozenset()):
 
 def _skip_mentions(prompt):
     t = topic_text(prompt)
-    words = sorted(set(jev_words(SOURCES_NAME.sub(" ", prompt))) | {m.group(0).lower() for m in JEV_ID.finditer(t)})
-    if not words and SOURCES_NAME.search(t) and (DESIGN.search(t) or QUESTION.search(t)):
-        words = jev_words(prompt)  # the tool's name in a question, or beside a word about how Jev works
+    # fix round 3: this skill's name (Jev Sources) counts as a Jev word again, as today; quieting it added nothing on the
+    # development half
+    words = sorted(set(jev_words(prompt)) | {m.group(0).lower() for m in JEV_ID.finditer(t)})
     if not words:
         return False, "no_jev_word", []
     if CONTINUATION.search(prompt):
