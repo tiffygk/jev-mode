@@ -7,13 +7,19 @@ CONTINUATION = re.compile(r"^\s*This session is being continued from a previous 
 # Jev 1.14 terms today's JEV pattern misses ("Box" alone is a common word, so only the compound counts).
 EXTRA = re.compile(r"\bbox (primitive|question)s?\b|\btypesafe-danger-zone[\w-]*", re.I)
 # skip_mentions (step 4.8, tuned on the firing set's development half): skip_continuations, quiet on kinds of message
-# that only mention Jev. A status note relayed from another session, opening the message (any order of "note",
-# "status", "update", "message" or "relay" and "session" before the first stop or colon):
-_LEAD = r"^\s*(?:<pasted_content[^>]*>\s*)?[^\n.:]{0,40}?"
-NOTE = re.compile(_LEAD + r"\b(?:notes?|status|updates?|messages?|relay\w*)\b[^\n.:]{0,40}?\bsessions?\b|"
-                  + _LEAD + r"\bsessions?\b[^\n.:]{0,20}?\b(?:notes?|status|updates?|messages?)\b", re.I)
-# talk about the hooks themselves
-HOOK_TALK = re.compile(r"\b(?:reminder|dispatch|prompt|docs|stop|pre-?tool(?:use)?) hooks?\b", re.I)
+# that only mention Jev. A status note relayed from another session, opening the message in a relay shape (fix round 2:
+# "from the/another/other/a <name> session", "relaying ...", "<name> session's note" or "<name> session update:"; a
+# message about "this session" is not a relay):
+_LEAD = r"^\s*(?:<pasted_content[^>]*>\s*)?"
+_OTHER = r"(?:the|another|other|a|an|a different|the other|that)\s+(?:[\w-]+\s+){0,2}?"
+NOTE = re.compile(_LEAD + r"(?:(?:[^\n.:]{0,40}?\b(?:notes?|status|updates?|messages?|fyi|heads[- ]up|word)\s+)?from\s+"
+                  + _OTHER + r"sessions?\b|relay(?:ing|ed)\b|"
+                  r"(?!(?:this|my|our|the|current|same)\b)[\w-]+(?:\s+[\w-]+)?\s+session(?:'s|’s)?\s+"
+                  r"(?:notes?|status|updates?|messages?)\b)", re.I)
+# talk about this skill's own hooks (the reminder, the dispatch check, "the jev-sources hook"), unless it asks to make one
+HOOK_TALK = re.compile(r"\b(?:(?:docs |jev )?reminder hooks?|dispatch (?:hooks?|checks?)|jev[- ]sources(?: \w+)? hooks?|"
+                       r"jev-prompt-reminder|jev-dispatch-check)\b", re.I)
+MAKE_HOOK = re.compile(r"\b(?:write|add|build|create|make|implement|set up)\b[^.?!\n]{0,40}\bhooks?\b", re.I)
 # this skill's own name; it names the tool, not Jev, unless the message asks a question or asks how Jev works
 SOURCES_NAME = re.compile(r"\bjev(?:'s|\u2019s|s)?[ -]sources?\b", re.I)
 QUESTION = re.compile(r"\?|\b(?:what|how|does)\b", re.I)
@@ -66,7 +72,7 @@ def _skip_mentions(prompt):
         return False, "continuation", words
     if NOTE.search(prompt) and not asks_request(t):  # a request inside the note still fires
         return False, "relayed_note", words
-    if HOOK_TALK.search(t):
+    if HOOK_TALK.search(t) and not MAKE_HOOK.search(t):
         return False, "hook_talk", words
     if repo_chore(prompt):
         return False, "repo_chore", words

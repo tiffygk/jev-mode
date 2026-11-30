@@ -160,17 +160,35 @@ def test_general_forms_of_each_kind_quiet():
     for p in ["push the jev branch and open a PR", "tag the jev release v1.3 and push the tag",
               "is the jev deployment done?", "merge main into the jev branch"]:
         assert decide(p, NEW)[:2] == (False, "repo_chore"), p
-    for p in ["put the jev csv exports in the archive folder", "mv the jev notebooks into old/"]:
+    # fix round 2: "put" and "shove" are gone ("put the jev classifier in the triage folder so the router can call it")
+    for p in ["move the jev csv exports to the archive folder", "mv the jev notebooks into old/"]:
         assert decide(p, NEW)[:2] == (False, "repo_chore"), p
     assert decide("move the Jev retry logic into a shared helper", NEW)[0]  # moving code, not files
     for p in ["Billing session update: the Jev cost report went out", "From the docs session, a note: Jev pricing page fixed."]:
         assert decide(p, NEW)[:2] == (False, "relayed_note"), p
-    assert decide("is the prompt hook why my jev message got a reminder?", NEW)[:2] == (False, "hook_talk")
+    # fix round 2: only this skill's own hooks ("my prompt hook sends each message to jev" is the user's own hook)
+    assert decide("is the reminder hook why my jev message got a note?", NEW)[:2] == (False, "hook_talk")
 
 
 # M1: a request inside a relayed note still fires.
 def test_request_inside_a_note_fires():
     assert decide("Note from the other session: please implement the Jev retry wrapper next", NEW)[0]
+
+# Fix round 2 (re-review of fc4e0c3, N1 to N3): the probe set. Must-act requests that each hold a word the rule reads as
+# a quiet signal (version control, CI and deploy; named hooks; session and note words), the re-review's probes, and
+# must-quiet requests of the kinds the rule exists for. The prompt hook acts when it fires or adds the build line.
+import json as _json
+from firing import DEFAULT_RULE as _DEFAULT, build_line as _build_line
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "firing_probes_4_8.json"), encoding="utf-8") as _f:
+    PROBES = [p for p in _json.load(_f)["probes"] if p["hook"] == "prompt"]
+
+
+@pytest.mark.parametrize("probe", PROBES, ids=[f"{p['expect']}-{p['kind']}-{i}" for i, p in enumerate(PROBES)])
+def test_prompt_probe(probe):
+    t = probe["text"]
+    acts = decide(t, _DEFAULT)[0] or _build_line(t, None, frozenset())
+    assert acts == (probe["expect"] == "act"), (t, decide(t, _DEFAULT)[:2])
+
 
 # firing_report.py, on small invented logs in the shapes route.py, read.py, jev.py and the jev-ledger hook write.
 import hashlib, json
@@ -332,18 +350,18 @@ def test_report_cwd_join_with_jev_py_lines(tmp_path):
     assert "READ FULL sections routed but never read: 1" in out and "    docs/b#2" in out
 
 
-# Bars: each data set gets its own, measured with the kept rule (skip_mentions, step 4.8 fix round 1) on the data the
+# Bars: each data set gets its own, measured with the kept rule (skip_mentions, step 4.8 fix round 2) on the data the
 # test reads, per message with no session state, each minus 0.05 and rounded down to 3 decimals.
 CASES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "firing_cases.json")
 with open(CASES_PATH, encoding="utf-8") as _f:
     CASES = json.load(_f)
-# firing_cases.json (60 invented cases): recall 24/24 = 1.0, specificity 21/36 = 0.5833 ("current" scores 18/36). The
+# firing_cases.json (60 invented cases), fix round 2: recall 24/24 = 1.0, specificity 21/36 = 0.5833 ("current" scores 18/36). The
 # invented set weighs messages that only name Jev tools or TypeSafe far more than real prompts do. Widening the matcher
 # lowers specificity.
 PUBLIC_RECALL_BAR, PUBLIC_SPECIFICITY_BAR = 0.95, 0.533
-# The owner's blind-labeled real prompts of 2026-10-14 (JEV_FIRING_PRIVATE_CASES, unsure rows dropped): recall 68/77 =
-# 0.8831, specificity 203/321 = 0.6324 (skip_continuations: 69/77 and 197/321).
-RECALL_BAR, SPECIFICITY_BAR = 0.833, 0.582
+# The owner's blind-labeled real prompts of 2026-10-14 (JEV_FIRING_PRIVATE_CASES, unsure rows dropped), fix round 2:
+# recall 68/77 = 0.8831, specificity 200/321 = 0.6231 (skip_continuations: 69/77 and 197/321).
+RECALL_BAR, SPECIFICITY_BAR = 0.833, 0.573
 
 def rates(rows, rule):
     pos = [r for r in rows if r[1]]

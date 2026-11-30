@@ -841,3 +841,17 @@ def test_dispatch_allows_a_chore_that_asks_why_in_its_report():
     # "why" asks for a reason in the report here, not a question about the Jev code
     b = "Delete the stale branches, the old Jev one included. Report what you deleted and why."
     assert run("jev-dispatch-check.py", {"tool_input": {"prompt": b}}) is None
+
+
+# Fix round 2 (re-review of fc4e0c3, N1): the probe set's briefs. A must-act brief with no JEV-SOURCES line is refused;
+# a must-quiet chore brief goes out.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "firing_probes_4_8.json"), encoding="utf-8") as _f:
+    DISPATCH_PROBES = [p for p in json.load(_f)["probes"] if p["hook"] == "dispatch"]
+
+import pytest
+
+@pytest.mark.parametrize("probe", DISPATCH_PROBES, ids=[f"{p['expect']}-{p['kind']}-{i}" for i, p in enumerate(DISPATCH_PROBES)])
+def test_dispatch_probe(probe):
+    out = run("jev-dispatch-check.py", {"tool_input": {"prompt": probe["text"]}})
+    refused = bool(out) and out["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert refused == (probe["expect"] == "act"), probe["text"]

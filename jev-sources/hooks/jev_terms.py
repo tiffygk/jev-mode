@@ -141,45 +141,95 @@ TOOLING = re.compile(r"route\.py|read\.py|refresh\.sh|build_index|topics\.json|s
 # Step 4.8 (2026-11-30), tuned on the firing set's development half. A snake-case jev_ name in code (jev_client,
 # jev_tagger) names Jev code; an all-caps setting (JEV_LOG) names this skill's tooling and doesn't count.
 JEV_ID = re.compile(r"\bjev_[a-z]\w*")
-# A repo chore: version control, CI or deploys, renaming, or moving files into a folder. A Jev word beside one is only a
-# mention when the text asks for nothing but the chore: no word about how Jev works (DESIGN), no build word (BUILD)
-# and no other task verb (TASK). Fix round 1: general forms of each kind, not one row's wording.
-CHORE = re.compile(r"\b(?:ci|lint\w*|git|commits?|branch(?:es)?|merg(?:e|es|ed|ing)|squash\w*|rebas\w+|cherry[- ]?pick\w*|"
-                   r"remotes?|releases?|changelogs?|pull requests?|prs?|push(?:es|ed|ing)?|deploy\w*|workflows?|renam\w+)\b|"
-                   r"\btag\w*\b[^.?!\n]{0,20}\b(?:releases?|versions?|v\d)", re.I)
-# a move of files: a move verb, then a folder (a path ending in /, "<name> folder" or "the archive"), read on the raw text
-MOVE_FILES = re.compile(r"\b(?:move|mv|shove|put|relocate)\b[^.?!\n]{0,60}?\b(?:in|into|to|under)\s+(?:(?:the|a|an)\s+)?"
-                        r"(?:\S*/(?=[\s.,;:)]|$)|[\w-]+\s+(?:folder|directory|dir)\b|archive\b)", re.I)
-# the chore's own asks ("fix the lint", "update the git remotes", "write release notes") are not other tasks
-CHORE_ASK = re.compile(r"\bbug ?fix\w*|\b(?:fix|update|bump|check|re-?check|re-?run|run|write|make)\w*\s+(?:\S+\s+){0,3}?"
-                       r"(?:ci|lint\w*|conflicts?|remotes?|release notes|changelogs?|versions?|checks|build|workflows?)\b", re.I)
-TASK = re.compile(r"\b(?:fix|fixing|review\w*|debug\w*|add|adding|change|changing|extend\w*|writ(?:e|ing)|refactor\w*|"
-                  r"audit\w*|implement\w*|build\w*|mak(?:e|ing)|wire\w*|evaluat\w*|rate|investigat\w*|why (?:does|do|is|are|did|would|can)|explain\w*|"
-                  r"improv\w*|optimi\w*|replac\w*|rip\w*|integrat\w*|update|updating|look (?:at|over|into)|go through)\b", re.I)
+# A repo chore (fix round 2): the message's main ask is a chore verb, and nothing else in it asks for work on something
+# that calls Jev. The text is split into pieces (sentences, then clauses joined by a comma, "and", "then", "but" or
+# "so"); each piece is read from its first word, after fillers ("please", "can you", "then"):
+# - a chore piece opens with a chore ask: rebase, squash, cherry-pick, merge, push, tag a release, rename, delete
+#   branches or tags, re-run or re-check CI, move or mv files into a folder, update the git remotes, fix the lint,
+#   write release notes or a changelog, bump a tool's version, or open a PR with no clause on what it does; or it is a
+#   question about CI, a build or a deploy's status whose Jev words name only repo material ("did CI pass on the jev
+#   PR?", not "is Jev just a provenance check?");
+# - an admin piece opens with an instruction about the report or the limits (report, list, output, skip, don't, wait);
+# - a piece that opens with an article, pronoun, preposition or question word describes; it asks for work when it holds
+#   a need or a problem (should, needs, broken, wrong) or a Jev word that names something other than repo material
+#   ("the jev PR", "the jev branch", "the jev module" are repo material; "the jev tagger" is not);
+# - any other piece opens with some other verb, and asks for work when it names Jev or points back with "it" or "them".
+# Bare nouns (PR, branch, release, deploy, workflow, commit) never make a chore on their own.
+CHORE_OPEN = re.compile(
+    r"(?:rebas\w*|squash\w*(?:[- ]merg\w*)?|cherry[- ]?pick\w*|merg(?:e|ing)|push|renam\w*|"
+    r"tag\b[^.?!\n]{0,30}\b(?:releases?|versions?|v\d)|"
+    r"(?:delete|remove|prune|clean up)\b[^.?!\n]{0,40}\b(?:branch(?:es)?|tags)\b|"
+    r"(?:re-?run|re-?trigger|re-?check|restart)\b[^.?!\n]{0,20}\b(?:ci|checks|builds?|pipelines?|workflows?|jobs?|actions)\b|"
+    r"(?:move|mv|relocate)\b[^.?!\n]{0,60}?\b(?:in|into|to|under)\s+(?:(?:the|a|an)\s+)?"
+    r"(?:\S*/(?=[\s,.;:)]|$)|[\w-]+\s+(?:folder|directory|dir)\b|archive\b)|"
+    r"(?:update|fix|change|set)\b[^.?!\n]{0,20}\b(?:git )?remotes?\b|"
+    r"fix\b[^.?!\n]{0,10}\blint\w*|"
+    r"(?:write|draft|generate)\b[^.?!\n]{0,20}\b(?:release notes|changelogs?)\b|"
+    r"(?:update|bump)\b[^.?!\n]{0,10}\b(?:node|python|ruby|go|java|npm|pnpm|yarn|pip|runner|actions?)\b[^.?!\n]{0,10}\bversions?\b|"
+    r"open (?:a|the) (?:pr|pull request)\b(?!\s+(?:that|which|to|with|adding|for|on)\b))", re.I)
+STATUS_Q = re.compile(r"^(?:is|are|did|does|has|have|was|were|whats|what's|what is)\b.*\b(?:ci|checks|builds?|pipelines?|"
+                      r"deploy\w*|merged?|workflows?|actions)\b", re.I)
+ADMIN = re.compile(r"(?:report|list|output|skip|don'?t|do not|never|wait|keep|leave|stop|return|say|tell me|show|"
+                   r"no (?:other )?(?:changes|edits)|done when)\b", re.I)
+DESCRIBE = re.compile(r"(?:the|a|an|this|that|these|those|my|our|your|its|their|one|each|every|all|some|any|no|both|it|"
+                      r"it'?s|we|we'?re|we'?ve|i|i'?m|i'?ve|you|they|there|ci|jev|including|included|once|after|before|"
+                      r"when|if|since|because|as|while|until|in|on|for|from|with|without|of|at|by|plus|or|but|what|"
+                      r"which|who|why|how|where|not|only|\d+)\b", re.I)
+FILLER = re.compile(r"^(?:(?:please|pls|also|just|now|then|and|so|first|next|finally|ok|okay|go ahead and|"
+                    r"(?:can|could|would) (?:you|u))\b[\s,]*)+", re.I)
+SPLIT = re.compile(r"(?<=[.?!;:])\s+|\n+|,\s*(?:and\s+|then\s+|but\s+)?|\s+(?:and then|and|then|but|so that|so|& )\s+", re.I)
+# a need or a problem in a describing piece ("is named wrong" names a rename)
+NEED = re.compile(r"\b(?:should|needs?|must|has to|have to|want\w*|let'?s|broken|bug(?!\s?fix)|buggy|(?<!named )wrong|"
+                  r"mislabel\w*|crash\w*|tim(?:es|ing) out|error\w*|doesn'?t|won'?t|isn'?t|not working|drops?|"
+                  r"sends? everything|slow|leak\w*|flak\w*)\b", re.I)
+# a Jev word naming repo material, not a component that calls Jev, or what a commit or PR touched
+JEV_REPO = re.compile(r"\bjev(?:[- ]\w+)?\s+(?:prs?|pull requests?|branch(?:es)?|repo\w*|modules?|services?|changes|"
+                      r"commits?|fix(?:es)?|ones?|experiments?|tests?|test files?|files?|fixtures|notebooks?|templates?|"
+                      r"folders?|code|deploy\w*|releases?|tags?)\b|"
+                      r"\btouch\w*\s+(?:the\s+)?jev(?:[- ]\w+)?(?:\s+\w+)?", re.I)  # what a commit or PR touched
+POINTER = re.compile(r"\b(?:it|them)\b", re.I)
 
 
-def asks_task(text):
-    """True when the text asks for a task other than a chore's own (TASK, after CHORE_ASK phrases are taken out)."""
-    return bool(TASK.search(CHORE_ASK.sub(" ", text)))
+def _jev_beyond_repo(piece):
+    """A Jev word or jev_ name in the piece that is not part of a mention of repo material."""
+    rest = JEV_REPO.sub(" ", piece)
+    return bool(JEV.search(rest) or JEV_ID.search(rest))
 
 
-# a request: a task verb opening a sentence or clause, or after "please" or "can/could/would you"
+def _piece_kind(piece):
+    """chore, admin or ok for a piece that asks for no work on something that calls Jev; ask otherwise."""
+    p = FILLER.sub("", piece.strip(" \t,;:-()\"'")).strip()
+    if not p:
+        return "ok"
+    if CHORE_OPEN.match(p):
+        return "chore"
+    if STATUS_Q.match(p) and not NEED.search(p) and not _jev_beyond_repo(p):  # "did CI pass on the jev PR?"
+        return "chore"
+    if ADMIN.match(p):
+        return "admin"
+    if DESCRIBE.match(p):
+        return "ask" if NEED.search(p) or _jev_beyond_repo(p) else "ok"
+    return "ask" if JEV.search(p) or JEV_ID.search(p) or POINTER.search(p) else "ok"
+
+
+def repo_chore(text):
+    """True when the text's main ask is a repo chore and nothing else in it asks for work on something that calls Jev."""
+    t = topic_text(text)
+    if DESIGN.search(t) or BUILD.search(t):
+        return False
+    kinds = [_piece_kind(x) for x in SPLIT.split(strip_code(text)) if x and x.strip()]
+    return "chore" in kinds and "ask" not in kinds
+
+
+# a request inside a relayed note: a task verb opening a sentence or clause, or after "please" or "can/could/would you"
 REQUEST = re.compile(r"(?:^|[.:;!?]\s*|\bplease\s+|\b(?:can|could|would) you\s+)(?:fix|review|debug|add|change|extend|write|"
-                     r"refactor|audit|implement|build|make|wire|evaluate|investigate|explain|improve|replace|integrate|rate)\b",
-                     re.I)
+                     r"refactor|audit|implement|build|make|wire|evaluate|investigate|explain|improve|replace|integrate|rate|"
+                     r"update|take a look|have a look|look (?:at|into)|check|test|verify)\b", re.I)
 
 
 def asks_request(text):
     """True when the text asks for a task in so many words (REQUEST)."""
     return bool(REQUEST.search(text.strip()))
-
-
-def repo_chore(text):
-    """True when the text's own words ask for a repo chore and nothing else."""
-    t = topic_text(text)
-    if not (CHORE.search(t) or MOVE_FILES.search(text)):
-        return False
-    return not DESIGN.search(t) and not BUILD.search(t) and not asks_task(t)
 
 # 2026-10-06: messages that are subagent reports or task notifications, not the user's words.
 HANDBACK = re.compile(r"^\s*(Another Claude session sent a message:\s*)?(<agent-message\b|<task-notification>|\[SYSTEM NOTIFICATION)", re.I)

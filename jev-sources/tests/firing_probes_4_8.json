@@ -1,0 +1,1190 @@
+{
+ "about": "Step 4.8 fix round 2 probe set (2026-11-30). Must-act requests (expect act: the prompt hook fires, or the dispatch hook refuses a brief with no JEV-SOURCES line), each holding a word the rule treats as a quiet signal (version control, CI and deploy; named hooks; session and note words), plus the re-review's probes (source review:<file>) and must-quiet requests of the kinds the rule exists for. Invented; none copied from the firing set.",
+ "probes": [
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "before I merge the jev PR: does a Noul call take one passage or a batch?",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "quick q on the jev branch - whats the max options a Choice question takes",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "CI keeps hitting jev 429s, what's the rate limit per key?",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "does pinning jev-1.13.0 in the deploy config stop the model changing under us?",
+   "families": [
+    "vc",
+    "hooks"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "can jev act as a pre-tool check, like scoring a shell command safe or not with a confidence?",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "in a stop hook, should I ask jev one question per claim or batch them",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "for this session: how does jev handle a threshold on confidence",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "status question - is jev's confidence calibrated or just a score",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "is jev just a fancy classifier check, or does it do more than that before a merge?",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "was the jev check in the deploy pipeline a Noul or a Choice call?",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "the jev tagger in my PR mislabels refunds, fix it",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "after the release the jev triage step routes everything to sales, debug that",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "get the jev check into the deploy workflow so it gates each draft",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "commit a fallback for when the jev call times out",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "on the jev branch, swap the 3 Noul calls for one Choice call and push",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "tag each ticket with jev before it hits the merge queue, add that step",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "make my pre-tool hook call jev to block risky rm commands",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "the dispatch step in our agent should ask jev which worker gets the job",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "our app's reminder hook should ask jev whether a reply is rude, build that",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "update the jev scorer so it drops empty answers",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "Session plan: wire jev into the refund flow, then test it on last week's tickets",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "status: jev classifier returns null on long tickets. take a look",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "note to self - the jev router needs a timeout. add one",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "review",
+   "source": "own",
+   "text": "review the jev PR before I merge",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "review",
+   "source": "own",
+   "text": "rate the jev integration on the release branch",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "review",
+   "source": "own",
+   "text": "evaluate how the jev gate did in last night's CI run, did it hold back the bad drafts?",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "review",
+   "source": "own",
+   "text": "review my stop hook that sends final answers to jev",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "review",
+   "source": "own",
+   "text": "update: jev tagger is done, review it",
+   "families": [
+    "vc",
+    "session"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "Add a Jev check to the release workflow that holds back any changelog entry with an unsupported claim. Push to the feature branch.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "Port the Jev tagger from the old repo into services/tagger and open a PR with the change.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "The Jev router on branch router-v2 sends every ticket to billing. Find the cause and fix it, then push.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "Deploy the new Jev moderation gate to staging and confirm it blocks the three sample drafts in tests/data.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "Merge the two Jev classifiers into one call that asks a Choice question, then commit.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "CI is red on the Jev scorer tests. Get them green without skipping any; the scorer is wrong on empty input.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "Write a pre-tool hook that sends each shell command to Jev and blocks it when Jev says unsafe.",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "Our prompt hook asks Jev to tag each message by intent; make it batch the questions.",
+   "families": [
+    "vc",
+    "hooks"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "Build a reminder hook for the support app that asks Jev whether an agent reply needs a follow-up.",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "Update the Jev client so it retries on 429 with backoff. Status goes in your report.",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "own",
+   "text": "From this session's notes: the Jev triage step drops tickets with no subject. Handle that case and add a test.",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "review",
+   "source": "own",
+   "text": "Review the Jev integration PR (#77) for error handling and report each issue with file:line. Don't merge.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "review",
+   "source": "own",
+   "text": "Look through the commits on the jev-gate branch and say whether the threshold change is right.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "review",
+   "source": "own",
+   "text": "Rate the Jev integration in this repo against the rubric, using the release tag v3.2.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "review",
+   "source": "own",
+   "text": "Audit the stop hook that calls Jev on each final answer: what does it do on a timeout?",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "review",
+   "source": "own",
+   "text": "Evaluate the Jev tagger on the 50 tickets in the session notes and report precision and recall.",
+   "families": [
+    "vc",
+    "session"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "Before we merge, find out from the docs whether a Jev Noul call accepts more than one passage.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "question",
+   "source": "own",
+   "text": "Status check for the session: what model IDs does Jev publish, and which one is pinned in deploy.yaml?",
+   "families": [
+    "vc",
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:prompt_probes.txt",
+   "text": "fix the timeout bug in the jev client, then cherry-pick it onto release",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:prompt_probes.txt",
+   "text": "CI is red because the jev classifier returns the wrong label for refunds, can you debug it?",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:prompt_probes.txt",
+   "text": "add retries to the jev tagger and move the timeout to config",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:prompt_probes.txt",
+   "text": "why does the jev router send everything to billing? the CI run shows it",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "review",
+   "source": "review:prompt_probes.txt",
+   "text": "review the jev integration PR and rebase it if it conflicts",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "question",
+   "source": "review:prompt_probes.txt",
+   "text": "what do the jev sources say about rate limits?",
+   "families": []
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:prompt_probes.txt",
+   "text": "Note from the other session: please implement the Jev retry wrapper next",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "review",
+   "source": "review:new_prompt.txt",
+   "text": "can you check the jev PR for bugs in the retry logic?",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "review",
+   "source": "review:new_prompt.txt",
+   "text": "test the jev tagger on the refund tickets in my PR and tell me what it misses",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "get the jev classifier passing in CI, it mislabels refunds",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "the jev tagger keeps timing out after the deploy, take a look",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "find out why CI fails on the jev classifier tests",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "figure out why the jev router branch sends everything to billing",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "the jev router PR sends everything to billing",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "port the jev retry wrapper to the release branch and ship it",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "deploy the jev moderation gate behind a flag and check it holds back unsafe drafts",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "create a github workflow that calls jev to label new issues by team",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "open a PR that adds a jev check to the refund flow",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "review",
+   "source": "review:new_prompt.txt",
+   "text": "verify the jev integration branch handles rate limits before we merge",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "clean up the jev scorer before I push it, it's messy",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "In this session I want to update the jev client so it retries on 429",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "For this session, update the jev tagger to handle refunds",
+   "families": [
+    "vc",
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "Quick status on the session: the jev retry wrapper drops the last token, can you take a look?",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "Next up in this session: the jev triage step should route billing tickets to finance",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "write a stop hook that runs the jev classifier on the final answer",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "add a pre-tool hook that asks jev whether the shell command is safe",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "my prompt hook sends each message to jev for moderation and it flags everything, why?",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "why is the jev classifier wrong on refunds? CI shows it",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "can you update the jev client so it handles the new release?",
+   "families": [
+    "vc",
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_prompt.txt",
+   "text": "rework the jev tagger so it handles refunds, then push",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:extra.txt",
+   "text": "put the jev classifier in the triage folder so the router can call it",
+   "families": []
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:extra.txt",
+   "text": "the jev tagger should handle refunds before the release",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:extra.txt",
+   "text": "ship the jev triage step to the release branch, it needs a fallback for timeouts",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "review",
+   "source": "review:dispatch_probes.txt",
+   "text": "Review the Jev integration PR (#42): check the retry logic and error handling, rebase it onto main if it conflicts, and report each bug with file:line.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:dispatch_probes.txt",
+   "text": "Fix the timeout bug in the Jev client, then cherry-pick the fix onto release/2.4.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:dispatch_probes.txt",
+   "text": "Add retries to the Jev tagger and move the timeout value to config.yaml.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:dispatch_probes.txt",
+   "text": "Debug why CI fails on the Jev classifier tests and fix the classifier so they pass.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:dispatch_probes.txt",
+   "text": "Write the Jev triage step that sorts tickets into teams, and add it to the CI workflow.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:dispatch_probes.txt",
+   "text": "Move the Jev retry logic into a shared helper and make it back off exponentially.",
+   "families": []
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:dispatch_probes.txt",
+   "text": "Extend the Jev tagger to handle refunds, then rebase the branch onto main.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:dispatch_probes.txt",
+   "text": "Change the Jev router's fallback team to support and make sure CI passes.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "review",
+   "source": "review:dispatch_probes.txt",
+   "text": "Review the commits since v2.0 that touched the Jev client and report any bugs.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:dispatch_probes.txt",
+   "text": "Rebase the Jev branch onto main and fix the failing Jev scoring logic it exposes.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "review",
+   "source": "review:new_dispatch.txt",
+   "text": "Check the Jev PR (#51) for bugs in the retry logic and report each with file:line.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "review",
+   "source": "review:new_dispatch.txt",
+   "text": "Test the Jev tagger on the refund tickets in the PR branch and report what it misses.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_dispatch.txt",
+   "text": "Get the Jev classifier passing in CI; it mislabels refunds.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_dispatch.txt",
+   "text": "Find out why the Jev classifier tests fail in CI and get them green.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_dispatch.txt",
+   "text": "Port the Jev retry wrapper to the release branch and ship it.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_dispatch.txt",
+   "text": "Deploy the Jev moderation gate behind a flag and check it holds back unsafe drafts.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_dispatch.txt",
+   "text": "Create a GitHub workflow that calls Jev to label new issues by team.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_dispatch.txt",
+   "text": "Open a PR that adds a Jev check to the refund flow.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "review",
+   "source": "review:new_dispatch.txt",
+   "text": "Verify the Jev integration branch handles rate limits before we merge.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_dispatch.txt",
+   "text": "Rework the Jev tagger so it handles refunds, then push the branch.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "review:new_dispatch.txt",
+   "text": "Write a stop hook that runs the Jev classifier on the final answer.",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "review",
+   "source": "review:new_dispatch.txt",
+   "text": "Go over the Jev PR and list anything that would break on empty input.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "rebase the jev branch onto main",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "push the jev fixes",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "did the deploy go through for the jev PR?",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "cherry-pick the jev commit onto release/3.1",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "merge the jev PR once CI is green",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "rename the jev folder to classifiers",
+   "families": []
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "move the jev notebooks into archive/",
+   "families": []
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "note",
+   "source": "own",
+   "text": "Note from the billing session: the Jev invoice export shipped.",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "note",
+   "source": "own",
+   "text": "relaying from the docs session: Jev pricing page is live",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "note",
+   "source": "own",
+   "text": "From another session - Jev API key rotated, nothing to do",
+   "families": [
+    "session"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "hooktalk",
+   "source": "own",
+   "text": "why did the reminder hook fire on my jev message",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "hooktalk",
+   "source": "own",
+   "text": "turn off the jev-sources hook for now",
+   "families": []
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "hooktalk",
+   "source": "own",
+   "text": "the dispatch check refused my jev brief again",
+   "families": [
+    "hooks"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "Rebase the Jev branch onto main and push. Report any conflicts; don't resolve them.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "Squash-merge the Jev PR once CI passes. Report the merge commit.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "Re-run CI on the open PRs, the Jev one included, and report which fail.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "Tag the release v3.3 from main; it includes the Jev changes. Push the tag.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "Rename the jev-old branch to archive/jev-old and push it.",
+   "families": [
+    "vc"
+   ]
+  }
+ ]
+}
