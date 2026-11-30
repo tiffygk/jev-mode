@@ -1,14 +1,24 @@
 """When the reminder fires. decide() is used by the hook, the scoring script and the tests, so the rule that was
 measured is the rule that runs. Candidate rules were fixed on 2026-10-14 before any labels existed."""
 import re
-from jev_terms import JEV, HANDBACK, DESIGN, BUILD, topic_text
+from jev_terms import JEV, JEV_ID, HANDBACK, DESIGN, BUILD, topic_text, repo_chore
 
 CONTINUATION = re.compile(r"^\s*This session is being continued from a previous conversation", re.I)
 # Jev 1.14 terms today's JEV pattern misses ("Box" alone is a common word, so only the compound counts).
 EXTRA = re.compile(r"\bbox (primitive|question)s?\b|\btypesafe-danger-zone[\w-]*", re.I)
-RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined")
+# skip_mentions (step 4.8, tuned on the firing set's development half): skip_continuations, quiet on kinds of message
+# that only mention Jev. A relayed status note from another session, opening the message:
+_LEAD = r"^\s*(?:<pasted_content[^>]*>\s*)?"
+NOTE = re.compile(_LEAD + r"(?:this is (?:also )?)?(?:an? )?(?:(?:status )?(?:notes?|updates?|messages?)|status) from "
+                  r"(?:the |an? )?(?:[\w-]+ ){0,2}session\b|" + _LEAD + r"relay(?:ing|ed)? from (?:the |an? )?(?:[\w-]+ ){0,2}"
+                  r"session\b|" + _LEAD + r"(?:parallel|other|another|peer) session(?:'s)? (?:status|notes?|updates?)\b", re.I)
+# talk about the hooks themselves
+HOOK_TALK = re.compile(r"\b(?:reminder|dispatch) hooks?\b", re.I)
+# this skill's own name; it names the tool, not Jev, unless the message also asks how Jev works (a DESIGN word)
+SOURCES_NAME = re.compile(r"\bjev(?:'s|\u2019s|s)?[ -]sources?\b", re.I)
+RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined", "skip_mentions")
 WINDOW = 10  # prompts in one session within which the same Jev words don't fire again
-DEFAULT_RULE = "skip_continuations"  # picked on blind-labeled real prompts
+DEFAULT_RULE = "skip_mentions"  # kept in step 4.8 over skip_continuations on the firing set's development half
 
 
 def jev_words(prompt, extra=True):
@@ -27,6 +37,8 @@ def decide(prompt, rule="current", recent=frozenset()):
         raise ValueError(f"unknown rule {rule!r}")
     if not isinstance(prompt, str) or HANDBACK.search(prompt):
         return False, "handback", []
+    if rule == "skip_mentions":
+        return _skip_mentions(prompt)
     words = jev_words(prompt, extra=(rule != "current"))  # "current" stays exactly today's hook
     if not words:
         return False, "no_jev_word", []
@@ -40,6 +52,24 @@ def decide(prompt, rule="current", recent=frozenset()):
     if rule in ("once_per_topic", "combined") and set(words) <= set(recent):
         return False, "repeat", words
     return True, "jev_design" if design else "jev_word", words
+
+
+def _skip_mentions(prompt):
+    t = topic_text(prompt)
+    words = sorted(set(jev_words(SOURCES_NAME.sub(" ", prompt))) | {m.group(0).lower() for m in JEV_ID.finditer(t)})
+    if not words and SOURCES_NAME.search(t) and DESIGN.search(t):
+        words = jev_words(prompt)  # the tool's name beside a question about how Jev works
+    if not words:
+        return False, "no_jev_word", []
+    if CONTINUATION.search(prompt):
+        return False, "continuation", words
+    if NOTE.search(prompt):
+        return False, "relayed_note", words
+    if HOOK_TALK.search(t):
+        return False, "hook_talk", words
+    if repo_chore(prompt):
+        return False, "repo_chore", words
+    return True, "jev_design" if DESIGN.search(t) else "jev_word", words
 
 
 def recent_words(state):

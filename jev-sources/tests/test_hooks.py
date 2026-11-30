@@ -167,7 +167,7 @@ def test_reminder_logs_fire_and_skip(tmp_path):
     assert run("jev-prompt-reminder.py", {"prompt": "fix the README table", "session_id": "s1", "cwd": "/w"}, **kw) is None
     a, b = _lines(tmp_path, "reminder")
     assert a["fire"] is True and a["reason"] == "jev_design" and a["session"] == "s1" and a["cwd"] == "/w"
-    assert a["rule"] == "skip_continuations" and a["words"] == ["noul"] and a["chars"] == len("is a Noul right here?") and a["prompt"] == "is a Noul right here?"
+    assert a["rule"] == "skip_mentions" and a["words"] == ["noul"] and a["chars"] == len("is a Noul right here?") and a["prompt"] == "is a Noul right here?"
     assert a["ts"].endswith("Z")
     assert b["fire"] is False and b["reason"] == "no_jev_word"
 
@@ -219,7 +219,7 @@ def test_hostile_session_id_stays_inside_state_folder(tmp_path):
 def test_unknown_rule_uses_default(tmp_path):
     out = run("jev-prompt-reminder.py", {"prompt": "is a Noul right here?", "session_id": "s1"}, JEV_FIRE_RULE="nonsense", JEV_LOG="on", JEV_SOURCES_DATA=str(tmp_path))
     assert out
-    assert _lines(tmp_path, "reminder")[0]["rule"] == "skip_continuations"
+    assert _lines(tmp_path, "reminder")[0]["rule"] == "skip_mentions"
 
 def test_unwritable_state_folder_still_prints(tmp_path):
     d = tmp_path / "logs" / "reminder_state"; d.mkdir(parents=True)
@@ -799,3 +799,23 @@ def test_plan_mode_after_recent_jev_fires_the_build_line(tmp_path):
 def test_the_build_line_names_the_sections_already_found():
     line = _build_line()
     assert "with questions for its own part and the path#heading sections already found for it" in line
+
+
+# Step 4.8 (2026-11-30): the dispatch check counts a snake-case jev_ name as Jev, and lets a repo chore that only
+# mentions Jev through. Briefs are invented.
+def test_dispatch_denies_brief_on_a_jev_snake_case_module():
+    b = "Review the retry logic in the jev_router module and report each bug with file:line. Don't edit."
+    out = run("jev-dispatch-check.py", {"tool_input": {"prompt": b}})
+    assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert run("jev-dispatch-check.py", {"tool_input": {"prompt": "Set JEV_LOG=off in the test env file."}}) is None
+
+def test_dispatch_allows_a_repo_chore_that_mentions_jev():
+    for b in ["Rebase the open branches onto main, the Jev branch included, and re-run CI on each. Report conflicts.",
+              "Write release notes from the commits since v3.1; one of them touched the Jev adapter. Output CHANGES.md.",
+              "Move the Jev fixtures into tests/fixtures/ and fix the imports. No other changes."]:
+        assert run("jev-dispatch-check.py", {"tool_input": {"prompt": b}}) is None, b
+
+def test_dispatch_still_denies_a_chore_with_jev_design_work():
+    b = "Rename the Jev step to triage and make it ask one Choice question instead of three Noul questions."
+    out = run("jev-dispatch-check.py", {"tool_input": {"prompt": b}})
+    assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny"

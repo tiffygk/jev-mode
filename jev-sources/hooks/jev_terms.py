@@ -138,6 +138,21 @@ TOOLING = re.compile(r"route\.py|read\.py|refresh\.sh|build_index|topics\.json|s
                      r"\b(stop|dispatch|reminder|claim)[- ]hook|\bhooks?\b.{0,40}\b(fired|held|false alarm)", re.I)
 
 
+# Step 4.8 (2026-11-30), tuned on the firing set's development half. A snake-case jev_ name in code (jev_client,
+# jev_tagger) names Jev code; an all-caps setting (JEV_LOG) names this skill's tooling and doesn't count.
+JEV_ID = re.compile(r"\bjev_[a-z]\w*")
+# A repo chore: CI, version control, release notes, or moving or renaming files. With no word about how Jev works
+# (DESIGN) and no build word (BUILD), a Jev word beside one is only a mention.
+CHORE = re.compile(r"\b(?:ci|lint|git remotes?|cherry[- ]?pick|rebas(?:e|ed|ing)|squash[- ]merge|merge conflicts?|"
+                   r"deploy(?:ment)? pipeline|pipeline run|release notes|(?:remote|old|stale) branches|commits? since)\b|"
+                   r"\b(?:rename|move|shove|mv)\b[^.?!\n]{0,80}?\b(?:to|into)\b", re.I)
+
+
+def repo_chore(text):
+    """True when the text's own words (topic_text) ask for a repo chore and say nothing about how Jev works or a build."""
+    t = topic_text(text)
+    return bool(CHORE.search(t)) and not DESIGN.search(t) and not BUILD.search(t)
+
 # 2026-10-06: messages that are subagent reports or task notifications, not the user's words.
 HANDBACK = re.compile(r"^\s*(Another Claude session sent a message:\s*)?(<agent-message\b|<task-notification>|\[SYSTEM NOTIFICATION)", re.I)
 
