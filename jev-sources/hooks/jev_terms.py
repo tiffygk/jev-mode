@@ -141,17 +141,45 @@ TOOLING = re.compile(r"route\.py|read\.py|refresh\.sh|build_index|topics\.json|s
 # Step 4.8 (2026-11-30), tuned on the firing set's development half. A snake-case jev_ name in code (jev_client,
 # jev_tagger) names Jev code; an all-caps setting (JEV_LOG) names this skill's tooling and doesn't count.
 JEV_ID = re.compile(r"\bjev_[a-z]\w*")
-# A repo chore: CI, version control, release notes, or moving or renaming files. With no word about how Jev works
-# (DESIGN) and no build word (BUILD), a Jev word beside one is only a mention.
-CHORE = re.compile(r"\b(?:ci|lint|git remotes?|cherry[- ]?pick|rebas(?:e|ed|ing)|squash[- ]merge|merge conflicts?|"
-                   r"deploy(?:ment)? pipeline|pipeline run|release notes|(?:remote|old|stale) branches|commits? since)\b|"
-                   r"\b(?:rename|move|shove|mv)\b[^.?!\n]{0,80}?\b(?:to|into)\b", re.I)
+# A repo chore: version control, CI or deploys, renaming, or moving files into a folder. A Jev word beside one is only a
+# mention when the text asks for nothing but the chore: no word about how Jev works (DESIGN), no build word (BUILD)
+# and no other task verb (TASK). Fix round 1: general forms of each kind, not one row's wording.
+CHORE = re.compile(r"\b(?:ci|lint\w*|git|commits?|branch(?:es)?|merg(?:e|es|ed|ing)|squash\w*|rebas\w+|cherry[- ]?pick\w*|"
+                   r"remotes?|releases?|changelogs?|pull requests?|prs?|push(?:es|ed|ing)?|deploy\w*|workflows?|renam\w+)\b|"
+                   r"\btag\w*\b[^.?!\n]{0,20}\b(?:releases?|versions?|v\d)", re.I)
+# a move of files: a move verb, then a folder (a path ending in /, "<name> folder" or "the archive"), read on the raw text
+MOVE_FILES = re.compile(r"\b(?:move|mv|shove|put|relocate)\b[^.?!\n]{0,60}?\b(?:in|into|to|under)\s+(?:(?:the|a|an)\s+)?"
+                        r"(?:\S*/(?=[\s.,;:)]|$)|[\w-]+\s+(?:folder|directory|dir)\b|archive\b)", re.I)
+# the chore's own asks ("fix the lint", "update the git remotes", "write release notes") are not other tasks
+CHORE_ASK = re.compile(r"\bbug ?fix\w*|\b(?:fix|update|bump|check|re-?check|re-?run|run|write|make)\w*\s+(?:\S+\s+){0,3}?"
+                       r"(?:ci|lint\w*|conflicts?|remotes?|release notes|changelogs?|versions?|checks|build|workflows?)\b", re.I)
+TASK = re.compile(r"\b(?:fix|fixing|review\w*|debug\w*|add|adding|change|changing|extend\w*|writ(?:e|ing)|refactor\w*|"
+                  r"audit\w*|implement\w*|build\w*|mak(?:e|ing)|wire\w*|evaluat\w*|rate|investigat\w*|why (?:does|do|is|are|did|would|can)|explain\w*|"
+                  r"improv\w*|optimi\w*|replac\w*|rip\w*|integrat\w*|update|updating|look (?:at|over|into)|go through)\b", re.I)
+
+
+def asks_task(text):
+    """True when the text asks for a task other than a chore's own (TASK, after CHORE_ASK phrases are taken out)."""
+    return bool(TASK.search(CHORE_ASK.sub(" ", text)))
+
+
+# a request: a task verb opening a sentence or clause, or after "please" or "can/could/would you"
+REQUEST = re.compile(r"(?:^|[.:;!?]\s*|\bplease\s+|\b(?:can|could|would) you\s+)(?:fix|review|debug|add|change|extend|write|"
+                     r"refactor|audit|implement|build|make|wire|evaluate|investigate|explain|improve|replace|integrate|rate)\b",
+                     re.I)
+
+
+def asks_request(text):
+    """True when the text asks for a task in so many words (REQUEST)."""
+    return bool(REQUEST.search(text.strip()))
 
 
 def repo_chore(text):
-    """True when the text's own words (topic_text) ask for a repo chore and say nothing about how Jev works or a build."""
+    """True when the text's own words ask for a repo chore and nothing else."""
     t = topic_text(text)
-    return bool(CHORE.search(t)) and not DESIGN.search(t) and not BUILD.search(t)
+    if not (CHORE.search(t) or MOVE_FILES.search(text)):
+        return False
+    return not DESIGN.search(t) and not BUILD.search(t) and not asks_task(t)
 
 # 2026-10-06: messages that are subagent reports or task notifications, not the user's words.
 HANDBACK = re.compile(r"^\s*(Another Claude session sent a message:\s*)?(<agent-message\b|<task-notification>|\[SYSTEM NOTIFICATION)", re.I)

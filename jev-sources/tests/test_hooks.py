@@ -812,10 +812,32 @@ def test_dispatch_denies_brief_on_a_jev_snake_case_module():
 def test_dispatch_allows_a_repo_chore_that_mentions_jev():
     for b in ["Rebase the open branches onto main, the Jev branch included, and re-run CI on each. Report conflicts.",
               "Write release notes from the commits since v3.1; one of them touched the Jev adapter. Output CHANGES.md.",
-              "Move the Jev fixtures into tests/fixtures/ and fix the imports. No other changes."]:
+              "Move the Jev fixtures into tests/fixtures/. No other changes."]:
         assert run("jev-dispatch-check.py", {"tool_input": {"prompt": b}}) is None, b
 
 def test_dispatch_still_denies_a_chore_with_jev_design_work():
     b = "Rename the Jev step to triage and make it ask one Choice question instead of three Noul questions."
     out = run("jev-dispatch-check.py", {"tool_input": {"prompt": b}})
     assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+# Fix round 1 (review of 7262cd1), C1: a brief that asks for Jev work beside a chore goes out with the line (the
+# review's probes).
+def test_dispatch_denies_jev_work_beside_a_chore():
+    for b in ["Review the Jev integration PR (#42): check the retry logic and error handling, rebase it onto main if it conflicts, and report each bug with file:line.",
+              "Fix the timeout bug in the Jev client, then cherry-pick the fix onto release/2.4.",
+              "Add retries to the Jev tagger and move the timeout value to config.yaml.",
+              "Debug why CI fails on the Jev classifier tests and fix the classifier so they pass.",
+              "Write the Jev triage step that sorts tickets into teams, and add it to the CI workflow.",
+              "Move the Jev retry logic into a shared helper and make it back off exponentially.",
+              "Extend the Jev tagger to handle refunds, then rebase the branch onto main.",
+              "Change the Jev router's fallback team to support and make sure CI passes.",
+              "Review the commits since v2.0 that touched the Jev client and report any bugs.",
+              "Rebase the Jev branch onto main and fix the failing Jev scoring logic it exposes."]:
+        out = run("jev-dispatch-check.py", {"tool_input": {"prompt": b}})
+        assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny", b
+
+def test_dispatch_allows_a_chore_that_asks_why_in_its_report():
+    # "why" asks for a reason in the report here, not a question about the Jev code
+    b = "Delete the stale branches, the old Jev one included. Report what you deleted and why."
+    assert run("jev-dispatch-check.py", {"tool_input": {"prompt": b}}) is None

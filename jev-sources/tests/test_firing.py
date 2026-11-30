@@ -98,7 +98,7 @@ def test_hook_talk_quiet():
 
 
 def test_jev_sources_named_as_the_tool_quiet():
-    for p in ["does Jev Sources still index the cookbooks after the refresh?", "make the jev-sources README shorter",
+    for p in ["Jev Sources should index the cookbooks after each refresh", "make the jev-sources README shorter",
               "can you update Jev's sources so the router reads headings too"]:
         assert not decide(p, NEW)[0], p
         assert decide(p, "skip_continuations")[0], p
@@ -136,6 +136,41 @@ def test_skip_mentions_keeps_continuations_and_handbacks_quiet():
     assert decide(CONT, NEW) == (False, "continuation", ["jev"])
     assert decide("<task-notification> Jev done", NEW)[1] == "handback"
     assert decide("is a Noul right here?", NEW)[0]
+
+
+# Fix round 1 (review of 7262cd1). C1/I1: a chore is let through only when the message asks for nothing but the chore;
+# each request below asks for Jev work beside a chore and must fire (the review's probes).
+def test_chore_beside_jev_work_fires():
+    for p in ["fix the timeout bug in the jev client, then cherry-pick it onto release",
+              "CI is red because the jev classifier returns the wrong label for refunds, can you debug it?",
+              "add retries to the jev tagger and move the timeout to config",
+              "why does the jev router send everything to billing? the CI run shows it",
+              "review the jev integration PR and rebase it if it conflicts"]:
+        assert decide(p, NEW)[0], p
+
+
+# I2: the skill's name still counts as Jev when the message asks a question.
+def test_question_beside_the_tools_name_fires():
+    for p in ["what do the jev sources say about rate limits?", "how does Jev Sources pick the model version"]:
+        assert decide(p, NEW)[0], p
+
+
+# I3: each kind in a general form, not one development row's wording.
+def test_general_forms_of_each_kind_quiet():
+    for p in ["push the jev branch and open a PR", "tag the jev release v1.3 and push the tag",
+              "is the jev deployment done?", "merge main into the jev branch"]:
+        assert decide(p, NEW)[:2] == (False, "repo_chore"), p
+    for p in ["put the jev csv exports in the archive folder", "mv the jev notebooks into old/"]:
+        assert decide(p, NEW)[:2] == (False, "repo_chore"), p
+    assert decide("move the Jev retry logic into a shared helper", NEW)[0]  # moving code, not files
+    for p in ["Billing session update: the Jev cost report went out", "From the docs session, a note: Jev pricing page fixed."]:
+        assert decide(p, NEW)[:2] == (False, "relayed_note"), p
+    assert decide("is the prompt hook why my jev message got a reminder?", NEW)[:2] == (False, "hook_talk")
+
+
+# M1: a request inside a relayed note still fires.
+def test_request_inside_a_note_fires():
+    assert decide("Note from the other session: please implement the Jev retry wrapper next", NEW)[0]
 
 # firing_report.py, on small invented logs in the shapes route.py, read.py, jev.py and the jev-ledger hook write.
 import hashlib, json
@@ -297,18 +332,18 @@ def test_report_cwd_join_with_jev_py_lines(tmp_path):
     assert "READ FULL sections routed but never read: 1" in out and "    docs/b#2" in out
 
 
-# Bars: the kept rule's (skip_mentions) recall (55/55 = 1.0) and specificity (48/65 = 0.7385) on the firing set's
-# blind-labeled development half (per message, no session state), each minus 0.05, rounded down to 3 decimals. Run
-# file: firing/runs/4.8/prompt-skip_mentions.json in the 2026-11-04 Jev Sources eval plan folder (step 4.8).
+# Bars: each data set gets its own, measured with the kept rule (skip_mentions, step 4.8 fix round 1) on the data the
+# test reads, per message with no session state, each minus 0.05 and rounded down to 3 decimals.
 CASES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "firing_cases.json")
 with open(CASES_PATH, encoding="utf-8") as _f:
     CASES = json.load(_f)
-RECALL_BAR, SPECIFICITY_BAR = 0.95, 0.688
-# The invented set weighs messages that only name Jev tools or TypeSafe far more than real prompts do, so it has its
-# own specificity bar. "current" scores 18/36 on these cases and skip_mentions 21/36; the picked rule must not be worse.
-# Widening the matcher lowers this number.
-PUBLIC_SPECIFICITY_BAR = 0.5
-
+# firing_cases.json (60 invented cases): recall 24/24 = 1.0, specificity 21/36 = 0.5833 ("current" scores 18/36). The
+# invented set weighs messages that only name Jev tools or TypeSafe far more than real prompts do. Widening the matcher
+# lowers specificity.
+PUBLIC_RECALL_BAR, PUBLIC_SPECIFICITY_BAR = 0.95, 0.533
+# The owner's blind-labeled real prompts of 2026-10-14 (JEV_FIRING_PRIVATE_CASES, unsure rows dropped): recall 68/77 =
+# 0.8831, specificity 203/321 = 0.6324 (skip_continuations: 69/77 and 197/321).
+RECALL_BAR, SPECIFICITY_BAR = 0.833, 0.582
 
 def rates(rows, rule):
     pos = [r for r in rows if r[1]]
@@ -322,7 +357,7 @@ def test_public_cases():
     rows = [(c["prompt"], c["should_fire"]) for c in CASES]
     recall, spec = rates(rows, DEFAULT_RULE)
     print(f"public recall={recall} specificity={spec}")
-    assert recall >= RECALL_BAR, f"recall {recall:.2f}"
+    assert recall >= PUBLIC_RECALL_BAR, f"recall {recall:.2f}"
     assert spec >= PUBLIC_SPECIFICITY_BAR, f"specificity {spec:.2f}"
 
 

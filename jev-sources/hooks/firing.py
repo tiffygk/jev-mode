@@ -1,21 +1,22 @@
 """When the reminder fires. decide() is used by the hook, the scoring script and the tests, so the rule that was
 measured is the rule that runs. Candidate rules were fixed on 2026-10-14 before any labels existed."""
 import re
-from jev_terms import JEV, JEV_ID, HANDBACK, DESIGN, BUILD, topic_text, repo_chore
+from jev_terms import JEV, JEV_ID, HANDBACK, DESIGN, BUILD, topic_text, repo_chore, asks_request
 
 CONTINUATION = re.compile(r"^\s*This session is being continued from a previous conversation", re.I)
 # Jev 1.14 terms today's JEV pattern misses ("Box" alone is a common word, so only the compound counts).
 EXTRA = re.compile(r"\bbox (primitive|question)s?\b|\btypesafe-danger-zone[\w-]*", re.I)
 # skip_mentions (step 4.8, tuned on the firing set's development half): skip_continuations, quiet on kinds of message
-# that only mention Jev. A relayed status note from another session, opening the message:
-_LEAD = r"^\s*(?:<pasted_content[^>]*>\s*)?"
-NOTE = re.compile(_LEAD + r"(?:this is (?:also )?)?(?:an? )?(?:(?:status )?(?:notes?|updates?|messages?)|status) from "
-                  r"(?:the |an? )?(?:[\w-]+ ){0,2}session\b|" + _LEAD + r"relay(?:ing|ed)? from (?:the |an? )?(?:[\w-]+ ){0,2}"
-                  r"session\b|" + _LEAD + r"(?:parallel|other|another|peer) session(?:'s)? (?:status|notes?|updates?)\b", re.I)
+# that only mention Jev. A status note relayed from another session, opening the message (any order of "note",
+# "status", "update", "message" or "relay" and "session" before the first stop or colon):
+_LEAD = r"^\s*(?:<pasted_content[^>]*>\s*)?[^\n.:]{0,40}?"
+NOTE = re.compile(_LEAD + r"\b(?:notes?|status|updates?|messages?|relay\w*)\b[^\n.:]{0,40}?\bsessions?\b|"
+                  + _LEAD + r"\bsessions?\b[^\n.:]{0,20}?\b(?:notes?|status|updates?|messages?)\b", re.I)
 # talk about the hooks themselves
-HOOK_TALK = re.compile(r"\b(?:reminder|dispatch) hooks?\b", re.I)
-# this skill's own name; it names the tool, not Jev, unless the message also asks how Jev works (a DESIGN word)
+HOOK_TALK = re.compile(r"\b(?:reminder|dispatch|prompt|docs|stop|pre-?tool(?:use)?) hooks?\b", re.I)
+# this skill's own name; it names the tool, not Jev, unless the message asks a question or asks how Jev works
 SOURCES_NAME = re.compile(r"\bjev(?:'s|\u2019s|s)?[ -]sources?\b", re.I)
+QUESTION = re.compile(r"\?|\b(?:what|how|does)\b", re.I)
 RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined", "skip_mentions")
 WINDOW = 10  # prompts in one session within which the same Jev words don't fire again
 DEFAULT_RULE = "skip_mentions"  # kept in step 4.8 over skip_continuations on the firing set's development half
@@ -57,13 +58,13 @@ def decide(prompt, rule="current", recent=frozenset()):
 def _skip_mentions(prompt):
     t = topic_text(prompt)
     words = sorted(set(jev_words(SOURCES_NAME.sub(" ", prompt))) | {m.group(0).lower() for m in JEV_ID.finditer(t)})
-    if not words and SOURCES_NAME.search(t) and DESIGN.search(t):
-        words = jev_words(prompt)  # the tool's name beside a question about how Jev works
+    if not words and SOURCES_NAME.search(t) and (DESIGN.search(t) or QUESTION.search(t)):
+        words = jev_words(prompt)  # the tool's name in a question, or beside a word about how Jev works
     if not words:
         return False, "no_jev_word", []
     if CONTINUATION.search(prompt):
         return False, "continuation", words
-    if NOTE.search(prompt):
+    if NOTE.search(prompt) and not asks_request(t):  # a request inside the note still fires
         return False, "relayed_note", words
     if HOOK_TALK.search(t):
         return False, "hook_talk", words
