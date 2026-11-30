@@ -1,7 +1,7 @@
 """When the reminder fires. decide() is used by the hook, the scoring script and the tests, so the rule that was
 measured is the rule that runs. Candidate rules were fixed on 2026-10-14 before any labels existed."""
 import re
-from jev_terms import JEV, JEV_ID, HANDBACK, DESIGN, BUILD, topic_text, repo_chore, asks_request
+from jev_terms import JEV, JEV_ID, HANDBACK, DESIGN, BUILD, topic_text, asks_request
 
 CONTINUATION = re.compile(r"^\s*This session is being continued from a previous conversation", re.I)
 # Jev 1.14 terms today's JEV pattern misses ("Box" alone is a common word, so only the compound counts).
@@ -25,7 +25,7 @@ HOOK_TALK = re.compile(r"\b(?:(?:docs |jev )?reminder hooks?|dispatch (?:hooks?|
 MAKE_HOOK = re.compile(r"\b(?:write|add|build|create|make|implement|set up)\b[^.?!\n]{0,40}\bhooks?\b", re.I)
 RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined", "skip_mentions")
 WINDOW = 10  # prompts in one session within which the same Jev words don't fire again
-DEFAULT_RULE = "skip_mentions"  # kept in step 4.8 over skip_continuations on the firing set's development half
+DEFAULT_RULE = "skip_mentions"  # kept in step 4.8 (fix round 4: 89/120 against 80, p 0.0039) on the development half
 
 
 def jev_words(prompt, extra=True):
@@ -74,8 +74,7 @@ def _skip_mentions(prompt):
         return False, "relayed_note", words
     if HOOK_TALK.search(t) and not MAKE_HOOK.search(t):
         return False, "hook_talk", words
-    if repo_chore(prompt):
-        return False, "repo_chore", words
+    # fix round 4: no repo-chore quiet (CI, version control, file moves, renames); it silenced Jev build requests
     return True, "jev_design" if DESIGN.search(t) else "jev_word", words
 
 

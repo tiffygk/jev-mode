@@ -105,21 +105,23 @@ def test_jev_sources_named_as_the_tool_fires_as_today():
         assert decide(p, NEW)[0] and decide(p, "skip_continuations")[0], p
 
 
-def test_repo_chore_quiet():
+# Fix round 4: the chore family (repo chores, version control, CI, file moves and renames read as quiet) is dropped from
+# skip_mentions. With it on, Jev build requests worded with verbs off its work-verb list went quiet ("rebase the jev
+# branch, then plug the tagger into the refund flow"). A chore that only mentions Jev now fires, as under
+# skip_continuations; by the definition it should stay quiet, a cost taken for recall.
+def test_repo_chores_fire_as_today():
     for p in ["rebase the jev branch onto main and push", "did CI pass on the jev PR?",
-              "squash-merge the jev fixes once the checks are green", "write release notes for the jev commits since v2"]:
-        assert decide(p, NEW)[:2] == (False, "repo_chore"), p
+              "squash-merge the jev fixes once the checks are green", "write release notes for the jev commits since v2",
+              "move the jev fixtures into tests/data/", "rename the jev worker to tagger in the compose file",
+              "push the jev branch and open a PR", "tag the jev release v1.3 and push the tag",
+              "is the jev deployment done?", "merge main into the jev branch",
+              "move the jev csv exports to the archive folder", "mv the jev notebooks into old/"]:
+        assert decide(p, NEW)[0], (p, decide(p, NEW)[:2])
         assert decide(p, "skip_continuations")[0], p
-    # a chore beside a question about how Jev works still fires
-    assert decide("CI fails because each Jev call sends one Noul per request; should we batch the questions?", NEW)[0]
-
-
-def test_move_or_rename_quiet():
-    for p in ["move the jev fixtures into tests/data/", "rename the jev worker to tagger in the compose file"]:
-        assert decide(p, NEW)[:2] == (False, "repo_chore"), p
-        assert decide(p, "skip_continuations")[0], p
-    assert decide("move the Jev check to after the draft and ask a Noul question there", NEW)[0]
-    assert decide("rename the jev step and then implement retries for it", NEW)[0]
+    for p in ["CI fails because each Jev call sends one Noul per request; should we batch the questions?",
+              "move the Jev check to after the draft and ask a Noul question there",
+              "rename the jev step and then implement retries for it", "move the Jev retry logic into a shared helper"]:
+        assert decide(p, NEW)[0], p
 
 
 def test_snake_case_jev_identifier_fires():
@@ -153,15 +155,9 @@ def test_question_beside_the_tools_name_fires():
         assert decide(p, NEW)[0], p
 
 
-# I3: each kind in a general form, not one development row's wording.
+# I3: each kind in a general form, not one development row's wording (the chore forms moved to
+# test_repo_chores_fire_as_today in fix round 4).
 def test_general_forms_of_each_kind_quiet():
-    for p in ["push the jev branch and open a PR", "tag the jev release v1.3 and push the tag",
-              "is the jev deployment done?", "merge main into the jev branch"]:
-        assert decide(p, NEW)[:2] == (False, "repo_chore"), p
-    # fix round 2: "put" and "shove" are gone ("put the jev classifier in the triage folder so the router can call it")
-    for p in ["move the jev csv exports to the archive folder", "mv the jev notebooks into old/"]:
-        assert decide(p, NEW)[:2] == (False, "repo_chore"), p
-    assert decide("move the Jev retry logic into a shared helper", NEW)[0]  # moving code, not files
     for p in ["Billing session update: the Jev cost report went out", "From the docs session, a note: Jev pricing page fixed."]:
         assert decide(p, NEW)[:2] == (False, "relayed_note"), p
     # fix round 2: only this skill's own hooks ("my prompt hook sends each message to jev" is the user's own hook)
@@ -178,7 +174,9 @@ def test_request_inside_a_note_fires():
 import json as _json
 from firing import DEFAULT_RULE as _DEFAULT, build_line as _build_line
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "firing_probes_4_8.json"), encoding="utf-8") as _f:
-    PROBES = [p for p in _json.load(_f)["probes"] if p["hook"] == "prompt"]
+    _PROBE_FILE = _json.load(_f)
+# fix round 4: probes moved from must-quiet to expected-act when the chore family was dropped (each with its reason)
+PROBES = [p for p in _PROBE_FILE["probes"] + _PROBE_FILE.get("moved_to_act", []) if p["hook"] == "prompt"]
 
 
 @pytest.mark.parametrize("probe", PROBES, ids=[f"{p['expect']}-{p['kind']}-{i}" for i, p in enumerate(PROBES)])
@@ -348,16 +346,16 @@ def test_report_cwd_join_with_jev_py_lines(tmp_path):
     assert "READ FULL sections routed but never read: 1" in out and "    docs/b#2" in out
 
 
-# Bars: each data set gets its own, measured with the kept rule (skip_mentions, step 4.8 fix round 3) on the data the
-# test reads, per message with no session state, each minus 0.05 and rounded down to 3 decimals.
+# Bars: each data set gets its own, measured with the kept rule (skip_mentions, step 4.8 fix round 4, chore family
+# dropped) on the data the test reads, per message with no session state, each minus 0.05 and rounded down to 3 decimals.
 CASES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "firing_cases.json")
 with open(CASES_PATH, encoding="utf-8") as _f:
     CASES = json.load(_f)
-# firing_cases.json (60 invented cases), fix round 3: recall 24/24 = 1.0, specificity 19/36 = 0.5278 ("current" scores
-# 18/36). The invented set weighs messages that only name Jev tools or TypeSafe far more than real prompts do. Widening
-# the matcher lowers specificity.
-PUBLIC_RECALL_BAR, PUBLIC_SPECIFICITY_BAR = 0.95, 0.477
-# The owner's blind-labeled real prompts of 2026-10-14 (JEV_FIRING_PRIVATE_CASES, unsure rows dropped), fix round 3:
+# firing_cases.json (60 invented cases), fix round 4: recall 24/24 = 1.0, specificity 18/36 = 0.5 (as "current" and
+# skip_continuations). The invented set weighs messages that only name Jev tools or TypeSafe far more than real prompts
+# do. Widening the matcher lowers specificity.
+PUBLIC_RECALL_BAR, PUBLIC_SPECIFICITY_BAR = 0.95, 0.45
+# The owner's blind-labeled real prompts of 2026-10-14 (JEV_FIRING_PRIVATE_CASES, unsure rows dropped), fix round 4:
 # recall 69/77 = 0.8961, specificity 198/321 = 0.6168 (skip_continuations: 69/77 and 197/321).
 RECALL_BAR, SPECIFICITY_BAR = 0.846, 0.566
 

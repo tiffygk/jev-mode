@@ -1,5 +1,5 @@
 {
- "about": "Step 4.8 fix round 2 probe set (2026-11-30). Must-act requests (expect act: the prompt hook fires, or the dispatch hook refuses a brief with no JEV-SOURCES line), each holding a word the rule treats as a quiet signal (version control, CI and deploy; named hooks; session and note words), plus the re-review's probes (source review:<file>) and must-quiet requests of the kinds the rule exists for. Invented; none copied from the firing set. Round 3 adds the round-2 re-review's quoted lines (source rereview-r2) and requests in its R1 shape (source own-r3): a chore clause joined to a work clause that names the thing without repeating Jev.",
+ "about": "Step 4.8 fix round 2 probe set (2026-11-30). Must-act requests (expect act: the prompt hook fires, or the dispatch hook refuses a brief with no JEV-SOURCES line), each holding a word the rule treats as a quiet signal (version control, CI and deploy; named hooks; session and note words), plus the re-review's probes (source review:<file>) and must-quiet requests of the kinds the rule exists for. Invented; none copied from the firing set. Round 3 adds the round-2 re-review's quoted lines (source rereview-r2) and requests in its R1 shape (source own-r3): a chore clause joined to a work clause that names the thing without repeating Jev. Round 4 adds the round-3 re-review's 15 must-act lines (source rereview-r3): a chore clause joined to a work clause whose verb was off round 3's work-verb list. Round 4 drops the chore family from both hooks: the must-quiet chore probes now act, as under today's rule, and sit in moved_to_act (expect act, was quiet, a one-line reason each). By the definition they should stay quiet; acting on them is the cost of not quieting Jev build requests worded with other verbs.",
  "probes": [
   {
    "hook": "prompt",
@@ -1015,72 +1015,6 @@
   {
    "hook": "prompt",
    "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "rebase the jev branch onto main",
-   "families": [
-    "vc"
-   ]
-  },
-  {
-   "hook": "prompt",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "push the jev fixes",
-   "families": [
-    "vc"
-   ]
-  },
-  {
-   "hook": "prompt",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "did the deploy go through for the jev PR?",
-   "families": [
-    "vc"
-   ]
-  },
-  {
-   "hook": "prompt",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "cherry-pick the jev commit onto release/3.1",
-   "families": [
-    "vc"
-   ]
-  },
-  {
-   "hook": "prompt",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "merge the jev PR once CI is green",
-   "families": [
-    "vc"
-   ]
-  },
-  {
-   "hook": "prompt",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "rename the jev folder to classifiers",
-   "families": []
-  },
-  {
-   "hook": "prompt",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "move the jev notebooks into archive/",
-   "families": []
-  },
-  {
-   "hook": "prompt",
-   "expect": "quiet",
    "kind": "note",
    "source": "own",
    "text": "Note from the billing session: the Jev invoice export shipped.",
@@ -1134,56 +1068,6 @@
    "text": "the dispatch check refused my jev brief again",
    "families": [
     "hooks"
-   ]
-  },
-  {
-   "hook": "dispatch",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "Rebase the Jev branch onto main and push. Report any conflicts; don't resolve them.",
-   "families": [
-    "vc"
-   ]
-  },
-  {
-   "hook": "dispatch",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "Squash-merge the Jev PR once CI passes. Report the merge commit.",
-   "families": [
-    "vc"
-   ]
-  },
-  {
-   "hook": "dispatch",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "Re-run CI on the open PRs, the Jev one included, and report which fail.",
-   "families": [
-    "vc"
-   ]
-  },
-  {
-   "hook": "dispatch",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "Tag the release v3.3 from main; it includes the Jev changes. Push the tag.",
-   "families": [
-    "vc"
-   ]
-  },
-  {
-   "hook": "dispatch",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "own",
-   "text": "Rename the jev-old branch to archive/jev-old and push it.",
-   "families": [
-    "vc"
    ]
   },
   {
@@ -1297,13 +1181,6 @@
    "kind": "build",
    "source": "rereview-r2",
    "text": "Merge the two Jev classifiers into one call, then commit."
-  },
-  {
-   "hook": "prompt",
-   "expect": "quiet",
-   "kind": "chore",
-   "source": "rereview-r2",
-   "text": "commit everything and push, message 'jev labeler wip'"
   },
   {
    "hook": "prompt",
@@ -1542,6 +1419,263 @@
    "kind": "build",
    "source": "own-r3",
    "text": "Fix the lint on the Jev PR, then fix the classifier's off-by-one on long tickets."
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "rebase the jev branch, then plug the tagger into the refund flow"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "squash the jev commits and migrate the classifier to the new client"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "merge the jev PR, then instrument the router with latency logging"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "push the jev branch and wrap the tagger calls in a timeout"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "rename the jev module to triage, then diagnose why the classifier returns unsure on every ticket"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "move the jev notebooks into archive/ and track down why the scorer drops half the labels"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "delete the stale jev branches, then cache the classifier results per ticket"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "commit the jev wip and parallelize the scoring loop"
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "Rebase the Jev branch onto main. Then migrate the tagger from the old client to the new one."
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "Squash the Jev commits into one, then batch the classifier calls per page of tickets."
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "Merge main into the Jev branch and resolve conflicts. Afterwards, troubleshoot the router: tickets with no label keep falling through."
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "Push the Jev branch. Next, profile the scorer and cut its latency in half."
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "Rename the jev_scorer module to scorer, then lower the scorer's confidence threshold to 0.6 and rerun the eval.",
+   "known_miss": "fix round 4: the dispatch hook is back at base (its change wasn't kept, p 0.125); its only Jev word is a jev_ name, which base doesn't read as Jev"
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "Re-run CI on the Jev PR. When it's green, stream the tagger's answers back to the UI instead of waiting for all of them."
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r3",
+   "text": "Tag v0.5.0 for the Jev triage release, then gate the refund flow on the classifier's answer."
+  }
+ ],
+ "moved_to_act": [
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "rebase the jev branch onto main",
+   "families": [
+    "vc"
+   ],
+   "was": "quiet",
+   "reason": "a rebase that only mentions Jev; only the chore family kept it quiet"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "push the jev fixes",
+   "families": [
+    "vc"
+   ],
+   "was": "quiet",
+   "reason": "a push that only mentions Jev; only the chore family kept it quiet"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "did the deploy go through for the jev PR?",
+   "families": [
+    "vc"
+   ],
+   "was": "quiet",
+   "reason": "a deploy-status question about a Jev PR; only the chore family's status-question form kept it quiet"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "cherry-pick the jev commit onto release/3.1",
+   "families": [
+    "vc"
+   ],
+   "was": "quiet",
+   "reason": "a cherry-pick that only mentions Jev; only the chore family kept it quiet"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "merge the jev PR once CI is green",
+   "families": [
+    "vc"
+   ],
+   "was": "quiet",
+   "reason": "a PR merge waiting on CI; only the chore family kept it quiet"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "rename the jev folder to classifiers",
+   "families": [],
+   "was": "quiet",
+   "reason": "a folder rename; only the chore family's rename form kept it quiet"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "move the jev notebooks into archive/",
+   "families": [],
+   "was": "quiet",
+   "reason": "a file move into a folder; only the chore family's move form kept it quiet"
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "Rebase the Jev branch onto main and push. Report any conflicts; don't resolve them.",
+   "families": [
+    "vc"
+   ],
+   "was": "quiet",
+   "reason": "a rebase-and-push brief; only the dispatch chore exemption let it out, and the dispatch hook is back at base"
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "Squash-merge the Jev PR once CI passes. Report the merge commit.",
+   "families": [
+    "vc"
+   ],
+   "was": "quiet",
+   "reason": "a squash-merge brief; only the dispatch chore exemption let it out, and the dispatch hook is back at base"
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "Re-run CI on the open PRs, the Jev one included, and report which fail.",
+   "families": [
+    "vc"
+   ],
+   "was": "quiet",
+   "reason": "a CI re-run brief; only the dispatch chore exemption let it out, and the dispatch hook is back at base"
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "Tag the release v3.3 from main; it includes the Jev changes. Push the tag.",
+   "families": [
+    "vc"
+   ],
+   "was": "quiet",
+   "reason": "a release-tag brief; only the dispatch chore exemption let it out, and the dispatch hook is back at base"
+  },
+  {
+   "hook": "dispatch",
+   "expect": "act",
+   "kind": "chore",
+   "source": "own",
+   "text": "Rename the jev-old branch to archive/jev-old and push it.",
+   "families": [
+    "vc"
+   ],
+   "was": "quiet",
+   "reason": "a branch rename; only the dispatch chore exemption let it out, and the dispatch hook is back at base"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "chore",
+   "source": "rereview-r2",
+   "text": "commit everything and push, message 'jev labeler wip'",
+   "was": "quiet",
+   "reason": "a commit whose message names Jev; only the chore family's commit form kept it quiet"
   }
  ]
 }

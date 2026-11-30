@@ -4,7 +4,7 @@ A brief that mentions Jev but makes no claim about it (a copy edit, a question a
 `NO-JEV-CLAIMS: <reason>`; each opt-out is logged so misuse shows up in the log (2026-10-06: three such briefs were refused)."""
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from jev_terms import JEV, JEV_ID, MARKER, BRIEF, topic_text, repo_chore, log, log_event
+from jev_terms import JEV, MARKER, BRIEF, topic_text, log, log_event
 
 OPTOUT = re.compile(r"^NO-JEV-CLAIMS:[ \t]*(\S.*)$", re.M)
 
@@ -20,8 +20,7 @@ def main():
     if not isinstance(prompt, str):
         return 0
     sid, desc = p.get("session_id"), str(ti.get("description") or "")[:80]
-    topic = topic_text(prompt)
-    if not (JEV.search(topic) or JEV_ID.search(topic)):  # not about Jev: allowed (a jev_ name in code counts, step 4.8)
+    if not JEV.search(topic_text(prompt)):  # not about Jev: allowed
         log_event("dispatch", session=sid, decision="not_jev", desc=desc)
         return 0
     if MARKER in prompt:  # about Jev and carries the block: allowed
@@ -31,9 +30,6 @@ def main():
     if m:
         log_event("dispatch", session=sid, decision="optout", desc=desc)
         log("jev-dispatch-check", f"OPTOUT session={p.get('session_id')} reason={m.group(1).strip()[:100]!r}")
-        return 0
-    if repo_chore(prompt):  # a CI, version-control or file-move chore that only mentions Jev (step 4.8): allowed
-        log_event("dispatch", session=sid, decision="chore", desc=desc)
         return 0
     log_event("dispatch", session=sid, decision="deny", desc=desc)
     log("jev-dispatch-check", f"DENY session={p.get('session_id')} desc={ti.get('description')!r}")
