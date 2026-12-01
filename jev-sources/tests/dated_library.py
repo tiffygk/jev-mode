@@ -12,7 +12,8 @@ needs_trial = pytest.mark.skipif(
 
 # --- the library the topic map was built from --------------------------------------------------------------
 # topics.json records `_built_from`, the sha256 of the sections.jsonl it was built from. The tests that compare the map
-# with a library's pages run against the library with that hash: the dated copy, else the library JEV_SOURCES_DATA names. After a refresh adds a page and the map is rebuilt, that is the refreshed library, not the dated copy.
+# with a library's pages run against the library with that hash: the dated copy, else the library JEV_SOURCES_DATA
+# names. After a refresh adds a page and the map is rebuilt, that is the refreshed library, not the dated copy.
 import hashlib
 import json
 
