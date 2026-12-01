@@ -40,7 +40,7 @@ def test_definitions_are_read(J, monkeypatch):
 def test_a_section_one_phrasing_reads_full_is_read_even_if_the_other_says_extract(J, monkeypatch):
     routes(J, monkeypatch, {"mine": {"sections": [sec("a", depth="EXTRACT")]}, "docs": {"sections": [sec("a", depth="READ FULL")]}})
     b = J.bundle(["mine", "docs"])
-    assert ids(b) == ["a"]
+    assert ids(b) == ["a"] and b["extract"] == []
     routes(J, monkeypatch, {"mine": {"sections": [sec("a", depth="READ FULL")]}, "docs": {"sections": [sec("a", depth="EXTRACT")]}})
     assert ids(J.bundle(["mine", "docs"])) == ["a"]
 
@@ -548,7 +548,7 @@ def test_json_carries_coverage_with_read_and_planned_ids(J, monkeypatch, capsys)
     routes(J, monkeypatch, {"q1": {"sections": [sec("a", tokens=900), sec("e", depth="EXTRACT")]}, "q2": {"sections": [sec("b", tokens=900)]}})
     run_main(J, monkeypatch, "q1", "--also", "q2", "--cap", "1000", "--json")
     cov = json.loads(capsys.readouterr().out)["coverage"]
-    assert cov == [{"q": "q1", "read": ["a"], "planned": []}, {"q": "q2", "read": [], "planned": ["b"]}]
+    assert cov == [{"q": "q1", "read": ["a"], "planned": [], "extract": ["e"]}, {"q": "q2", "read": [], "planned": ["b"], "extract": []}]
 
 
 def test_a_ninth_question_exits_2_with_the_split_message(J, monkeypatch, capsys):
@@ -709,7 +709,7 @@ def test_a_section_one_question_reached_only_as_extract_is_not_counted_read_for_
     routes(J, monkeypatch, {"q1": {"sections": [sec("s")]}, "q2": {"sections": [sec("s", depth="EXTRACT")]}})
     run_main(J, monkeypatch, "q1", "--also", "q2", "--json")
     cov = json.loads(capsys.readouterr().out)["coverage"]
-    assert cov[0]["read"] == ["s"] and cov[1]["read"] == []
+    assert cov[0]["read"] == ["s"] and cov[1]["read"] == [] and cov[1]["extract"] == ["s"]
 
 
 def test_a_saved_plan_makes_every_missing_folder_owner_only(tmp_path, monkeypatch):
@@ -822,7 +822,7 @@ def test_trace_cap_map_uses_the_default_cap(tmp_path, monkeypatch):
     cap = traced["trace"]["cap"]
     assert {i for i, w in cap.items() if w == "printed"} == set(plain["read_ids"]) and len(plain["read_ids"]) == 6
     assert {i for i, w in cap.items() if w == "not_read"} == {s["id"] for s in plain["not_read"]}
-    assert set(cap.values()) <= {"printed", "not_read"}
+    assert {i for i, w in cap.items() if w == "extract"} == {s["id"] for s in plain["extract"]}
 
 
 def test_cli_help_names_the_24000_default(tmp_path):
@@ -900,3 +900,22 @@ def test_skill_text_names_the_cap_it_uses():
         if "12,000" in text or "12000" in text:
             hits.append(rel)
     assert hits == []
+
+
+def test_bundle_json_and_log_keep_the_extract_key_empty(J, monkeypatch, capsys):
+    """The shape callers read (the eval runner does b["extract"]) is the one at ad5c418, with nothing routed EXTRACT."""
+    routes(J, monkeypatch, {"q1": {"sections": [sec("a", tokens=900)]}, "q2": {"sections": [sec("b", tokens=900)]}})
+    b = J.bundle(["q1", "q2"], cap=1000, log=False)
+    assert set(b) == {"read", "read_ids", "read_refs", "not_read", "extract", "semantic", "plan", "plan_batches", "notices",
+                      "too_broad", "coverage"}
+    assert b["extract"] == []
+    assert all(set(c) == {"q", "read", "planned", "extract"} and c["extract"] == [] for c in b["coverage"])
+    events = []
+    monkeypatch.setattr(J.usage_log, "write", lambda name, **f: events.append((name, f)))
+    run_main(J, monkeypatch, "q1", "--also", "q2", "--cap", "1000", "--json")
+    out = json.loads(capsys.readouterr().out)
+    assert set(out) == {"read", "read_ids", "read_refs", "not_read", "extract", "semantic", "plan", "notices", "too_broad",
+                        "coverage", "plan_id"} and out["extract"] == []
+    jev_events = [f for n, f in events if n == "jev"]
+    assert len(jev_events) == 1 and set(jev_events[0]) == {"questions", "model", "cap", "read", "not_read", "extract"}
+    assert jev_events[0]["extract"] == []

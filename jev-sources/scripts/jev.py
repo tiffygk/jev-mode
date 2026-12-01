@@ -107,7 +107,7 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
     """questions: strings, or a list of phrasings of one question (a question and its docs-words phrasing). One cap and one
     dedupe cover them all; coverage says, per question, which READ FULL sections it reached and where each one went.
     trace=True adds "trace": each route call's question, semantic state and route trace, and where the cap put each
-    routed section (printed or not_read); nothing else in the result changes."""
+    routed section (printed, not_read or extract); nothing else in the result changes."""
     groups = [[q] if isinstance(q, str) else list(q) for q in questions]
     flat = [p for g in groups for p in g]
     seen, sem, reached, full_for = {}, "off", [[] for _ in groups], [set() for _ in groups]
@@ -133,6 +133,7 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
                 if d["id"] not in seen or (d["depth"] == "READ FULL" and seen[d["id"]]["depth"] != "READ FULL"):
                     seen[d["id"]] = d  # the deeper depth wins when two phrasings disagree
     full = [s for s in seen.values() if s["depth"] == "READ FULL"]
+    extract = [s for s in seen.values() if s["depth"] != "READ FULL"]
     # a section the model in use is too old for goes after every applicable one, then by kind; with no model, none is demoted
     def too_new(s):
         return bool(s.get("needs_newer")) or (used_model is not None and not applicability.allowed(s, used_model))
@@ -159,16 +160,18 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
         if len(plan) > MAX_BATCHES:  # no partial plan: the goal is narrowed or split instead
             too_broad = {"batches": len(plan), "tokens": sum(s["tokens"] for s in not_read)}
             plan = []
-    out = {"read": read, "read_ids": read_ids, "read_refs": read_refs, "not_read": not_read,
+    out = {"read": read, "read_ids": read_ids, "read_refs": read_refs, "not_read": not_read, "extract": extract,
            "semantic": sem, "plan": [[s["id"] for s in b] for b in plan], "plan_batches": plan, "notices": notices,
            "too_broad": too_broad}
     if coverage:
         rd, nr = set(read_ids), {s["id"] for s in not_read}
-        out["coverage"] = [{"q": g[0], "read": [i for i in ids if i in rd and i in ff], "planned": [i for i in ids if i in nr and i in ff]}
+        out["coverage"] = [{"q": g[0], "read": [i for i in ids if i in rd and i in ff], "planned": [i for i in ids if i in nr and i in ff],
+                            "extract": [i for i in ids if i not in ff]}
                            for g, ids, ff in zip(groups, reached, full_for)]
     if trace:
         where = {i: "printed" for i in read_ids}
         where.update({s["id"]: "not_read" for s in not_read})
+        where.update({s["id"]: "extract" for s in extract})
         out["trace"] = {"calls": calls, "cap": where}
     return out
 
@@ -261,10 +264,11 @@ def main():
     qs = [p for g in groups for p in g]
     b = bundle(groups, model, a.cap)
     usage_log.write("jev", questions=qs, model=model, cap=a.cap, read=b["read_ids"],
-                    not_read=[s["id"] for s in b["not_read"]])
+                    not_read=[s["id"] for s in b["not_read"]], extract=[s["id"] for s in b["extract"]])
     plan_id = save_plan(qs, b["plan_batches"]) if b["plan_batches"] else None
     if a.json:
-        print(json.dumps({**{k: v for k, v in b.items() if k != "plan_batches"}, **({"plan_id": plan_id} if plan_id else {}), "not_read": [s["id"] for s in b["not_read"]]}, indent=1))
+        print(json.dumps({**{k: v for k, v in b.items() if k != "plan_batches"}, **({"plan_id": plan_id} if plan_id else {}), "not_read": [s["id"] for s in b["not_read"]],
+                          "extract": [s["id"] for s in b["extract"]]}, indent=1))
         return 0
     print("\n\n".join(b["read"]) or "no section found; route in other words or refresh")
     rd = f"python3 {os.path.join(CODE, 'scripts', 'read.py')}"
