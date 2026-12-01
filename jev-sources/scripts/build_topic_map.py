@@ -161,6 +161,15 @@ def probes(lib, today):
     return out
 
 
+def coverage_problems(lib, topics_path=None):
+    """One line for each page of the library's sections.jsonl that no topics.json entry names (a path may carry
+    #heading), saying how to fix it. Empty when every page has an entry."""
+    topics = json.load(open(topics_path or os.path.join(CODE, "topics.json"), encoding="utf-8"))["topics"]
+    named = {p.split("#")[0] for t in topics for p in t["paths"]}
+    pages = dict.fromkeys(json.loads(l)["path"] for l in open(os.path.join(lib, "sections.jsonl"), encoding="utf-8"))
+    return [f"{p}: no topic map entry names this page; run scripts/build_topic_map.py" for p in pages if p not in named]
+
+
 def main():
     full = json.load(open(os.path.join(CODE, "topics.json"), encoding="utf-8"))
     today = {"topics": [t for t in full["topics"] if "(page:" not in t["name"]]}  # generated names all end "(page: <path>)"

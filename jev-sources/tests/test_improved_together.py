@@ -187,9 +187,8 @@ def test_route_docstring_states_the_counts_the_code_uses(monkeypatch):
     sig = inspect.signature(route.route).parameters
     limit, per_page = sig["limit"].default, sig["per_page"].default
     add = inspect.signature(route.ident_lookup).parameters["add"].default
-    n_topics = len(json.load(open(os.path.join(CODE, "topics.json"), encoding="utf-8"))["topics"])
     for want in (f"holds at most {limit} sections",
-                 f"({n_topics} entries)",
+                 "topics.json (every library page)",
                  "with no limit per page",
                  f"at most {per_page} per page and at most {max(1, limit - 4)} in all",
                  f"cut to {limit - 2} less the number of topic sections",
