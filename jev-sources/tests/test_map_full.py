@@ -76,18 +76,28 @@ def test_every_page_reachable():
     assert sorted(p[0] for p in new) == sorted(set(lib_pages()) - today)
 
 
+# Pages the map reaches only through meaning matching: with meaning matching off their entry fires but its section is cut,
+# because earlier topic entries fill the 10-section list. Routing is not changed for them; the test fails if any other
+# page joins this list, or if one of these starts routing by keyword.
+KNOWN_MEANING_ONLY = {"blog/jack-jill-jev-case-study.txt"}  # four earlier topic entries (the launch post's `top: 5` among them) fill the list
+
+
 @needs_trial
-def test_each_new_entry_routes_to_its_page(mods, monkeypatch, builder):
-    """Routing the entry's own probe (its page's title words plus its first term) fires the entry
-    and returns a section of its page: the page is reachable through route.py, not only listed."""
-    route, _ = mods
+def test_each_new_entry_routes_to_its_page_by_keyword(monkeypatch, builder):
+    """With meaning matching off, routing the entry's own probe (its page's title words plus its first term) fires the
+    entry and returns a section of its page picked by keyword or topic (by == "keyword"): the page is reachable through
+    route.py's topic step, not only listed and not only by meaning."""
+    monkeypatch.setenv("JEV_SOURCES_DATA", TRIAL)
+    monkeypatch.setenv("JEV_SEMANTIC", "off")
+    sys.path.insert(0, SCRIPTS)
+    import route
     probes = builder.probes(TRIAL, {"topics": TODAY})
     missed = []
     for t in new_entries():
         res = route.route(probes[t["paths"][0]])
-        if t["name"] not in res["topics"] or not any(s["path"] == t["paths"][0] for s in res["sections"]):
+        if t["name"] not in res["topics"] or not any(s["path"] == t["paths"][0] and s["by"] == "keyword" for s in res["sections"]):
             missed.append(t["paths"][0])
-    assert missed == []
+    assert set(missed) == KNOWN_MEANING_ONLY, sorted(set(missed) ^ KNOWN_MEANING_ONLY)
 
 
 @needs_trial
