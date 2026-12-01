@@ -351,44 +351,6 @@ def ident_lookup(q, rows, add=2):
     return out, cands
 
 
-def fuse(rows, ranked, sem, code, head, places, per_page):
-    """Trial setup "fused": the keyword places after the topic sections (`places`, as many as today's keyword picks
-    keep) and, when meaning matching runs, SEM_ADD meaning places, filled from one list instead of keyword picks plus
-    appended meaning picks. A section's fused score is 1/(FUSE_K + keyword rank) + 1/(FUSE_K + meaning rank), the two
-    ranks the trace records. The candidates are every section outside the list's topic sections (head) with a keyword
-    score, and those meaning alone reaches as today: similarity at least SEM_FLOOR, and an SDK section only when the
-    question has a code word (without one, an SDK section's meaning rank adds nothing). At most per_page fused picks a
-    page. A topic section cut by the list's limit (topic_limit) stays a candidate, as today's meaning picks may append
-    one; it is cut only when the topic sections fill the list, so it can take only a meaning place, as today.
-    Returns (head plus the keyword places, the meaning places, what the trace needs)."""
-    kw_rank = {r["id"]: k + 1 for k, r in enumerate(ranked)}
-    sem_rank = {r["id"]: k + 1 for k, r in enumerate(sorted(rows, key=lambda r: (-sem[r["id"]], r["id"])))} if sem else {}
-    skip = {r["id"] for r in head}
-
-    def by_meaning(r):  # the SDK code-word rule, as today's meaning picks apply it
-        return bool(sem) and (r["kind"] != "sdk" or code)
-
-    def score(r):
-        s = 1 / (FUSE_K + kw_rank[r["id"]]) if r["id"] in kw_rank else 0.0
-        return s + (1 / (FUSE_K + sem_rank[r["id"]]) if by_meaning(r) else 0.0)
-    cands = [r for r in rows if r["id"] not in skip
-             and (r["id"] in kw_rank or (by_meaning(r) and sem[r["id"]] >= SEM_FLOOR))]
-    inf = float("inf")
-    order = sorted(cands, key=lambda r: (-score(r), kw_rank.get(r["id"], inf), sem_rank.get(r["id"], inf), r["id"]))
-    total = places + (SEM_ADD if sem else 0)
-    chosen, per_file, capped = [], Counter(), set()
-    for r in order:
-        if len(chosen) == total:
-            break
-        if per_file[r["path"]] < per_page:
-            chosen.append(r); per_file[r["path"]] += 1
-        else:  # reached, but its page already had per_page fused picks
-            capped.add(r["id"])
-    info = {"rank": {r["id"]: k + 1 for k, r in enumerate(order)}, "capped": capped,
-            "sdk_rule": {r["id"] for r in rows if sem and r["kind"] == "sdk" and not code}}
-    return head + chosen[:places], chosen[places:], info
-
-
 def trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, keyword_list, sem, added, sem_blocked, secs, defs, ident=None):
     """One entry per library section, in index order: how far it got in each branch of one route call.
     kw_score is the score the keyword ranking sorts by (BM25 times the kind's weight); kw_rank its 1-based place among

@@ -132,3 +132,27 @@ def test_snake_and_camel_spellings_pick_each_other():
     assert [r["id"] for r in chosen] == ["docs/sdk__javascript__api__classes__Gadget#1"]
     chosen, _ = route.ident_lookup("What does maxRetries do?", rows)
     assert [r["id"] for r in chosen] == ["docs/sdk__python__api__clients__sync#2"]
+
+
+def test_no_other_trial_code_came_over(mods):
+    """The rejected trials (fused, merge, tuned) left no code in route.py: fuse() called an undefined FUSE_K."""
+    route, _, _ = mods
+    assert not hasattr(route, "fuse")
+    text = open(os.path.join(SCRIPTS, "route.py")).read()
+    for name in ("FUSE_K", "_fused_entry", "unit_of", "config_file"):
+        assert name not in text, name
+
+
+@needs_trial
+def test_trace_labels_outranked_candidates(mods):
+    """On the ADDS question, the same-named sections the lookup did not choose are labelled outranked: each is a
+    candidate of ident_lookup, and none is one the step chose or added."""
+    route, _, _ = mods
+    rows, _ = route.load()
+    chosen, cands = route.ident_lookup(ADDS, rows)
+    outranked = {e["id"] for e in route.route(ADDS, trace=True)["trace"] if e["identifier"] == "outranked"}
+    assert outranked
+    cand_ids = {r["id"] for r in cands}
+    assert outranked <= cand_ids
+    assert not outranked & {r["id"] for r in chosen}
+    assert not outranked & {d["id"] for d in by_ident(route.route(ADDS))}
