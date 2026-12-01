@@ -184,7 +184,7 @@ def test_read_command_ids_are_whole():
 
 @needs_trial
 def test_token_cap_in_bundle(mods):
-    """Sections picked to read in full but past the bundle cap are marked not_read; the rest printed or extract."""
+    """Sections picked to read in full but past the bundle cap are marked not_read; the rest printed."""
     _, jev = mods
     release = [p["q"] for p in json.load(open(os.path.join(CODE, "tests", "release_questions.json"), encoding="utf-8"))]
     qs = release[:4]  # four image sub-questions: the 400 error, attaching, uploading, placement
@@ -196,13 +196,12 @@ def test_token_cap_in_bundle(mods):
                              capture_output=True, text=True, env=dict(os.environ, JEV_LOG="off", JEV_CHECK="off"),
                              check=True).stdout.split("\n")
     cap = t["cap"]
-    want = {w: {i for i, x in cap.items() if x == w} for w in ("printed", "not_read", "extract")}
-    extract = read_command_ids(l for l in printed if l.startswith("EXTRACT "))  # none: every listed section reads in full
+    want = {w: {i for i, x in cap.items() if x == w} for w in ("printed", "not_read")}
+    assert not any("EXTRACT" in l for l in printed)  # every listed section reads in full
     later = read_command_ids(l for l in printed if l.startswith("NOT YET READ ") or l.startswith("  python3 "))  # or a reader batch
-    assert extract == want["extract"] == set()
     assert later == want["not_read"]
     assert sum(l.startswith("CITE AS: ") for l in printed) == len(want["printed"])  # one CITE AS line per printed section
-    assert not want["printed"] & (extract | later)
+    assert not want["printed"] & later
     for s in b["not_read"]:  # picked to read in full in some call
         assert any(e["id"] == s["id"] and e["depth"] == "READ FULL" for c in t["calls"] for e in c["trace"])
 

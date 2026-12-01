@@ -57,7 +57,7 @@ def test_every_listed_section_reads_in_full(tmp_path, monkeypatch):
     res = R.route(Q)
     assert {s["id"]: s["depth"] for s in res["sections"]} == {"docs/big#0": "READ FULL", "docs/small#0": "READ FULL"}
     b = J.bundle([Q], log=False)
-    assert set(b["read_ids"]) == {"docs/big#0", "docs/small#0"} and b["extract"] == []
+    assert set(b["read_ids"]) == {"docs/big#0", "docs/small#0"}
 
 
 def test_trace_reads_the_full_depth(tmp_path, monkeypatch):
@@ -75,7 +75,7 @@ def test_full_reads_and_the_24000_cap_compose(tmp_path, monkeypatch):
     data = _invented(tmp_path, SIX, tokens={"docs/p%02d#0" % k: 3000 for k in range(6)})
     _, J = _fresh(monkeypatch, data)
     b = J.bundle([Q], log=False)
-    assert b["extract"] == [] and len(b["read_ids"]) == 6
+    assert len(b["read_ids"]) == 6
     assert len(J.bundle([Q], log=False, cap=12000)["read_ids"]) == 4
 
 
@@ -102,7 +102,7 @@ def test_full_reads_compose_with_the_other_three(tmp_path, monkeypatch):
     assert [s for s in res["sections"] if s["tokens"] > 2500 and s["by"] == "keyword"]  # a pick that was a pointer before
     assert all(s["depth"] == "READ FULL" for s in listed)
     b = J.bundle([q], log=False)
-    assert b["extract"] == [] and b["not_read"] == []
+    assert b["not_read"] == []
     assert {s["id"] for s in listed} == set(b["read_ids"])
     assert sum(r["tokens"] for r in (json.loads(l) for l in open(data / "sections.jsonl")) if r["id"] in b["read_ids"]) > 12000
 
@@ -136,12 +136,9 @@ def test_meaning_pick_reads_in_full(tmp_path, monkeypatch):
     assert "docs/other#0" in J.bundle([Q], log=False)["read_ids"]
 
 
-# Lines that name EXTRACT for code that still handles a pointer section (an explicit depth, an old ledger row), not for
-# the reader: jev.py prints them only when a section arrives at a lesser depth, which route.py no longer sends. Each
-# entry is the whole stripped line, and a file may carry exactly the count given, so a new line cannot hide in one.
-MECHANISM = {("scripts/jev.py", 'print(f"EXTRACT (claims from it are unverified until read in full): {rd} \'{s[\'id\']}\'")'): 1,
-             ("scripts/jev.py", 'print(f"  {n}. {c[\'q\']}: NO SOURCE FOUND (nothing to read in full; EXTRACT only: {len(c[\'extract\'])})")'): 1,
-             ("hooks/jev-ledger.py", 'ROUTED = re.compile(r"^(READ FULL|EXTRACT)\\s*\\| [^|]*?\\| (.+?) \\| \\d+ tok", re.M)'): 1,
+# Lines that name EXTRACT for code that still handles an old ledger row or a read.py --extract, not for the reader.
+# Each entry is the whole stripped line, and a file may carry exactly the count given, so a new line cannot hide in one.
+MECHANISM = {("hooks/jev-ledger.py", 'ROUTED = re.compile(r"^(READ FULL|EXTRACT)\\s*\\| [^|]*?\\| (.+?) \\| \\d+ tok", re.M)'): 1,
              ("scripts/firing_report.py", '"""Section ids in a ledger row: refs is a list of "path#heading"; a routed ref ends in " (READ FULL)" or " (EXTRACT)"."""'): 1,
              ("scripts/firing_report.py", 'if ref.endswith(" (EXTRACT)"):'): 1}
 # The README and its two figures are updated in a separate change.

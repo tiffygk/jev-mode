@@ -40,7 +40,7 @@ def test_definitions_are_read(J, monkeypatch):
 def test_a_section_one_phrasing_reads_full_is_read_even_if_the_other_says_extract(J, monkeypatch):
     routes(J, monkeypatch, {"mine": {"sections": [sec("a", depth="EXTRACT")]}, "docs": {"sections": [sec("a", depth="READ FULL")]}})
     b = J.bundle(["mine", "docs"])
-    assert ids(b) == ["a"] and b["extract"] == []
+    assert ids(b) == ["a"]
     routes(J, monkeypatch, {"mine": {"sections": [sec("a", depth="READ FULL")]}, "docs": {"sections": [sec("a", depth="EXTRACT")]}})
     assert ids(J.bundle(["mine", "docs"])) == ["a"]
 
@@ -111,19 +111,13 @@ def test_the_first_section_is_read_even_when_it_alone_is_over_the_cap(J, monkeyp
     assert ids(J.bundle(["q"], cap=1000)) == ["a"]
 
 
-def test_extract_items_are_listed_not_read(J, monkeypatch):
-    routes(J, monkeypatch, {"q": {"sections": [sec("a"), sec("e", depth="EXTRACT")]}})
-    b = J.bundle(["q"])
-    assert ids(b) == ["a"] and [s["id"] for s in b["extract"]] == ["e"]
-
-
 def test_cli_prints_a_read_command_for_each_unread_section(J, monkeypatch, capsys):
-    routes(J, monkeypatch, {"q": {"sections": [sec("a", tokens=900), sec("b", tokens=200), sec("e", depth="EXTRACT")]}})
+    routes(J, monkeypatch, {"q": {"sections": [sec("a", tokens=900), sec("b", tokens=200)]}})
     monkeypatch.setattr(sys, "argv", ["jev.py", "q", "--cap", "1000"])  # 200 left over: under a third of the cap
     J.main()
     out = capsys.readouterr().out
     assert f"python3 {os.path.join(CODE, 'scripts', 'read.py')} {shlex.quote('b')}  #" in out
-    assert "NOT YET READ" in out and "EXTRACT" in out and "semantic: on" in out
+    assert "NOT YET READ" in out and "EXTRACT" not in out and "semantic: on" in out
 
 
 def test_leftovers_up_to_a_third_of_the_cap_are_read_directly_and_more_go_to_readers(J, monkeypatch):
@@ -504,7 +498,7 @@ def test_map_logs_no_read(tmp_path, monkeypatch):
 
 def three(J, monkeypatch, shared=True):
     routes(J, monkeypatch, {"q1": {"sections": [sec("a"), sec("s")]}, "q2": {"sections": [sec("s"), sec("b")] if shared else [sec("b")]},
-                            "q3": {"sections": [sec("x", depth="EXTRACT")]}})
+                            "q3": {"sections": []}})
 
 
 def test_a_section_two_questions_reach_is_printed_once_and_counted_under_both(J, monkeypatch, capsys):
@@ -521,10 +515,12 @@ def test_a_question_with_nothing_to_read_in_full_prints_no_source_found(J, monke
     run_main(J, monkeypatch, "q1", "--also", "q2", "--also", "q3")
     out = capsys.readouterr().out
     assert "NO SOURCE FOUND: q3" in out
-    assert "  3. q3: NO SOURCE FOUND (nothing to read in full; EXTRACT only: 1)" in out
+    assert "  3. q3: NO SOURCE FOUND (nothing to read in full)" in out
+    assert "EXTRACT" not in out
     routes(J, monkeypatch, {"q1": {"sections": [sec("a")]}, "q2": {"sections": []}})
     run_main(J, monkeypatch, "q1", "--also", "q2")
-    assert "  2. q2: NO SOURCE FOUND (nothing to read in full; EXTRACT only: 0)" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "  2. q2: NO SOURCE FOUND (nothing to read in full)" in out and "EXTRACT" not in out
 
 
 def test_coverage_counts_a_sections_in_the_plan_per_question(J, monkeypatch, capsys):
@@ -548,11 +544,11 @@ def test_docs_words_belong_to_the_first_question_only(J, monkeypatch, capsys):
     assert sorted(cov[0]["read"]) == ["a", "w"] and cov[1]["read"] == ["b"]
 
 
-def test_json_carries_coverage_with_read_planned_and_extract_ids(J, monkeypatch, capsys):
+def test_json_carries_coverage_with_read_and_planned_ids(J, monkeypatch, capsys):
     routes(J, monkeypatch, {"q1": {"sections": [sec("a", tokens=900), sec("e", depth="EXTRACT")]}, "q2": {"sections": [sec("b", tokens=900)]}})
     run_main(J, monkeypatch, "q1", "--also", "q2", "--cap", "1000", "--json")
     cov = json.loads(capsys.readouterr().out)["coverage"]
-    assert cov == [{"q": "q1", "read": ["a"], "planned": [], "extract": ["e"]}, {"q": "q2", "read": [], "planned": ["b"], "extract": []}]
+    assert cov == [{"q": "q1", "read": ["a"], "planned": []}, {"q": "q2", "read": [], "planned": ["b"]}]
 
 
 def test_a_ninth_question_exits_2_with_the_split_message(J, monkeypatch, capsys):
@@ -713,7 +709,7 @@ def test_a_section_one_question_reached_only_as_extract_is_not_counted_read_for_
     routes(J, monkeypatch, {"q1": {"sections": [sec("s")]}, "q2": {"sections": [sec("s", depth="EXTRACT")]}})
     run_main(J, monkeypatch, "q1", "--also", "q2", "--json")
     cov = json.loads(capsys.readouterr().out)["coverage"]
-    assert cov[0]["read"] == ["s"] and cov[1]["read"] == [] and cov[1]["extract"] == ["s"]
+    assert cov[0]["read"] == ["s"] and cov[1]["read"] == []
 
 
 def test_a_saved_plan_makes_every_missing_folder_owner_only(tmp_path, monkeypatch):
@@ -819,14 +815,14 @@ def test_bundle_default_cap_is_24000(tmp_path, monkeypatch):
 
 
 def test_trace_cap_map_uses_the_default_cap(tmp_path, monkeypatch):
-    """Trace mode's cap map is the plain call's printed and pointed sections, both with no cap passed."""
+    """Trace mode's cap map is the plain call's printed and not-read sections, both with no cap passed."""
     jev = _invented_six(tmp_path, monkeypatch)
     plain = jev.bundle(["widget gear"], log=False)
     traced = jev.bundle(["widget gear"], log=False, trace=True)
     cap = traced["trace"]["cap"]
     assert {i for i, w in cap.items() if w == "printed"} == set(plain["read_ids"]) and len(plain["read_ids"]) == 6
     assert {i for i, w in cap.items() if w == "not_read"} == {s["id"] for s in plain["not_read"]}
-    assert {i for i, w in cap.items() if w == "extract"} == {s["id"] for s in plain["extract"]}
+    assert set(cap.values()) <= {"printed", "not_read"}
 
 
 def test_cli_help_names_the_24000_default(tmp_path):

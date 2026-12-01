@@ -77,7 +77,7 @@ def _built_topics(data):
 
 def test_the_four_compose(tmp_path, monkeypatch):
     """The lookup adds a section, a topic entry built for an uncovered page fires, and the default 24,000 cap holds it
-    all: all in one bundle, and trace mode reproduces the plain call's printed, extract and unread sections."""
+    all: all in one bundle, and trace mode reproduces the plain call's printed and unread sections."""
     data, rows, _ = _four(tmp_path)
     R, J = _fresh(monkeypatch, data)
     code = _code_dir(tmp_path, _built_topics(data))
@@ -92,8 +92,7 @@ def test_the_four_compose(tmp_path, monkeypatch):
     assert b["not_read"] == []  # under the default cap
     t = J.bundle([Q], log=False, trace=True)
     assert {i for i, w in t["trace"]["cap"].items() if w == "printed"} == set(b["read_ids"])
-    assert {i for i, w in t["trace"]["cap"].items() if w == "extract"} == {e["id"] for e in b["extract"]}
-    assert t["read_ids"] == b["read_ids"] and t["extract"] == b["extract"] and t["not_read"] == b["not_read"]
+    assert t["read_ids"] == b["read_ids"] and t["not_read"] == b["not_read"]
 
 
 @pytest.mark.parametrize("value", ["fused", "nonsense", "cap-24k+symbols", ""])
