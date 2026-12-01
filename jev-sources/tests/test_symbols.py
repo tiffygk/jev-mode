@@ -135,11 +135,20 @@ def test_snake_and_camel_spellings_pick_each_other():
     assert [r["id"] for r in chosen] == ["docs/sdk__python__api__clients__sync#2"]
 
 
-def test_no_other_trial_code_came_over(mods):
-    """The rejected trials (fused, merge, tuned) left no code in route.py: fuse() called an undefined FUSE_K."""
-    route, _, _ = mods
-    assert not hasattr(route, "fuse")
+def test_no_other_trial_code_came_over():
+    """The rejected trials (fused, merge, tuned) left no code in route.py: fuse() called an undefined FUSE_K.
+    It reads route.py's text only, so it runs where numpy and model2vec are not installed, as on CI."""
+    import ast
     text = open(os.path.join(SCRIPTS, "route.py")).read()
+    names = set()
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            names.add(node.id)
+        elif isinstance(node, ast.alias):
+            names.add(node.asname or node.name.split(".")[-1])
+    assert "fuse" not in names
     for name in ("FUSE_K", "_fused_entry", "unit_of", "config_file"):
         assert name not in text, name
 
