@@ -1,5 +1,6 @@
 {
  "_note": "Written by scripts/build_topic_map.py; never edit by hand. The hand-kept entries (names with no '(page: ...)'), then one entry per page they leave out, its terms from the page's own title, headings and distinctive words. route.py always reads this file.",
+ "_built_from": "44fdd5aa42b4bdfc148dcbc604757b025a8b6a44214e6333954fb56428456408",
  "topics": [
   {
    "name": "speed, cost and accuracy claims: launch post (vendor claims, TypeSafe's blog)",

@@ -6,7 +6,7 @@ import pytest
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(CODE, "scripts")
-from dated_library import TRIAL, needs_trial  # the dated library copy: JEV_SOURCES_TEST_LIBRARY, else the default path
+from dated_library import TRIAL, needs_trial, MAP_LIB, needs_map_library  # the dated library copy: JEV_SOURCES_TEST_LIBRARY, else the default path
 # the eval's study questions live outside the repo; the firing check runs when this names them
 STUDY = os.environ.get("JEV_STUDY_QUESTIONS", "")
 needs_study = pytest.mark.skipif(not os.path.exists(STUDY), reason="JEV_STUDY_QUESTIONS names no study-questions file")
@@ -44,7 +44,8 @@ def new_entries():
     return json.load(open(FULL, encoding="utf-8"))["topics"][len(TODAY):]
 
 
-def lib_pages(lib=TRIAL):
+def lib_pages(lib=None):
+    lib = lib or MAP_LIB
     return list(dict.fromkeys(json.loads(l)["path"] for l in open(os.path.join(lib, "sections.jsonl"), encoding="utf-8")))
 
 
@@ -58,13 +59,13 @@ def test_full_map_keeps_today_entries():
     assert len(names) == len(set(names))
 
 
-@needs_trial
+@needs_map_library
 def test_full_map_is_the_builders_output(builder):
-    """topics.json is what the script writes from the dated library: nothing in it is hand-tuned."""
-    assert builder.build(TRIAL, {"topics": TODAY}) == json.load(open(FULL, encoding="utf-8"))
+    """topics.json is what the script writes from the library it was built from: nothing in it is hand-tuned."""
+    assert builder.build(MAP_LIB, {"topics": TODAY}) == json.load(open(FULL, encoding="utf-8"))
 
 
-@needs_trial
+@needs_map_library
 def test_every_page_reachable():
     """Every page in sections.jsonl is named by some entry, and each new entry names one page today's map leaves out."""
     full = json.load(open(FULL, encoding="utf-8"))["topics"]
@@ -82,16 +83,16 @@ def test_every_page_reachable():
 KNOWN_MEANING_ONLY = {"blog/jack-jill-jev-case-study.txt"}  # four earlier topic entries (the launch post's `top: 5` among them) fill the list
 
 
-@needs_trial
+@needs_map_library
 def test_each_new_entry_routes_to_its_page_by_keyword(monkeypatch, builder):
     """With meaning matching off, routing the entry's own probe (its page's title words plus its first term) fires the
     entry and returns a section of its page picked by keyword or topic (by == "keyword"): the page is reachable through
     route.py's topic step, not only listed and not only by meaning."""
-    monkeypatch.setenv("JEV_SOURCES_DATA", TRIAL)
+    monkeypatch.setenv("JEV_SOURCES_DATA", MAP_LIB)
     monkeypatch.setenv("JEV_SEMANTIC", "off")
     sys.path.insert(0, SCRIPTS)
     import route
-    probes = builder.probes(TRIAL, {"topics": TODAY})
+    probes = builder.probes(MAP_LIB, {"topics": TODAY})
     missed = []
     for t in new_entries():
         res = route.route(probes[t["paths"][0]])
@@ -100,7 +101,7 @@ def test_each_new_entry_routes_to_its_page_by_keyword(monkeypatch, builder):
     assert set(missed) == KNOWN_MEANING_ONLY, sorted(set(missed) ^ KNOWN_MEANING_ONLY)
 
 
-@needs_trial
+@needs_map_library
 @needs_study
 def test_no_entry_fires_on_too_many_study_questions(builder):
     """Each new entry's share of the questions it could fire on: all of them, or for an entry gated on a language, the
@@ -231,9 +232,10 @@ def test_rebuild_after_a_refresh_drops_stale_entries(tmp_path, builder, monkeypa
     assert not [n for n in names if "Gizmo" in n or "old.md" in n], names
 
 
+@needs_map_library
 def test_new_entries_need_word_start(builder):
     """No generated entry fires on its own words glued after letters ("zqupdates"): the full map must not match inside a word."""
-    probes = builder.probes(TRIAL, {"topics": TODAY})
+    probes = builder.probes(MAP_LIB, {"topics": TODAY})
     full = json.load(open(FULL, encoding="utf-8"))["topics"]
     by_name = {t["name"]: t for t in full}
     bad = []

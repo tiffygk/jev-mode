@@ -8,9 +8,10 @@ then adds one entry for each library page those entries leave out; the generated
 library each time, so a page a refresh renamed or deleted leaves no entry behind. A new entry's terms come from the
 page alone: its title, its headings and the words it uses often that few other pages use. Its one path is the bare
 page, so route.py takes the page's best-scoring section for the question (the topic map's existing rule for a bare
-path). Nothing here reads past questions. Rebuild after a refresh; never edit topics.json by hand.
+path). topics.json records `_built_from`, the sha256 of the library's sections.jsonl, so the tests that compare the
+map with a library's pages find that library. Nothing here reads past questions. Rebuild after a refresh; never edit topics.json by hand.
 """
-import json, os, re, sys
+import hashlib, json, os, re, sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -148,6 +149,7 @@ def build(lib, today):
     return {"_note": "Written by scripts/build_topic_map.py; never edit by hand. The hand-kept entries (names with no "
                      "'(page: ...)'), then one entry per page they leave out, its terms from the page's own title, "
                      "headings and distinctive words. route.py always reads this file.",
+            "_built_from": hashlib.sha256(open(os.path.join(lib, "sections.jsonl"), "rb").read()).hexdigest(),
             "topics": list(today["topics"]) + new}
 
 
