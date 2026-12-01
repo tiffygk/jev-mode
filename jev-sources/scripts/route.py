@@ -7,7 +7,8 @@
 Ranks sections with BM25 over the section index, after expanding the question with
 synonyms.json. Reference and pattern pages rank above cookbook examples; SDK pages rank
 last unless the question is about code. At most 2 sections per file, 6 in all. Each gets
-a depth: READ FULL (the question limits a design, or the section is small) or EXTRACT.
+a depth, always READ FULL: every listed section is read in full, however large it is or
+however it matched.
 Definitions of any primitive named in the question are added as READ FULL.
 When the semantic index is on (semantic.py), the keyword list stays as it is and up to SEM_ADD
 sections that match by meaning are appended; JEV_SEMANTIC=off, or a missing model or index,
@@ -236,9 +237,9 @@ def route(q, model=None, limit=10, per_page=2, trace=False):
     n_keyword = len(picked) - (len(added) if sem else 0)
     constraint = bool(CONSTRAINT.search(q))
     secs = [dict(id=r["id"], path=r["path"], heading=r["heading"], kind=r["kind"], tokens=r["tokens"],
-                 depth="READ FULL" if constraint or (k < n_keyword and r["tokens"] < FULL_UNDER) else "EXTRACT",
+                 depth="READ FULL",  # every listed section is read in full, whatever its size or how it matched
                  by="keyword" if k < n_keyword else "meaning")
-            for k, r in enumerate(picked)]  # a section matched only by meaning is a pointer, not a mandatory read
+            for k, r in enumerate(picked)]
     named = {p for w, p in DEFS.items() if re.search(rf"\b{w}s?\b", q, re.I)}
     defs = []
     for p in sorted(named):
@@ -362,9 +363,9 @@ def trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, keyword_list, 
     meaning_loss: picked (appended by meaning), meaning_page_cap or meaning_sdk_rule (reached by meaning matching but
     blocked), meaning_floor (outside its additions or under SEM_FLOOR); null when the keyword list already held the
     section (meaning matching runs only over the rest) or meaning matching did not run. topic_hit: a matched topic
-    named the section, whether or not it stayed in the list. depth: as printed (READ FULL or EXTRACT), null if not.
-    identifier, the step after the definitions: picked (added in full, by: identifier), raised (listed as EXTRACT, raised
-    to READ FULL), listed (already listed in full), outranked (a same-named candidate the lookup did not choose), null
+    named the section, whether or not it stayed in the list. depth: as printed (READ FULL), null if not listed.
+    identifier, the step after the definitions: picked (added in full, by: identifier), raised (listed at a lesser depth, raised
+    to READ FULL; none arrives that way while every listed section reads in full), listed (already listed in full), outranked (a same-named candidate the lookup did not choose), null
     when no identifier word named it. A section this step adds keeps the kw_loss and meaning_loss the earlier steps gave it."""
     kw_rank = {r["id"]: k + 1 for k, r in enumerate(ranked)}
     kw_set, mapped_ids, listed = set(kw_ids), {r["id"] for r in mapped}, {r["id"] for r in keyword_list}
@@ -441,7 +442,7 @@ def main():
     for s in items:
         print(f"{s['depth']:9} | {label[s['kind']]:16} | {s['path']}#{s['heading']} | {s['tokens']} tok{marks(s)}\n"
               f"          python3 {SCRIPTS}/read.py '{s['id']}'")
-    print("READ FULL items: read every one with read.py before any claim. EXTRACT items: claims from them are unverified until read in full.")
+    print("READ FULL items: read every one with read.py before any claim.")
     print(semantic_line(res))
 
 

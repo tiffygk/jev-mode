@@ -1,6 +1,5 @@
 """The identifier step: an identifier-shaped word in the question (snake_case, camelCase, dotted or in backticks) that
-names an SDK section's symbol adds that section to read in full (by: identifier), or raises it to READ FULL when the
-routing already listed it. Plain words never fire it. It runs on every route() call."""
+names an SDK section's symbol adds that section to read in full (by: identifier), or finds it already listed (every listed section reads in full, so nothing is raised). Plain words never fire it. It runs on every route() call."""
 import json, os, sys
 import pytest
 
@@ -11,7 +10,7 @@ needs_trial = pytest.mark.skipif(not os.path.exists(os.path.join(TRIAL, "section
                                  reason="no dated library copy at " + TRIAL)
 
 ADDS = "What does the requestId property hold on an error in javascript?"   # two requestId sections, not routed
-RAISES = "What does fromResponse do in the javascript client?"              # two fromResponse() sections routed as EXTRACT
+RAISES = "What does fromResponse do in the javascript client?"              # two fromResponse() sections already routed
 PLAIN = "What does the status field mean?"                                  # `status` is a symbol, but a plain word
 EARLIER = ("id", "kw_score", "kw_rank", "kw_loss", "similarity", "meaning_rank", "meaning_loss", "topic_hit")
 
@@ -50,14 +49,18 @@ def test_identifier_adds_its_section_in_full(mods):
 
 
 @needs_trial
-def test_identifier_raises_a_routed_section(mods):
-    route, _, mp = mods
-    off = {s["id"]: s["depth"] for s in without_step(route, mp, RAISES)["sections"]}
-    res = route.route(RAISES)
-    raised = [s["id"] for s in res["sections"] if s["depth"] != off[s["id"]]]
-    assert raised and all(off[i] == "EXTRACT" for i in raised)
-    assert all(s["depth"] == "READ FULL" for s in res["sections"] if s["id"] in raised)
-    assert [s["id"] for s in res["sections"]] == list(off)  # raised in place: nothing added, dropped or moved
+def test_identifier_lists_a_routed_section_under_full_reads(mods):
+    """Every routed section already reads in full, so the lookup finds the section it chooses listed: it prints
+    READ FULL once, nothing is raised, and the trace entry says `listed`."""
+    route, jev, _ = mods
+    res = route.route(RAISES, trace=True)
+    listed = [i for i, e in {e["id"]: e for e in res["trace"]}.items() if e["identifier"] == "listed"]
+    assert listed and all(s["depth"] == "READ FULL" for s in res["sections"])
+    assert set(listed) <= {s["id"] for s in res["sections"]}
+    assert not any(e["identifier"] == "raised" for e in res["trace"])
+    assert not by_ident(res) or not {d["id"] for d in by_ident(res)} & set(listed)  # added once, never twice
+    printed = jev.bundle([RAISES], log=False)["read_ids"]
+    assert all(printed.count(i) == 1 for i in listed)
 
 
 @needs_trial
@@ -81,7 +84,7 @@ def test_bundle_prints_the_identifier_sections(mods):
 
 @needs_trial
 def test_trace_records_the_identifier_step(mods):
-    """The trace names the step (identifier: picked or raised), depth is as printed, and every earlier loss point is
+    """The trace names the step (identifier: picked or listed), depth is as printed, and every earlier loss point is
     the one the trace records without the step."""
     route, jev, mp = mods
     before = {q: {e["id"]: e for e in without_step(route, mp, q, trace=True)["trace"]} for q in (ADDS, RAISES, PLAIN)}
@@ -96,12 +99,12 @@ def test_trace_records_the_identifier_step(mods):
         assert {i: e["depth"] for i, e in after.items() if e["depth"]} == listed
         added = {d["id"] for d in by_ident(res)}
         assert {i for i, e in after.items() if e["identifier"] == "picked"} == added
-        raised = {i for i, e in after.items() if e["identifier"] == "raised"}
-        assert raised == {i for i in raised if before[q][i]["depth"] == "EXTRACT" and after[i]["depth"] == "READ FULL"}
+        assert not {i for i, e in after.items() if e["identifier"] == "raised"}  # full reads leave nothing to raise
+        listed_ids = {i for i, e in after.items() if e["identifier"] == "listed"}
         if q == ADDS:
             assert added
         if q == RAISES:
-            assert raised
+            assert listed_ids
         if q == PLAIN:
             assert all(e["identifier"] is None for e in after.values())
 

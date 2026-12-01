@@ -228,8 +228,7 @@ def test_semantic_only_appends_to_keyword_routes(q):
     off, on = _inproc(q, True), _inproc(q, False)
     n = len(off["sections"])
     assert on["sections"][:n] == off["sections"] and on["definitions"] == off["definitions"]
-    if not on["constraint"]:  # a constraint question reads everything in full, as before
-        assert all(s["depth"] == "EXTRACT" for s in on["sections"][n:])  # meaning-matched sections are not mandatory reads
+    assert all(s["depth"] == "READ FULL" and s["by"] == "meaning" for s in on["sections"][n:])  # full reads: no pointer, however it matched
 
 @pytest.mark.skipif(not os.path.exists(os.path.join(DATA, "sections.jsonl")), reason="no library")
 def test_a_topic_section_whose_page_moved_resolves_within_its_page_family():

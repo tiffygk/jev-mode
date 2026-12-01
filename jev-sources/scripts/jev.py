@@ -129,7 +129,7 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
                 if d["id"] not in reached[gi]:
                     reached[gi].append(d["id"])
                 if d["depth"] == "READ FULL":
-                    full_for[gi].add(d["id"])  # this question reached it in full, not only as a pointer
+                    full_for[gi].add(d["id"])  # this question reached it in full
                 if d["id"] not in seen or (d["depth"] == "READ FULL" and seen[d["id"]]["depth"] != "READ FULL"):
                     seen[d["id"]] = d  # the deeper depth wins when two phrasings disagree
     full = [s for s in seen.values() if s["depth"] == "READ FULL"]

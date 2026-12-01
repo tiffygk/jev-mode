@@ -155,15 +155,15 @@ def test_keyword_labels_on_an_invented_library(tmp_path, monkeypatch):
 
 
 @needs_trial
-def test_pointer_unless_limiting_word(mods):
-    """A meaning pick is named without text (EXTRACT) unless the question has a limiting word."""
+def test_meaning_picks_read_in_full_with_or_without_a_limiting_word(mods):
+    """A meaning pick reads in full whether or not the question has a limiting word: no section is a pointer."""
     route, _ = mods
     plain = entries(route.route("Will adding more checks to one request slow down the response noticeably?", trace=True))
     limit = entries(route.route("Is there a cap on how many questions I can put in one call?", trace=True))
     plain_m = [e for e in plain.values() if e["meaning_loss"] == "picked"]
     limit_m = [e for e in limit.values() if e["meaning_loss"] == "picked"]
     assert len(plain_m) == len(limit_m) == route.SEM_ADD
-    assert all(e["depth"] == "EXTRACT" and e["kw_loss"] != "picked" for e in plain_m)
+    assert all(e["depth"] == "READ FULL" and e["kw_loss"] != "picked" for e in plain_m)
     assert all(e["depth"] == "READ FULL" for e in limit_m)
 
 
@@ -201,9 +201,9 @@ def test_token_cap_in_bundle(mods):
                              check=True).stdout.split("\n")
     cap = t["cap"]
     want = {w: {i for i, x in cap.items() if x == w} for w in ("printed", "not_read", "extract")}
-    extract = read_command_ids(l for l in printed if l.startswith("EXTRACT "))
+    extract = read_command_ids(l for l in printed if l.startswith("EXTRACT "))  # none: every listed section reads in full
     later = read_command_ids(l for l in printed if l.startswith("NOT YET READ ") or l.startswith("  python3 "))  # or a reader batch
-    assert extract == want["extract"] and want["extract"]
+    assert extract == want["extract"] == set()
     assert later == want["not_read"]
     assert sum(l.startswith("CITE AS: ") for l in printed) == len(want["printed"])  # one CITE AS line per printed section
     assert not want["printed"] & (extract | later)
