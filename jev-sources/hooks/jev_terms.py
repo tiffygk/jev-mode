@@ -240,13 +240,21 @@ def _piece_kind(piece):
     return "ask" if JEV.search(p) or JEV_ID.search(p) or POINTER.search(p) else "ok"
 
 
-def repo_chore(text):
-    """True when the text's main ask is a repo chore and nothing else in it asks for work on something that calls Jev."""
+def repo_chore(text, clauses=False):
+    """True when the text's main ask is a repo chore and nothing else in it asks for work on something that calls Jev.
+    clauses=True (the prompt hook only, task 8 fix round 2): a piece after a chore piece counts as work unless it opens
+    with a chore or admin word or by describing."""
     text = COMMIT_MSG.sub(" ", text)
     t = topic_text(text)
     if DESIGN.search(t) or BUILD.search(t) or PURPOSE.search(t):
         return False
-    kinds = [_piece_kind(x) for x in SPLIT.split(strip_code(text)) if x and x.strip()]
+    pieces = [x for x in SPLIT.split(strip_code(text)) if x and x.strip()]
+    kinds = [_piece_kind(x) for x in pieces]
+    if clauses and "chore" in kinds:
+        for j in range(kinds.index("chore") + 1, len(kinds)):
+            p = FILLER.sub("", pieces[j].strip(" \t,;:-()\"'")).strip()
+            if kinds[j] == "ok" and p and not DESCRIBE.match(p):  # a piece that opens by describing asks nothing
+                kinds[j] = "ask"
     return "chore" in kinds and "ask" not in kinds
 
 

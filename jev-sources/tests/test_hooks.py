@@ -858,3 +858,15 @@ def test_dispatch_probe(probe):
     out = run("jev-dispatch-check.py", {"tool_input": {"prompt": probe["text"]}})
     refused = bool(out) and out["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert refused == (probe["expect"] == "act"), probe["text"]
+
+
+# Task 8 fix round 2: the clause rule (a clause after a chore clause counts as work) applies to the prompt hook only.
+# On the development half it made three real chore briefs fire on the dispatch hook, so the dispatch check keeps the
+# older rule. Brief and prompt are invented.
+def test_clause_rule_applies_to_the_prompt_hook_only():
+    brief = ("Write release notes from the commits since the last tag. Group into features, fixes and internal changes, "
+             "in plain language for users. One commit touched the Jev adapter.")
+    assert run("jev-dispatch-check.py", {"tool_input": {"prompt": brief}}) is None
+    sys.path.insert(0, H)
+    from firing import decide
+    assert decide("rebase the jev branch, then plug the tagger into the refund flow", "skip_mentions")[0]

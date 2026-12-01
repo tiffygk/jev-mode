@@ -1548,8 +1548,7 @@
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "rebase the jev branch, then plug the tagger into the refund flow",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "text": "rebase the jev branch, then plug the tagger into the refund flow"
   },
   {
    "hook": "prompt",
@@ -1563,40 +1562,35 @@
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "merge the jev PR, then instrument the router with latency logging",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "text": "merge the jev PR, then instrument the router with latency logging"
   },
   {
    "hook": "prompt",
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "push the jev branch and wrap the tagger calls in a timeout",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "text": "push the jev branch and wrap the tagger calls in a timeout"
   },
   {
    "hook": "prompt",
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "rename the jev module to triage, then diagnose why the classifier returns unsure on every ticket",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "text": "rename the jev module to triage, then diagnose why the classifier returns unsure on every ticket"
   },
   {
    "hook": "prompt",
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "move the jev notebooks into archive/ and track down why the scorer drops half the labels",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "text": "move the jev notebooks into archive/ and track down why the scorer drops half the labels"
   },
   {
    "hook": "prompt",
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "delete the stale jev branches, then cache the classifier results per ticket",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "text": "delete the stale jev branches, then cache the classifier results per ticket"
   },
   {
    "hook": "prompt",
@@ -1625,7 +1619,7 @@
    "kind": "build",
    "source": "rereview-r3",
    "text": "Merge main into the Jev branch and resolve conflicts. Afterwards, troubleshoot the router: tickets with no label keep falling through.",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request; the clause rule that fixes it made three real dispatch briefs fire on the development half, so it applies to the prompt hook only"
   },
   {
    "hook": "dispatch",
@@ -1633,7 +1627,7 @@
    "kind": "build",
    "source": "rereview-r3",
    "text": "Push the Jev branch. Next, profile the scorer and cut its latency in half.",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request; the clause rule that fixes it made three real dispatch briefs fire on the development half, so it applies to the prompt hook only"
   },
   {
    "hook": "dispatch",
@@ -1655,7 +1649,7 @@
    "kind": "build",
    "source": "rereview-r3",
    "text": "Tag v0.5.0 for the Jev triage release, then gate the refund flow on the classifier's answer.",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request; the clause rule that fixes it made three real dispatch briefs fire on the development half, so it applies to the prompt hook only"
   },
   {
    "hook": "prompt",
@@ -1663,7 +1657,7 @@
    "kind": "question",
    "source": "rereview-r4",
    "text": "Note from the triage session: the jev classifier returns unsure on every refund ticket. can you dig into why?",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request, quiet by the relayed-note or hook-talk family, kept by the owner's choice of round 3's version"
   },
   {
    "hook": "prompt",
@@ -1671,7 +1665,7 @@
    "kind": "build",
    "source": "rereview-r4",
    "text": "From the other session: the jev router sends every ticket to billing, figure out why and patch it",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request, quiet by the relayed-note or hook-talk family, kept by the owner's choice of round 3's version"
   },
   {
    "hook": "prompt",
@@ -1679,7 +1673,7 @@
    "kind": "build",
    "source": "rereview-r4",
    "text": "relaying from the eval session: does a Noul call return a confidence with every answer? we need that for the gate",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request, quiet by the relayed-note or hook-talk family, kept by the owner's choice of round 3's version"
   },
   {
    "hook": "prompt",
@@ -1687,7 +1681,7 @@
    "kind": "build",
    "source": "rereview-r4",
    "text": "Billing session update: the jev tagger drops tickets with no subject. Handle that case and add a test.",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request, quiet by the relayed-note or hook-talk family, kept by the owner's choice of round 3's version"
   },
   {
    "hook": "prompt",
@@ -1695,7 +1689,7 @@
    "kind": "question",
    "source": "rereview-r4",
    "text": "heads up from the docs session: jev 1.14 changed how Choice options are scored. what does that mean for our 0.7 threshold?",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request, quiet by the relayed-note or hook-talk family, kept by the owner's choice of round 3's version"
   },
   {
    "hook": "prompt",
@@ -1703,7 +1697,7 @@
    "kind": "build",
    "source": "rereview-r4",
    "text": "word from the other session: the jev gate lets every draft through now. Roll back the threshold change and rerun the eval",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request, quiet by the relayed-note or hook-talk family, kept by the owner's choice of round 3's version"
   },
   {
    "hook": "prompt",
@@ -1711,7 +1705,7 @@
    "kind": "build",
    "source": "rereview-r4",
    "text": "the reminder hook in our helpdesk app should ask jev if a reply sounds rude before it goes out, wire it in",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request, quiet by the relayed-note or hook-talk family, kept by the owner's choice of round 3's version"
   },
   {
    "hook": "prompt",
@@ -1719,7 +1713,7 @@
    "kind": "build",
    "source": "rereview-r4",
    "text": "debug the dispatch hook in our agent router: it asks jev which worker gets a job and always picks the first one",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request, quiet by the relayed-note or hook-talk family, kept by the owner's choice of round 3's version"
   },
   {
    "hook": "prompt",
@@ -1727,7 +1721,7 @@
    "kind": "build",
    "source": "rereview-r4",
    "text": "how many options can a jev Choice question take? asking for the dispatch check in our triage bot",
-   "known_limit": "known limit: a written probe, not a realistic request"
+   "known_limit": "known limit: realistic request, quiet by the relayed-note or hook-talk family, kept by the owner's choice of round 3's version"
   }
  ]
 }

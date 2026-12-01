@@ -74,7 +74,7 @@ def _skip_mentions(prompt):
         return False, "relayed_note", words
     if HOOK_TALK.search(t) and not MAKE_HOOK.search(t):
         return False, "hook_talk", words
-    if repo_chore(prompt):
+    if repo_chore(prompt, clauses=True):  # task 8 fix round 2: the clause rule is the prompt hook's only
         return False, "repo_chore", words
     return True, "jev_design" if DESIGN.search(t) else "jev_word", words
 
