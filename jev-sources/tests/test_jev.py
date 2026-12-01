@@ -846,22 +846,36 @@ def test_reading_plan_threshold_moves_with_the_cap(J, monkeypatch):
     assert J.bundle(["q"])["plan"] == [["b"]]
 
 
+def test_cap_text_filter_keeps_nested_docs_folders():
+    """Only the tests, the two README figures and the top-level docs and cookbooks copies are left out; a docs folder
+    deeper in the tree is still checked."""
+    kept = _cap_text_files([
+        "jev-sources/hooks/docs/x.md", "jev-sources/README.md", "jev-sources/tests/a.py",
+        "jev-sources/images/how-it-works.svg", "jev-sources/images/how-it-works-dark.svg",
+        "jev-sources/docs/a.md", "jev-sources/cookbooks/c.md",
+    ])
+    assert kept == ["jev-sources/hooks/docs/x.md", "jev-sources/README.md"]
+
+
+def _cap_text_files(paths):
+    """The repo files the cap-name check reads, from paths as `git ls-files` prints them (from the repo root). Left out:
+    the tests, the top-level docs and cookbooks (the dated copy), and the two README figures, which still say 12,000
+    until the figure's new wording is approved."""
+    figures = {"jev-sources/images/how-it-works.svg", "jev-sources/images/how-it-works-dark.svg"}
+    dated = ("jev-sources/docs/", "jev-sources/cookbooks/", "jev-sources/tests/")
+    return [p for p in paths if p not in figures and not p.startswith(dated)]
+
+
 def test_skill_text_names_the_cap_it_uses():
-    """No file under jev-sources/ outside tests/ names 12,000 as the cap."""
-    # The README figure's two SVGs still say "12,000-token cap". The figure is changed later with the README, after her
-    # sign-off, so these two are excluded by name until then.
-    later = {os.path.join("images", "how-it-works.svg"), os.path.join("images", "how-it-works-dark.svg")}
+    """No tracked file under jev-sources/ outside tests/ names 12,000 as the cap."""
+    root = os.path.dirname(CODE)
+    listed = subprocess.run(["git", "ls-files", "jev-sources/"], cwd=root, capture_output=True, text=True, check=True)
     hits = []
-    for root, dirs, files in os.walk(CODE):
-        dirs[:] = [d for d in dirs if d not in ("tests", "docs", "cookbooks", "__pycache__", ".git")]
-        for f in files:
-            rel = os.path.relpath(os.path.join(root, f), CODE)
-            if rel in later:
-                continue
-            try:
-                text = open(os.path.join(root, f), encoding="utf-8").read()
-            except (UnicodeDecodeError, OSError):
-                continue
-            if "12,000" in text or "12000" in text:
-                hits.append(rel)
+    for rel in _cap_text_files(listed.stdout.split()):
+        try:
+            text = open(os.path.join(root, rel), encoding="utf-8").read()
+        except (UnicodeDecodeError, OSError):
+            continue
+        if "12,000" in text or "12000" in text:
+            hits.append(rel)
     assert hits == []
