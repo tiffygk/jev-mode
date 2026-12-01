@@ -192,11 +192,11 @@ def test_token_cap_in_bundle(mods):
     _, jev = mods
     release = [p["q"] for p in json.load(open(os.path.join(CODE, "tests", "release_questions.json"), encoding="utf-8"))]
     qs = release[:4]  # four image sub-questions: the 400 error, attaching, uploading, placement
-    b = jev.bundle(qs, log=False, trace=True)
+    b = jev.bundle(qs, log=False, trace=True, cap=12000)  # the old cap, passed so four questions overflow it
     t = b["trace"]
     assert [c["question"] for c in t["calls"]] == qs and all(c["semantic"] == "on" for c in t["calls"])
     assert b["not_read"], "the four questions should overflow the 12,000-token cap"
-    printed = subprocess.run([sys.executable, os.path.join(SCRIPTS, "jev.py"), qs[0], *[a for q in qs[1:] for a in ("--also", q)]],
+    printed = subprocess.run([sys.executable, os.path.join(SCRIPTS, "jev.py"), qs[0], *[a for q in qs[1:] for a in ("--also", q)], "--cap", "12000"],
                              capture_output=True, text=True, env=dict(os.environ, JEV_LOG="off", JEV_CHECK="off"),
                              check=True).stdout.split("\n")
     cap = t["cap"]

@@ -300,8 +300,8 @@ def test_read_refs_are_the_path_and_heading_of_each_read_id(J, monkeypatch):
     assert b["read_refs"] == ["docs/b.md#Hdocs/b#2", "docs/a.md#Hdocs/a#1"]
 
 
-def test_cap_default_is_12000(J):
-    assert J.CAP == 12000
+def test_cap_default_is_24000(J):
+    assert J.CAP == 24000
 
 
 def test_log_false_writes_no_usage_line_even_with_logging_on(tmp_path, monkeypatch):
@@ -382,9 +382,9 @@ def test_leftovers_under_a_third_of_the_cap_are_listed_and_more_are_planned(tmp_
 
 def test_a_section_over_the_cap_stands_alone_in_the_cli_plan(J, monkeypatch, capsys):
     routes(J, monkeypatch, {"q": {"sections": [sec("a", tokens=100), sec("b", tokens=13000), sec("c", tokens=200), sec("d", tokens=12500)]}})
-    b = J.bundle(["q"])
-    assert [[s["id"] for s in x] for x in J.reading_plan(b["not_read"], J.CAP)] == [["b"], ["d"]]
-    monkeypatch.setattr(sys, "argv", ["jev.py", "q"])
+    b = J.bundle(["q"], cap=12000)
+    assert [[s["id"] for s in x] for x in J.reading_plan(b["not_read"], 12000)] == [["b"], ["d"]]
+    monkeypatch.setattr(sys, "argv", ["jev.py", "q", "--cap", "12000"])
     J.main()
     out = capsys.readouterr().out
     assert out.count("BATCH ") == 2 and "BATCH 1 (~13,000 tokens)" in out
@@ -392,7 +392,7 @@ def test_a_section_over_the_cap_stands_alone_in_the_cli_plan(J, monkeypatch, cap
 
 def test_json_carries_plan_and_read_refs(J, monkeypatch, capsys):
     routes(J, monkeypatch, {"q": {"sections": [sec("a", tokens=100), sec("b", tokens=13000)]}})
-    monkeypatch.setattr(sys, "argv", ["jev.py", "q", "--json"])
+    monkeypatch.setattr(sys, "argv", ["jev.py", "q", "--cap", "12000", "--json"])
     J.main()
     d = json.loads(capsys.readouterr().out)
     assert d["plan"] == [["b"]] and d["read_refs"] == ["a.md#Ha"]
@@ -567,18 +567,18 @@ def test_a_ninth_question_exits_2_with_the_split_message(J, monkeypatch, capsys)
 
 def test_more_than_six_batches_prints_goal_too_broad_and_no_plan(J, monkeypatch, capsys):
     routes(J, monkeypatch, {"q": {"sections": [sec("s%d" % i, tokens=12000) for i in range(8)]}})
-    run_main(J, monkeypatch, "q")
+    run_main(J, monkeypatch, "q", "--cap", "12000")
     out = capsys.readouterr().out
     assert "goal too broad: 7 batches (84,000 tokens); narrow the goal or split it into runs" in out
     assert "READING PLAN" not in out and "BATCH" not in out and "NOT YET READ" not in out
     routes(J, monkeypatch, {"q": {"sections": [sec("s%d" % i, tokens=12000) for i in range(7)]}})
-    run_main(J, monkeypatch, "q")  # exactly six batches is a plan
+    run_main(J, monkeypatch, "q", "--cap", "12000")  # exactly six batches is a plan
     assert "BATCH 6" in capsys.readouterr().out
 
 
 def test_too_broad_in_json_has_no_plan(J, monkeypatch, capsys):
     routes(J, monkeypatch, {"q": {"sections": [sec("s%d" % i, tokens=12000) for i in range(8)]}})
-    run_main(J, monkeypatch, "q", "--json")
+    run_main(J, monkeypatch, "q", "--cap", "12000", "--json")
     assert json.loads(capsys.readouterr().out)["plan"] == []
 
 
@@ -664,7 +664,7 @@ def test_the_reader_block_is_printed_line_for_line(J, monkeypatch, capsys):
 
 def test_one_reader_block_per_batch(J, monkeypatch, capsys):
     routes(J, monkeypatch, {"q": {"sections": [sec("s%d" % i, tokens=12000) for i in range(4)]}})
-    run_main(J, monkeypatch, "q")
+    run_main(J, monkeypatch, "q", "--cap", "12000")
     out = capsys.readouterr().out
     assert out.count("----- READER BRIEF plan ") == 3 and out.count("----- END READER BRIEF -----") == 3
     assert out.count("JEV-READER: plan ") == 3 and "batch 3 -----" in out
@@ -682,7 +682,7 @@ def test_no_plan_no_file_and_no_plan_id(J, monkeypatch, capsys):
     run_main(J, monkeypatch, "q", "--json")
     assert "plan_id" not in json.loads(capsys.readouterr().out) and plan_files(J) == []
     routes(J, monkeypatch, {"q": {"sections": [sec("s%d" % i, tokens=12000) for i in range(8)]}})
-    run_main(J, monkeypatch, "q")
+    run_main(J, monkeypatch, "q", "--cap", "12000")
     assert plan_files(J) == []
 
 
@@ -695,7 +695,7 @@ def test_log_off_does_not_stop_the_plan_file(J, monkeypatch, capsys):
 
 def test_a_too_broad_goal_says_unread_not_in_plan_in_coverage(J, monkeypatch, capsys):
     routes(J, monkeypatch, {"q1": {"sections": [sec("s%d" % i, tokens=12000) for i in range(8)]}, "q2": {"sections": [sec("s7", tokens=12000)]}})
-    run_main(J, monkeypatch, "q1", "--also", "q2")
+    run_main(J, monkeypatch, "q1", "--also", "q2", "--cap", "12000")
     out = capsys.readouterr().out
     assert "goal too broad" in out
     assert "  1. q1: read 1, unread 7" in out and "  2. q2: read 0, unread 1" in out
@@ -785,3 +785,83 @@ def test_the_reading_plan_map_is_capped(J):
     n = int(lines[-1].split()[1])
     assert n == sum(len(b) for b in blocks) - len(shown)
     assert J.capped_map_lines(blocks[:1], 1500) == blocks[0]  # within budget: everything, no closing line
+
+
+# ---- the default bundle cap is 24,000 -------------------------------------------------------------------------------
+
+def _invented_six(tmp_path, monkeypatch):
+    """jev and route imported against an invented library: six pages that all say "widget gear", 2,400 tokens each
+    (14,400 in all), so each is a keyword pick read in full. Meaning matching is off."""
+    data = tmp_path / "lib"
+    (data / "docs").mkdir(parents=True)
+    rows = []
+    for k in range(6):
+        p = "docs/p%02d.md" % k
+        (data / p).write_text("# Widget gear %d\n\nwidget gear\n" % k)
+        rows.append(dict(id="docs/p%02d#0" % k, path=p, heading="Widget gear %d" % k, level=1, line_start=1, line_end=3,
+                         kind="reference", tokens=2400, file_caveats=[], captions=[]))
+    (data / "sections.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    monkeypatch.setenv("JEV_SOURCES_DATA", str(data))
+    monkeypatch.setenv("JEV_SEMANTIC", "off")
+    for m in ("route", "jev", "read", "paths", "semantic", "applicability", "usage_log", "setups"):
+        sys.modules.pop(m, None)
+    import jev
+    return jev
+
+
+def test_bundle_default_cap_is_24000(tmp_path, monkeypatch):
+    """Six picks of 2,400 tokens: with no cap passed all six print; an explicit 12,000 still wins and prints five."""
+    jev = _invented_six(tmp_path, monkeypatch)
+    b = jev.bundle(["widget gear"], log=False, trace=True)
+    assert len(b["read_ids"]) == 6 and b["not_read"] == []
+    assert "not_read" not in b["trace"]["cap"].values()
+    assert len(jev.bundle(["widget gear"], log=False, cap=12000)["read_ids"]) == 5
+
+
+def test_trace_cap_map_uses_the_default_cap(tmp_path, monkeypatch):
+    """Trace mode's cap map is the plain call's printed and pointed sections, both with no cap passed."""
+    jev = _invented_six(tmp_path, monkeypatch)
+    plain = jev.bundle(["widget gear"], log=False)
+    traced = jev.bundle(["widget gear"], log=False, trace=True)
+    cap = traced["trace"]["cap"]
+    assert {i for i, w in cap.items() if w == "printed"} == set(plain["read_ids"]) and len(plain["read_ids"]) == 6
+    assert {i for i, w in cap.items() if w == "not_read"} == {s["id"] for s in plain["not_read"]}
+    assert {i for i, w in cap.items() if w == "extract"} == {s["id"] for s in plain["extract"]}
+
+
+def test_cli_help_names_the_24000_default(tmp_path):
+    env = dict(os.environ, JEV_LOG="off", JEV_CHECK="off", JEV_SOURCES_DATA=str(tmp_path))
+    out = subprocess.run([sys.executable, os.path.join(SCRIPTS, "jev.py"), "--help"], capture_output=True, text=True, env=env).stdout
+    assert "default 24000" in out
+
+
+def test_reading_plan_threshold_moves_with_the_cap(J, monkeypatch):
+    """With no cap passed the direct-read limit is a third of 24,000, which is 8,000: a leftover of exactly that is read
+    by this session, one token more goes to readers."""
+    assert J.direct_limit(J.CAP) == 8000
+    routes(J, monkeypatch, {"q": {"sections": [sec("a", tokens=20000), sec("b", tokens=8000)]}})
+    b = J.bundle(["q"])
+    assert b["read_ids"] == ["a"] and [s["id"] for s in b["not_read"]] == ["b"] and b["plan"] == []
+    routes(J, monkeypatch, {"q": {"sections": [sec("a", tokens=20000), sec("b", tokens=8001)]}})
+    assert J.bundle(["q"])["plan"] == [["b"]]
+
+
+def test_skill_text_names_the_cap_it_uses():
+    """No file under jev-sources/ outside tests/ names 12,000 as the cap."""
+    # The README figure's two SVGs still say "12,000-token cap". The figure is changed later with the README, after her
+    # sign-off, so these two are excluded by name until then.
+    later = {os.path.join("images", "how-it-works.svg"), os.path.join("images", "how-it-works-dark.svg")}
+    hits = []
+    for root, dirs, files in os.walk(CODE):
+        dirs[:] = [d for d in dirs if d not in ("tests", "docs", "cookbooks", "__pycache__", ".git")]
+        for f in files:
+            rel = os.path.relpath(os.path.join(root, f), CODE)
+            if rel in later:
+                continue
+            try:
+                text = open(os.path.join(root, f), encoding="utf-8").read()
+            except (UnicodeDecodeError, OSError):
+                continue
+            if "12,000" in text or "12000" in text:
+                hits.append(rel)
+    assert hits == []

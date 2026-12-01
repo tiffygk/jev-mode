@@ -3,7 +3,7 @@
 section in reading order up to the bundle cap, and print one bundle with a citation line per section. Sections past the
 cap are never dropped: up to a third of the cap, they are listed with their read.py commands for this session to read;
 past that, they go to readers in a reading plan, so this session takes in at most about 1.33 times the cap.
-  jev.py "<question>" [--docs-words "<question in the docs' words>"] [--model jev-1.13.0] [--cap 12000] [--json]
+  jev.py "<question>" [--docs-words "<question in the docs' words>"] [--model jev-1.13.0] [--cap 24000] [--json]
   jev.py "<q1>" --also "<q2>" [--also ...]   several questions, one shared cap, a COVERAGE block (at most 8 questions)
   jev.py --map "<goal>"                        an outline of the pages and sections that may answer a broad goal; reads nothing"""
 import argparse, datetime, hashlib, json, os, shlex, sys, tempfile
@@ -16,7 +16,7 @@ import paths
 from paths import CODE, REFRESH
 import clean
 
-CAP = 12000         # the bundle cap: page text printed at once
+CAP = 24000         # the bundle cap: page text printed at once
 
 
 def direct_limit(cap):
