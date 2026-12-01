@@ -5,7 +5,7 @@ import pytest
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(CODE, "scripts")
-from dated_library import TRIAL, needs_trial  # the dated library copy: JEV_SOURCES_TEST_LIBRARY, else the default path
+from dated_library import TRIAL, needs_trial  # the dated library copy: JEV_SOURCES_TEST_LIBRARY
 
 ADDS = "What does the requestId property hold on an error in javascript?"   # two requestId sections, not routed
 RAISES = "What does fromResponse do in the javascript client?"              # two fromResponse() sections already routed

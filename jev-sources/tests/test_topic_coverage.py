@@ -1,6 +1,6 @@
 """The topic map names every page of the library. test_live_library_pages_are_all_in_the_topic_map reads the live
 library (library_tests.FILES lists this file, so a refresh runs it); the rest use copies and run anywhere there is a
-dated library copy (JEV_SOURCES_TEST_LIBRARY, else the default path in dated_library.py)."""
+dated library copy (the folder JEV_SOURCES_TEST_LIBRARY names)."""
 import json, os, shutil, subprocess, sys
 import pytest
 from dated_library import TRIAL, VARIABLE, needs_trial

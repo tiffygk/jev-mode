@@ -5,7 +5,7 @@ import pytest
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(CODE, "scripts")
-from dated_library import TRIAL, needs_trial  # the dated library copy: JEV_SOURCES_TEST_LIBRARY, else the default path
+from dated_library import TRIAL, needs_trial  # the dated library copy: JEV_SOURCES_TEST_LIBRARY
 QUESTIONS = [p["q"] for f in ("paraphrases.json", "release_questions.json")
              for p in json.load(open(os.path.join(CODE, "tests", f), encoding="utf-8"))]
 FIELDS = {"id", "kw_score", "kw_rank", "kw_loss", "similarity", "meaning_rank", "meaning_loss", "topic_hit", "depth", "identifier"}

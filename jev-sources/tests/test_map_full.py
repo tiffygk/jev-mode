@@ -6,7 +6,7 @@ import pytest
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(CODE, "scripts")
-from dated_library import TRIAL, needs_trial, MAP_LIB, needs_map_library  # the dated library copy: JEV_SOURCES_TEST_LIBRARY, else the default path
+from dated_library import TRIAL, needs_trial, MAP_LIB, needs_map_library  # the dated library copy: JEV_SOURCES_TEST_LIBRARY
 # the eval's study questions live outside the repo; the firing check runs when this names them
 STUDY = os.environ.get("JEV_STUDY_QUESTIONS", "")
 needs_study = pytest.mark.skipif(not os.path.exists(STUDY), reason="JEV_STUDY_QUESTIONS names no study-questions file")
@@ -22,6 +22,17 @@ def builder():
     import build_topic_map
     yield build_topic_map
     sys.modules.pop("build_topic_map", None)
+
+
+def fresh_route(monkeypatch, data):
+    """route imported against the library `data`: paths reads JEV_SOURCES_DATA at import, so drop the modules that hold it."""
+    monkeypatch.setenv("JEV_SOURCES_DATA", data)
+    monkeypatch.setenv("JEV_SEMANTIC", "off")
+    sys.path.insert(0, SCRIPTS)
+    for m in ("route", "jev", "read", "paths", "semantic", "applicability", "usage_log"):
+        sys.modules.pop(m, None)
+    import route
+    return route
 
 
 @pytest.fixture
@@ -88,10 +99,7 @@ def test_each_new_entry_routes_to_its_page_by_keyword(monkeypatch, builder):
     """With meaning matching off, routing the entry's own probe (its page's title words plus its first term) fires the
     entry and returns a section of its page picked by keyword or topic (by == "keyword"): the page is reachable through
     route.py's topic step, not only listed and not only by meaning."""
-    monkeypatch.setenv("JEV_SOURCES_DATA", MAP_LIB)
-    monkeypatch.setenv("JEV_SEMANTIC", "off")
-    sys.path.insert(0, SCRIPTS)
-    import route
+    route = fresh_route(monkeypatch, MAP_LIB)
     probes = builder.probes(MAP_LIB, {"topics": TODAY})
     missed = []
     for t in new_entries():
