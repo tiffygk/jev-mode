@@ -1,7 +1,7 @@
 """The four changes that make the default path (the larger page budget, the code-name lookup, the topic map for every
 page, every listed section read in full) work in one bundle, and the retired trial switch changes nothing. The cases
 use invented libraries, so they run anywhere."""
-import json, os, sys
+import json, os, re, sys
 
 import pytest
 
@@ -59,7 +59,7 @@ def _four(tmp_path):
     keyword pick large enough to have been a pointer), a page only the topic map names, and an SDK page whose one
     heading is the identifier request_id."""
     pages = {"docs/f%d.md" % k: "# Widget gear %d\n\nwidget gear request id\n" % k for k in range(FILLERS)}
-    pages["docs/gadget.md"] = "# Notes\n\nnothing else\n"
+    pages["docs/gadget.md"] = "# Gadget notes\n\nnothing else\n"
     pages["docs/sdk__python__client.md"] = "# request_id\n\nthe value\n"
     big = {"docs/f%d#0" % k: 3000 for k in range(5)}
     big["docs/gadget#0"] = 2000
@@ -68,26 +68,31 @@ def _four(tmp_path):
     return data, rows, _code_dir(tmp_path, topics)
 
 
+def _built_topics(data):
+    """The topic entries build_topic_map writes for the invented library `data`, no hand-kept entry (the whole map is
+    built, as it is for the real library)."""
+    import build_topic_map
+    return build_topic_map.build(str(data), {"topics": []})["topics"]
+
+
 def test_the_four_compose(tmp_path, monkeypatch):
-    """The lookup adds a section, a new map entry fires, a large keyword pick reads in full, and the bundle needs more than
-    12,000 tokens: all four show in one bundle, and trace mode reproduces the plain call's printed and pointed sections."""
-    data, rows, code = _four(tmp_path)
-    R, J = _fresh(monkeypatch, data, code)
+    """The lookup adds a section, a topic entry built for an uncovered page fires, and the default 24,000 cap holds it
+    all: all in one bundle, and trace mode reproduces the plain call's printed, extract and unread sections."""
+    data, rows, _ = _four(tmp_path)
+    R, J = _fresh(monkeypatch, data)
+    code = _code_dir(tmp_path, _built_topics(data))
+    monkeypatch.setattr(R, "CODE_DIR", str(code))
     res = R.route(Q)
     assert [d["id"] for d in res["definitions"] if d.get("by") == "identifier"] == ["docs/sdk__python__client#0"]
-    assert res["topics"] == ["gadget (page: docs/gadget.md)"]
+    gadget = [n for n in res["topics"] if n.endswith("(page: docs/gadget.md)")]
+    assert gadget == ["Gadget notes (page: docs/gadget.md)"]
     assert "docs/gadget#0" in {s["id"] for s in res["sections"]}
-    big = [s for s in res["sections"] if s["tokens"] > 2500 and s["by"] == "keyword"]
-    assert big and all(s["depth"] == "READ FULL" for s in res["sections"])
     b = J.bundle([Q], log=False)
-    assert b["extract"] == [] and b["not_read"] == []
     assert "docs/sdk__python__client#0" in b["read_ids"] and "docs/gadget#0" in b["read_ids"]
-    assert all(s["id"] in b["read_ids"] for s in big)
-    tokens = {r["id"]: r["tokens"] for r in rows}
-    assert sum(tokens[i] for i in b["read_ids"]) > 12000  # past the old cap: the default cap prints it all
+    assert b["not_read"] == []  # under the default cap
     t = J.bundle([Q], log=False, trace=True)
     assert {i for i, w in t["trace"]["cap"].items() if w == "printed"} == set(b["read_ids"])
-    assert {i for i, w in t["trace"]["cap"].items() if w == "extract"} == set()
+    assert {i for i, w in t["trace"]["cap"].items() if w == "extract"} == {e["id"] for e in b["extract"]}
     assert t["read_ids"] == b["read_ids"] and t["extract"] == b["extract"] and t["not_read"] == b["not_read"]
 
 
@@ -119,9 +124,60 @@ def test_no_setup_switch_left_in_the_skill():
     assert not bad, "\n".join(bad)
 
 
+def test_identifier_step_adds_up_to_two_sections_for_each_code_name(tmp_path, monkeypatch):
+    """The 2 is per code name, not per question: request_id is a heading in three SDK pages (two are added) and api_key
+    in one, so a question naming both lists three sections by the identifier step."""
+    pages = {"docs/f%d.md" % k: "# Widget gear %d\n\nwidget gear request id api key\n" % k for k in range(FILLERS)}
+    pages["docs/sdk__python__client.md"] = "# request_id\n\nthe value\n\n# api_key\n\nthe key\n"
+    pages["docs/sdk__javascript__client.md"] = "# requestId\n\nthe value\n"
+    pages["docs/sdk__python__other.md"] = "# request_id\n\nthe value\n"
+    data, _ = _library(tmp_path, pages, kinds={p: "sdk" for p in pages if "sdk__" in p})
+    R, _ = _fresh(monkeypatch, data, _code_dir(tmp_path, []))
+    res = R.route("widget gear request id request_id api_key")
+    by_ident = [d["heading"] for d in res["definitions"] if d.get("by") == "identifier"]
+    assert len(by_ident) == 3 and len(by_ident) > R.ident_lookup.__defaults__[0]
+    assert sum(h.lower().replace("_", "") == "requestid" for h in by_ident) == 2 and "api_key" in by_ident
+
+
+def test_a_topic_naming_three_sections_of_one_page_lists_three(tmp_path, monkeypatch):
+    """Topic sections come first and carry no per-page count: a topic that names three sections of one page lists all three."""
+    data, _ = _library(tmp_path, {"docs/g.md": "# Alpha\n\na\n\n# Beta\n\nb\n\n# Gamma\n\nc\n"})
+    topics = [{"name": "g", "match": "gadget", "paths": ["docs/g.md#Alpha", "docs/g.md#Beta", "docs/g.md#Gamma"]}]
+    R, _ = _fresh(monkeypatch, data, _code_dir(tmp_path, topics))
+    assert [s["heading"] for s in R.route("gadget")["sections"]] == ["Alpha", "Beta", "Gamma"]
+
+
+@pytest.mark.parametrize("n_topics,listed", [(0, 6), (1, 7), (2, 8), (3, 8), (4, 8)])
+def test_keyword_picks_are_cut_to_eight_less_the_topic_sections(tmp_path, monkeypatch, n_topics, listed):
+    """With eight keyword matches, the list holds the six keyword picks and the topic sections up to eight in all:
+    keyword picks give up room only past two topic sections."""
+    pages = {"docs/f%d.md" % k: "# Widget gear %d\n\nwidget gear\n" % k for k in range(8)}
+    pages.update({"docs/t%d.md" % k: "# Notes\n\nnothing\n" for k in range(n_topics)})
+    data, _ = _library(tmp_path, pages)
+    topics = [{"name": "t%d" % k, "match": "topicword%d" % k, "paths": ["docs/t%d.md" % k]} for k in range(n_topics)]
+    R, _ = _fresh(monkeypatch, data, _code_dir(tmp_path, topics))
+    res = R.route("widget gear " + " ".join("topicword%d" % k for k in range(n_topics)))
+    assert len(res["sections"]) == listed
+    assert sum(1 for s in res["sections"] if s["id"].startswith("docs/t")) == n_topics
+
+
+def _says(doc, phrase):
+    """Whether `doc` holds the whole phrase: a number inside a longer one (0.3 in 0.35, 2 in 12) does not count."""
+    return re.search(r"(?<![\w.,])" + re.escape(phrase) + r"(?![\w])", doc) is not None
+
+
+def test_says_matches_whole_phrases_only():
+    assert _says("at similarity 0.35 or more", "similarity 0.35 or more")
+    assert not _says("at similarity 0.35 or more", "similarity 0.3 or more")
+    assert not _says("holds 12 sections", "2 sections")
+
+
 def test_route_docstring_states_the_counts_the_code_uses(monkeypatch):
-    """route.py's docstring names each count the code has now, taken here from the code, and no trial or switch."""
-    import inspect, re
+    """route.py's docstring names each count the code has now as a whole phrase, taken here from the code: the
+    per-page count belongs to keyword picks and meaning additions, the topic sections carry none, the keyword picks
+    are cut to the limit less 2 less the topic sections, the identifier step adds up to `add` per code name; and the
+    docstring names no trial or switch and no depth but READ FULL."""
+    import inspect
     monkeypatch.setenv("JEV_SEMANTIC", "off")
     sys.path.insert(0, SCRIPTS)
     for m in ("route", "jev"):
@@ -132,8 +188,14 @@ def test_route_docstring_states_the_counts_the_code_uses(monkeypatch):
     limit, per_page = sig["limit"].default, sig["per_page"].default
     add = inspect.signature(route.ident_lookup).parameters["add"].default
     n_topics = len(json.load(open(os.path.join(CODE, "topics.json"), encoding="utf-8"))["topics"])
-    for want in (f"{limit} sections in all", f"{per_page} per page", f"{max(1, limit - 4)} keyword picks",
-                 f"{route.SEM_ADD} more by meaning", f"{route.SEM_FLOOR}", f"{n_topics} entries", f"{add} sections",
-                 f"{jev.CAP:,}-token", "READ FULL"):
-        assert want in doc, want
-    assert not re.search(r"trial|switch|setup|JEV_SOURCES_SETUP", doc, re.I)
+    for want in (f"holds at most {limit} sections",
+                 f"({n_topics} entries)",
+                 "with no limit per page",
+                 f"at most {per_page} per page and at most {max(1, limit - 4)} in all",
+                 f"cut to {limit - 2} less the number of topic sections",
+                 f"up to {route.SEM_ADD} more by meaning",
+                 f"similarity {route.SEM_FLOOR} or more",
+                 f"up to {add} sections for each code name",
+                 f"{jev.CAP:,}-token cap", "READ FULL"):
+        assert _says(doc, want), want
+    assert not re.search(r"trial|switch|setup|JEV_SOURCES_SETUP|how deeply|in all, at most", doc, re.I)

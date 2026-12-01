@@ -858,8 +858,14 @@ def test_cap_text_filter_keeps_nested_docs_folders():
 
 
 def _listed_paths(listing):
-    """The paths in `git ls-files` output, one per line (a name may hold a space)."""
-    return listing.splitlines()
+    """The paths in `git ls-files -z` output: NUL-ended, so a name with a space, an accent or a quote mark stays whole."""
+    return [p for p in listing.split("\0") if p]
+
+
+def _tracked(root, under):
+    """The tracked paths under `under` in the repo at `root`, as git prints them."""
+    r = subprocess.run(["git", "ls-files", "-z", under], cwd=root, capture_output=True, text=True, check=True)
+    return _listed_paths(r.stdout)
 
 
 def _cap_text_files(paths):
@@ -872,16 +878,25 @@ def _cap_text_files(paths):
 
 
 def test_cap_text_listing_keeps_a_name_with_a_space():
-    """The listing helper cuts `git ls-files` output at line ends, so a tracked name with a space stays whole."""
-    assert _listed_paths("jev-sources/a b.md\njev-sources/c.md\n") == ["jev-sources/a b.md", "jev-sources/c.md"]
+    """The listing helper cuts `git ls-files -z` output at each NUL, so a tracked name with a space stays whole."""
+    assert _listed_paths("jev-sources/a b.md\0jev-sources/c.md\0") == ["jev-sources/a b.md", "jev-sources/c.md"]
+
+
+def test_cap_text_listing_keeps_an_accented_name_whole(tmp_path):
+    """A tracked `jev-sources/café.md` is listed whole: a line listing has git quote such a name (octal escapes in quotes)."""
+    (tmp_path / "jev-sources").mkdir()
+    (tmp_path / "jev-sources" / "café.md").write_text("x")
+    (tmp_path / "jev-sources" / 'say "hi".md').write_text("x")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+    assert sorted(_tracked(tmp_path, "jev-sources/")) == sorted(["jev-sources/café.md", 'jev-sources/say "hi".md'])
 
 
 def test_skill_text_names_the_cap_it_uses():
     """No tracked file under jev-sources/ outside tests/ names 12,000 as the cap."""
     root = os.path.dirname(CODE)
-    listed = subprocess.run(["git", "ls-files", "jev-sources/"], cwd=root, capture_output=True, text=True, check=True)
     hits = []
-    for rel in _cap_text_files(_listed_paths(listed.stdout)):
+    for rel in _cap_text_files(_tracked(root, "jev-sources/")):
         try:
             text = open(os.path.join(root, rel), encoding="utf-8").read()
         except (UnicodeDecodeError, OSError):

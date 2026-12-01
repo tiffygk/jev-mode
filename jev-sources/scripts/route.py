@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Route a Jev question to the source sections to read, and how deeply.
+"""Route a Jev question to the source sections to read, every one in full.
 
   python3 scripts/route.py "can I put 30 passages in one call?"
   ... --json   machine-readable
@@ -7,17 +7,19 @@
 Ranks sections with BM25 over the section index, after expanding the question with synonyms.json. Reference and
 pattern pages rank above cookbook examples; SDK pages rank last unless the question is about code.
 
-The list holds 10 sections in all, at most 2 per page. It has 6 keyword picks (the limit less 4); the sections that the
-topic map names for the question come first and take room from them. The map, topics.json, has 158 entries: each
-topic whose words the question uses adds its page's best-scoring section (or the section it names).
+The keyword-and-topic list holds at most 10 sections. The topic sections come first: the topic map, topics.json
+(158 entries), adds, for each topic whose words the question uses, its page's best-scoring section (or the sections
+it names), with no limit per page. The keyword picks follow, at most 2 per page and at most 6 in all (the limit less
+4), cut to 8 less the number of topic sections, so they give up room only past 2 topic sections.
 
-When the semantic index is on (semantic.py), 2 more by meaning are appended after that list, each at similarity 0.35
-or more, within the same 2 per page, and SDK sections only when the question has a code word. JEV_SEMANTIC=off, or a
-missing model or index, leaves the keyword list alone.
+When the semantic index is on (semantic.py), up to 2 more by meaning are appended after that list, each at similarity
+0.35 or more, at most 2 per page counting the sections the page already has in the list, and SDK sections only when
+the question has a code word. JEV_SEMANTIC=off, or a missing model or index, leaves the keyword list alone.
 
-Every listed section is READ FULL, however large it is or however it matched. Definitions of any
-primitive named in the question are added as READ FULL, and so are up to 2 sections picked by the identifier step: a
-snake_case, camelCase, dotted or backticked name in the question that is an SDK heading's symbol.
+Every listed section is READ FULL, however large it is or however it matched. Definitions of any primitive named in
+the question are added as READ FULL, and so are the sections picked by the identifier step: for each code name in the
+question that is an SDK heading's symbol (a snake_case, camelCase, dotted or backticked name), up to 2 sections for each
+code name.
 
 jev.py prints these sections up to a 24,000-token cap by default; what does not fit is listed for a reader.
 """

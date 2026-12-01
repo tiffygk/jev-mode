@@ -22,7 +22,7 @@ def _fresh(monkeypatch, data, semantic_off=True):
     return route, jev
 
 
-def _invented(tmp_path, pages, tokens=None):
+def _invented(tmp_path, pages, tokens=None, kinds=None):
     """An invented library from {path: markdown}; one section per heading; tokens per id (default 50)."""
     data = tmp_path / "lib"
     (data / "docs").mkdir(parents=True, exist_ok=True)
@@ -35,7 +35,7 @@ def _invented(tmp_path, pages, tokens=None):
             h = lines[i].lstrip("#")
             sid = "%s#%d" % (p[:-3], n)
             rows.append(dict(id=sid, path=p, heading=h.strip(), level=len(lines[i]) - len(h), line_start=i + 1,
-                             line_end=heads[n + 1] if n + 1 < len(heads) else len(lines), kind="reference",
+                             line_end=heads[n + 1] if n + 1 < len(heads) else len(lines), kind=(kinds or {}).get(p, "reference"),
                              tokens=(tokens or {}).get(sid, 50), file_caveats=[], captions=[]))
     (data / "sections.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     return data
@@ -77,6 +77,34 @@ def test_full_reads_and_the_24000_cap_compose(tmp_path, monkeypatch):
     b = J.bundle([Q], log=False)
     assert b["extract"] == [] and len(b["read_ids"]) == 6
     assert len(J.bundle([Q], log=False, cap=12000)["read_ids"]) == 4
+
+
+def test_full_reads_compose_with_the_other_three(tmp_path, monkeypatch):
+    """Full reads beside the code-name lookup, the topic map and the 24,000 cap: eight keyword matches (the first five at
+    3,000 tokens), a page only the topic map names and an SDK page whose heading is the code name. Every listed section
+    prints READ FULL, nothing is an extract, and the bundle needs more than the old 12,000."""
+    pages = {"docs/f%d.md" % k: "# Widget gear %d\n\nwidget gear request id\n" % k for k in range(8)}
+    pages["docs/gadget.md"] = "# Notes\n\nnothing else\n"
+    pages["docs/sdk__python__client.md"] = "# request_id\n\nthe value\n"
+    tokens = {"docs/f%d#0" % k: 3000 for k in range(5)}
+    tokens["docs/gadget#0"] = 2000
+    data = _invented(tmp_path, pages, tokens=tokens, kinds={"docs/sdk__python__client.md": "sdk"})
+    R, J = _fresh(monkeypatch, data)
+    code = tmp_path / "code"
+    code.mkdir()
+    (code / "topics.json").write_text(json.dumps({"topics": [{"name": "gadget", "match": "gadget", "paths": ["docs/gadget.md"]}]}))
+    (code / "synonyms.json").write_text("{}")
+    monkeypatch.setattr(R, "CODE_DIR", str(code))
+    q = "widget gear request id gadget request_id"
+    res = R.route(q)
+    listed = res["sections"] + res["definitions"]
+    assert {"docs/gadget#0", "docs/sdk__python__client#0"} <= {s["id"] for s in listed}
+    assert [s for s in res["sections"] if s["tokens"] > 2500 and s["by"] == "keyword"]  # a pick that was a pointer before
+    assert all(s["depth"] == "READ FULL" for s in listed)
+    b = J.bundle([q], log=False)
+    assert b["extract"] == [] and b["not_read"] == []
+    assert {s["id"] for s in listed} == set(b["read_ids"])
+    assert sum(r["tokens"] for r in (json.loads(l) for l in open(data / "sections.jsonl")) if r["id"] in b["read_ids"]) > 12000
 
 
 def test_trace_leaves_output_unchanged(tmp_path, monkeypatch):
