@@ -111,6 +111,13 @@ def private_dirs(path):
 
 
 FIELD_CAP = 300
+WORD_CAP, WORDS_CAP = 40, 10
+
+
+def cap_words(words):
+    """What the log and the session state keep of a message's Jev words: at most WORDS_CAP words of WORD_CAP characters.
+    Applied where they are written; the decision is made on the full list."""
+    return [w[:WORD_CAP] for w in words[:WORDS_CAP]]
 
 
 def log_event(name, **fields):
@@ -198,8 +205,37 @@ WORK_IN_DESCRIBE = re.compile(r"\b(?:fix|debug|add|wire|build|make|write|refacto
 FILLER = re.compile(r"^(?:(?:please|pls|also|just|now|then|and|so|first|next|finally|ok|okay|go ahead and|"
                     r"(?:can|could|would) (?:you|u))\b[\s,]*)+", re.I)
 # round 3: a subordinate clause is its own piece ("squash merge the jev PR after you debug the retry logic")
-SPLIT = re.compile(r"(?<=[.?!;:])\s+|\n+|,\s*(?:and\s+|then\s+|but\s+)?|"
-                   r"\s+(?:and then|and|then|but|so that|so|& |after|before|once|when|until|while|if)\s+", re.I)
+_SPLIT_HEAD = r"(?<=[.?!;:])\s+|\n+|,\s*(?:and\s+|then\s+|but\s+)?|"
+_SPLIT_WORD = r"\s+(?:and then|and|then|but|so that|so|& |after|before|once|when|until|while|if)\s+"
+_SPLIT_FAST = re.compile(_SPLIT_HEAD + r"(?<!\s)" + _SPLIT_WORD, re.I)
+_SPLIT_WORD_RE = re.compile(_SPLIT_WORD, re.I)
+_WS = re.compile(r"\s")
+
+
+class _Split:
+    """The clause splitter as one regex (_SPLIT_HEAD + _SPLIT_WORD) would split, in linear time. A whitespace run that
+    ends in no joining word used to be retried from every character in it (quadratic on a long run). Here a word
+    separator may start only at the start of a run; the one other place the single regex could start one, right after a
+    newline block that opens a run, is tried once by hand. Output is identical to the single regex's re.split."""
+
+    def split(self, text):
+        out, last = [], 0
+        while True:
+            m = _SPLIT_FAST.search(text, last)
+            if not m:
+                break
+            out.append(text[last:m.start()])
+            last = m.end()
+            if text[m.start():last].strip("\n") == "" and (m.start() == 0 or not _WS.match(text, m.start() - 1)):
+                m2 = _SPLIT_WORD_RE.match(text, last)  # "\n  and x": the newline block, then the word separator
+                if m2:
+                    out.append("")
+                    last = m2.end()
+        out.append(text[last:])
+        return out
+
+
+SPLIT = _Split()
 # a purpose clause: "so the router can import it", "so it handles refunds", "in order to"
 PURPOSE = re.compile(r"(?<=\w) (?:so|so that) (?!far\b|on\b|forth\b|much\b|many\b)\w+|\bin order to\b", re.I)
 # a commit message in quotes belongs to the commit ("commit and push, message 'jev labeler wip'")

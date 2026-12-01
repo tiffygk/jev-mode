@@ -2,7 +2,7 @@
 """UserPromptSubmit: when a message is about Jev, tell the model to read the sources first. Never blocks."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from jev_terms import ROOT, BUILD_LINE, log, log_event
+from jev_terms import ROOT, BUILD_LINE, cap_words, log, log_event
 import firing, reminder_state
 
 def main():
@@ -28,7 +28,7 @@ def main():
             fire, reason = True, "build_line"
         reminder_state.save(sid, st)
         reminder_state.prune()
-        log_event("reminder", session=sid, cwd=p.get("cwd"), fire=fire, reason=reason, rule=rule, words=words, build=build, chars=len(prompt), prompt=prompt[:120])
+        log_event("reminder", session=sid, cwd=p.get("cwd"), fire=fire, reason=reason, rule=rule, words=cap_words(words), build=build, chars=len(prompt), prompt=prompt[:120])
     except Exception:
         return 0
     if not fire:

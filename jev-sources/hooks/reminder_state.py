@@ -1,7 +1,7 @@
 """Per-session state for the prompt reminder: how many prompts the session has sent and which Jev words fired when.
 Lives in <data>/logs/reminder_state/<sha1(session)[:16]>.json. Nothing here raises: a failure means no state."""
 import hashlib, json, os, time
-from jev_terms import data_dir, private_dirs
+from jev_terms import cap_words, data_dir, private_dirs
 
 
 def _dir():
@@ -30,7 +30,7 @@ def save(sid, st):
         return
     try:
         private_dirs(_dir())
-        st = {"n": st["n"], "fires": st["fires"][-50:]}
+        st = {"n": st["n"], "fires": [[n, cap_words(ws)] for n, ws in st["fires"][-50:]]}
         path = _path(sid)
         tmp = path + ".%d.tmp" % os.getpid()
         with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
