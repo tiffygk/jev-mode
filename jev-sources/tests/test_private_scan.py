@@ -122,3 +122,34 @@ def test_refresh_says_the_check_failed_when_the_checker_crashes(lib):
     assert r.returncode == 0
     assert "privacy check failed" in r.stdout + r.stderr
     assert "JSONDecodeError" in r.stderr or "Expecting" in r.stderr
+
+
+# Lines that name the person who runs the skill (where a private config or machine lives), not who approves wording.
+# They are the only ones allowed: file -> how many lines it may carry.
+_OWNER_LINES = {"jev-sources/refresh.sh": 1, "jev-sources/scripts/build_index.py": 2, "jev-sources/tests/test_firing.py": 1,
+                "jev-sources/tests/test_private_scan.py": 1}
+
+
+def test_no_tracked_file_says_sign_off_or_names_an_owner():
+    """Public wording: no tracked text file under jev-sources/ names who approves wording, or the person who runs the
+    skill, beyond the five lines pinned above (a variable or a file-permission word is fine)."""
+    import re
+    root = os.path.dirname(CODE)
+    listing = subprocess.run(["git", "ls-files", "-z", "jev-sources/"], cwd=root, capture_output=True, text=True, check=True).stdout
+    sign, person = re.compile(r"sign" + r"-?off", re.I), re.compile(r"\bthe own" + r"er\b(?! only)|\bown" + r"er['’]s\b", re.I)
+    bad, seen = [], {}
+    for rel in [p for p in listing.split("\0") if p]:
+        if rel.startswith(("jev-sources/docs/", "jev-sources/cookbooks/")):
+            continue  # the dated library copy is TypeSafe's text
+        try:
+            lines = open(os.path.join(root, rel), encoding="utf-8").read().splitlines()
+        except (UnicodeDecodeError, OSError):
+            continue
+        for n, line in enumerate(lines, 1):
+            if sign.search(line):
+                bad.append(f"{rel}:{n}: {line.strip()[:90]}")
+            elif person.search(line):
+                seen[rel] = seen.get(rel, 0) + 1
+                if seen[rel] > _OWNER_LINES.get(rel, 0):
+                    bad.append(f"{rel}:{n}: {line.strip()[:90]}")
+    assert not bad, "\n".join(bad)

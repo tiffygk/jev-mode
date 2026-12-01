@@ -144,7 +144,7 @@ MECHANISM = {("scripts/jev.py", 'print(f"EXTRACT (claims from it are unverified 
              ("hooks/jev-ledger.py", 'ROUTED = re.compile(r"^(READ FULL|EXTRACT)\\s*\\| [^|]*?\\| (.+?) \\| \\d+ tok", re.M)'): 1,
              ("scripts/firing_report.py", '"""Section ids in a ledger row: refs is a list of "path#heading"; a routed ref ends in " (READ FULL)" or " (EXTRACT)"."""'): 1,
              ("scripts/firing_report.py", 'if ref.endswith(" (EXTRACT)"):'): 1}
-# The README and its two figure SVGs change later with the README, after the owner's sign-off on its wording.
+# The README and its two figures are updated in a separate change.
 LATER = {"README.md", "images/how-it-works.svg", "images/how-it-works-dark.svg"}
 PATTERN = r"\bEXTRACT\b|(?i:pointer)"
 
@@ -175,7 +175,7 @@ def scan_skill_text(code):
 
 def test_skill_text_matches_full_reads():
     """No file under jev-sources/ outside tests/ tells the reader a section arrives as a pointer, or names EXTRACT as
-    something it will see (the README and its figures wait for the README's sign-off; the library copies are data)."""
+    something it will see (the README and its figures are updated separately; the library copies are data)."""
     bad = scan_skill_text(CODE)
     assert not bad, "\n".join(bad)
 
