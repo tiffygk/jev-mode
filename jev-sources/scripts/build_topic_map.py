@@ -3,8 +3,9 @@
 
   python3 scripts/build_topic_map.py      # from the library JEV_SOURCES_DATA names
 
-It keeps every entry of today's topics.json, in order, then adds one entry for each library page those entries
-leave out. A new entry's terms come from the page alone: its title, its headings and the words it uses often that
+It keeps the hand-kept entries of topics.json (every entry whose name has no "(page: <path>)" ending), in order,
+then adds one entry for each library page those entries leave out; the generated entries are rebuilt from the
+library each time, so a page a refresh renamed or deleted leaves no entry behind. A new entry's terms come from the page alone: its title, its headings and the words it uses often that
 few other pages use. Its one path is the bare page, so route.py takes the page's best-scoring section for the
 question (the topic map's existing rule for a bare path). Nothing here reads past questions. Rebuild after a refresh;
 never edit topics.json by hand.
@@ -144,9 +145,9 @@ def entry(path, rows, terms):
 
 def build(lib, today):
     new = [entry(p, rows, terms) for p, rows, terms in _pages_and_terms(lib, today)]
-    return {"_note": "Written by scripts/build_topic_map.py; never edit by hand. today's topics.json entries, then one "
-                     "entry per page they leave out, its terms from the page's own title, headings and distinctive "
-                     "words. route.py reads this file only under setup map-full.",
+    return {"_note": "Written by scripts/build_topic_map.py; never edit by hand. The hand-kept entries (names with no "
+                     "'(page: ...)'), then one entry per page they leave out, its terms from the page's own title, "
+                     "headings and distinctive words. route.py always reads this file.",
             "topics": list(today["topics"]) + new}
 
 
@@ -161,7 +162,8 @@ def probes(lib, today):
 
 
 def main():
-    today = json.load(open(os.path.join(CODE, "topics.json"), encoding="utf-8"))
+    full = json.load(open(os.path.join(CODE, "topics.json"), encoding="utf-8"))
+    today = {"topics": [t for t in full["topics"] if "(page:" not in t["name"]]}  # generated names all end "(page: <path>)"
     out = build(DATA, today)
     with open(os.path.join(CODE, "topics.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)

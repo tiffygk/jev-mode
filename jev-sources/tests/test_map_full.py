@@ -199,3 +199,46 @@ def test_builder_drops_title_words_most_of_its_sdk_uses(tmp_path, builder):
     t = next(t for t in out["topics"] if t["paths"] == ["docs/sdk__python__api__clients__sync.md"])
     assert fires(t, {}, "How do I use the synchronous client in Python?")
     assert not fires(t, {}, "How do I build a client in Python?")
+
+
+def test_rebuild_after_a_refresh_drops_stale_entries(tmp_path, builder, monkeypatch):
+    """main() keeps only the hand-kept entries (no "(page:" in the name) and rebuilds the rest from the library, so a page
+    renamed or deleted by a refresh does not keep its old entry."""
+    hand = {"topics": [{"name": "covered", "match": "covered", "paths": ["docs/covered.md"]}]}
+    filler = {f"docs/f{n}.md": FILLER.format(n=n) for n in range(5)}
+    code, lib = tmp_path / "code", tmp_path / "lib"
+    code.mkdir(), lib.mkdir()
+    invented(lib, {"docs/covered.md": "# Covered\n\nalready mapped.\n",
+                   "docs/gizmo.md": "# Gizmo flanges\n\n## Sprocket tension\n\nshared words, and a sprocket.\n",
+                   "docs/old.md": "# Zork quibbles\n\n## Quibble gaskets\n\na zork and a quibble.\n", **filler})
+    (code / "topics.json").write_text(json.dumps(builder.build(str(lib), hand)))
+    invented(lib, {"docs/covered.md": "# Covered\n\nalready mapped.\n",
+                   "docs/gizmo.md": "# Widget flanges\n\n## Sprocket tension\n\nshared words, and a sprocket.\n", **filler})
+    (lib / "docs" / "old.md").unlink()
+    monkeypatch.setattr(builder, "CODE", str(code))
+    monkeypatch.setattr(builder, "DATA", str(lib))
+    builder.main()
+    names = [t["name"] for t in json.load(open(code / "topics.json"))["topics"]]
+    assert "covered" in names
+    assert "Widget flanges (page: docs/gizmo.md)" in names
+    assert not [n for n in names if "Gizmo" in n or "old.md" in n], names
+
+
+def test_new_entries_need_word_start(builder):
+    """No generated entry fires on its own words glued after letters ("zqupdates"): the full map must not match inside a word."""
+    probes = builder.probes(TRIAL, {"topics": TODAY})
+    full = json.load(open(FULL, encoding="utf-8"))["topics"]
+    by_name = {t["name"]: t for t in full}
+    bad = []
+    for t in new_entries():
+        lang = builder.lang_of(t["paths"][0])
+        skip = set(lang.split("|")) if lang else set()
+        q = " ".join(("zq" + w if w.lower() not in skip else w) for w in probes[t["paths"][0]].split())
+        if fires(t, by_name, q):
+            bad.append((t["name"], q))
+    assert bad == []
+
+
+def test_map_note_names_no_switch():
+    note = json.load(open(FULL, encoding="utf-8"))["_note"]
+    assert "setup" not in note and "map-full" not in note

@@ -1,5 +1,5 @@
 {
- "_note": "Written by scripts/build_topic_map.py; never edit by hand. today's topics.json entries, then one entry per page they leave out, its terms from the page's own title, headings and distinctive words. route.py reads this file only under setup map-full.",
+ "_note": "Written by scripts/build_topic_map.py; never edit by hand. The hand-kept entries (names with no '(page: ...)'), then one entry per page they leave out, its terms from the page's own title, headings and distinctive words. route.py always reads this file.",
  "topics": [
   {
    "name": "speed, cost and accuracy claims: launch post (vendor claims, TypeSafe's blog)",

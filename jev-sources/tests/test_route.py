@@ -71,10 +71,9 @@ def test_singular_candidate_routes_to_rerank():
 
 @needs_lib
 def test_topic_words_need_word_start():
-    """No entry matches inside a word ("accounts" holds "count", "updates" holds "date"). The full map adds an entry whose
-    own term is the whole word "updates" (the agent-skill page), so only the original 37 entries are held to this."""
-    today = {t["name"] for t in json.load(open(os.path.join(CODE, "tests", "topics_today.json")))["topics"]}
-    assert not today & set(route("does Jev handle accounts and updates well")["topics"])
+    """No entry matches inside a word ("accounts" holds "count", "updates" holds "date"). The only entry that fires is the
+    agent-skill page's, whose own term is the whole word "updates"."""
+    assert route("does Jev handle accounts and updates well")["topics"] == ["Agent skill (page: docs/agent-skill.md)"]
 
 @needs_lib
 def test_incident_questions_list_noul_structured_instructions():
