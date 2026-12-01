@@ -3,7 +3,7 @@ import pytest
 
 HOOK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "hooks", "jev-ledger.py")
 
-ROUTE_OUT = """Question: can a widget hold forty slots?  [limits a design: read in full]
+ROUTE_OUT = """Question: can a widget hold forty slots?  (limiting word)
 Topics matched: invented topic
 READ FULL | reference rule   | docs/invented__widgets.md#Slots per widget | 120 tok
           python3 /x/scripts/read.py 'docs/invented__widgets#1'

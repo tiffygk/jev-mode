@@ -433,7 +433,7 @@ def main():
         print(f"no section found; refresh the library ({REFRESH}) or read the indexes")
         print(semantic_line(res)); return
     label = {"reference": "reference rule", "pattern": "pattern", "example": "cookbook example", "sdk": "sdk reference", "vendor": "vendor claim", "other": "other"}
-    print(f"Question: {res['question']}" + ("  [limits a design: read in full]" if res["constraint"] else ""))
+    print(f"Question: {res['question']}" + ("  (limiting word)" if res["constraint"] else ""))
     if res["topics"]:
         print("Topics matched: " + "; ".join(res["topics"]))
     items = res["sections"] + res["definitions"]

@@ -647,3 +647,17 @@ def test_route_limit_and_per_page_widen_the_net(trial, tmp_path, monkeypatch):
     for s in res["sections"]:
         per[s["path"]] = per.get(s["path"], 0) + 1
     assert max(per.values()) == 3 and len(res["sections"]) == 26
+
+
+@needs_lib
+def test_printout_marks_a_limiting_word_without_claiming_a_design():
+    """After a question with a limiting word the printout says "(limiting word)"; every section is read in full, so it
+    no longer says the question limits a design or that it is read in full."""
+    env = {**os.environ, "JEV_SEMANTIC": "off"}
+    out = subprocess.run([sys.executable, f"{CODE}/scripts/route.py", "must it be one request per candidate?"],
+                         capture_output=True, text=True, env=env).stdout
+    first = out.splitlines()[0]
+    assert first == "Question: must it be one request per candidate?  (limiting word)", first
+    plain = subprocess.run([sys.executable, f"{CODE}/scripts/route.py", "re-ranking passages with typesafe"],
+                           capture_output=True, text=True, env=env).stdout.splitlines()[0]
+    assert "(limiting word)" not in plain
