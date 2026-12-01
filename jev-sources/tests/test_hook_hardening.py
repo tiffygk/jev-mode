@@ -45,9 +45,18 @@ def test_long_jev_name_adds_little_to_log_and_state(tmp_path):
 
 
 def test_word_cap_helper_keeps_ten_words_of_forty_chars():
+    from jev_terms import cap_words
     ws = [f"jev_{i}" + "x" * 100 for i in range(30)]
-    capped = firing.cap_words(ws)
+    capped = cap_words(ws)
     assert len(capped) == 10 and all(len(w) == 40 for w in capped)
+    assert "cap_words" not in vars(firing)  # the firing rules don't use it; the hook and the state file do
+
+
+def test_install_doc_names_the_word_cap_beside_the_rule_switch():
+    from jev_terms import WORDS_CAP, WORD_CAP
+    doc = open(os.path.join(os.path.dirname(H), "hooks", "install-hooks.md"), encoding="utf-8").read()
+    line = next(l for l in doc.splitlines() if "JEV_FIRE_RULE" in l)
+    assert f"at most {WORDS_CAP} Jev words of {WORD_CAP} characters" in line
 
 
 # The splitter must cut exactly where the single regex it replaced did, newline blocks and all.
