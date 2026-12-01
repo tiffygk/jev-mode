@@ -91,28 +91,80 @@ def test_trace_leaves_output_unchanged(tmp_path, monkeypatch):
         assert json.dumps(bp) == json.dumps({k: v for k, v in bt.items() if k != "trace"})
 
 
+def test_meaning_pick_reads_in_full(tmp_path, monkeypatch):
+    """A section added by meaning alone (no word of the question in it) is listed READ FULL, by "meaning", and the
+    bundle reads it, even at 3,000 tokens. Meaning matching is on here, its scores supplied by the test."""
+    pages = dict(BIG, **{"docs/other.md": "# Unrelated heading\n\nlorem ipsum\n"})
+    data = _invented(tmp_path, pages, tokens={"docs/other#0": 3000})
+    R, J = _fresh(monkeypatch, data, semantic_off=False)
+    if R.semantic is None:
+        import pytest
+        pytest.skip("numpy unavailable: meaning matching cannot run")
+    monkeypatch.setattr(R.semantic, "scores", lambda q, rows: ({r["id"]: (0.9 if r["id"] == "docs/other#0" else 0.0) for r in rows}, "on"))
+    res = R.route(Q)
+    assert res["semantic"] == "on"
+    other = [s for s in res["sections"] if s["id"] == "docs/other#0"]
+    assert other and other[0]["by"] == "meaning" and other[0]["depth"] == "READ FULL"
+    assert "docs/other#0" in J.bundle([Q], log=False)["read_ids"]
+
+
 # Lines that name EXTRACT for code that still handles a pointer section (an explicit depth, an old ledger row), not for
-# the reader: jev.py prints them only when a section arrives at a lesser depth, which route.py no longer sends.
-MECHANISM = (("scripts/jev.py", "EXTRACT (claims from it are unverified until read in full)"),
-             ("scripts/jev.py", "EXTRACT only:"),
-             ("hooks/jev-ledger.py", "ROUTED = re.compile"),
-             ("scripts/firing_report.py", "(EXTRACT)"))
+# the reader: jev.py prints them only when a section arrives at a lesser depth, which route.py no longer sends. Each
+# entry is the whole stripped line, and a file may carry exactly the count given, so a new line cannot hide in one.
+MECHANISM = {("scripts/jev.py", 'print(f"EXTRACT (claims from it are unverified until read in full): {rd} \'{s[\'id\']}\'")'): 1,
+             ("scripts/jev.py", 'print(f"  {n}. {c[\'q\']}: NO SOURCE FOUND (nothing to read in full; EXTRACT only: {len(c[\'extract\'])})")'): 1,
+             ("hooks/jev-ledger.py", 'ROUTED = re.compile(r"^(READ FULL|EXTRACT)\\s*\\| [^|]*?\\| (.+?) \\| \\d+ tok", re.M)'): 1,
+             ("scripts/firing_report.py", '"""Section ids in a ledger row: refs is a list of "path#heading"; a routed ref ends in " (READ FULL)" or " (EXTRACT)"."""'): 1,
+             ("scripts/firing_report.py", 'if ref.endswith(" (EXTRACT)"):'): 1}
 # The README and its two figure SVGs change later with the README, after the owner's sign-off on its wording.
 LATER = {"README.md", "images/how-it-works.svg", "images/how-it-works-dark.svg"}
+PATTERN = r"\bEXTRACT\b|(?i:pointer)"
+
+
+def scan_skill_text(code):
+    """Lines under `code` (outside tests/ and the library copies) that name EXTRACT or a pointer, except the exact
+    mechanism lines; also reports a mechanism line whose count in its file differs from the pinned one."""
+    bad, seen = [], {}
+    for root, dirs, files in os.walk(code):
+        dirs[:] = [d for d in dirs if d not in ("tests", "docs", "cookbooks", "__pycache__", ".git")]
+        for f in files:
+            full = os.path.join(root, f)
+            rel = os.path.relpath(full, code)
+            if rel in LATER or not f.endswith((".py", ".md", ".sh", ".json", ".txt", ".svg")):
+                continue
+            for n, line in enumerate(open(full, encoding="utf-8"), 1):
+                if not re.search(PATTERN, line):
+                    continue
+                if (rel, line.strip()) in MECHANISM:
+                    seen[(rel, line.strip())] = seen.get((rel, line.strip()), 0) + 1
+                else:
+                    bad.append(f"{rel}:{n}: {line.strip()[:100]}")
+    for key, want in MECHANISM.items():
+        if seen.get(key, 0) != want:
+            bad.append(f"{key[0]}: allowed line found {seen.get(key, 0)} times, pinned at {want}: {key[1][:60]}")
+    return bad
 
 
 def test_skill_text_matches_full_reads():
     """No file under jev-sources/ outside tests/ tells the reader a section arrives as a pointer, or names EXTRACT as
     something it will see (the README and its figures wait for the README's sign-off; the library copies are data)."""
-    bad = []
-    for root, dirs, files in os.walk(CODE):
-        dirs[:] = [d for d in dirs if d not in ("tests", "docs", "cookbooks", "__pycache__", ".git")]
-        for f in files:
-            full = os.path.join(root, f)
-            rel = os.path.relpath(full, CODE)
-            if rel in LATER or not f.endswith((".py", ".md", ".sh", ".json", ".txt", ".svg")):
-                continue
-            for n, line in enumerate(open(full, encoding="utf-8"), 1):
-                if re.search(r"\bEXTRACT\b|(?i:pointer)", line) and not any(rel == p and s in line for p, s in MECHANISM):
-                    bad.append(f"{rel}:{n}: {line.strip()[:100]}")
+    bad = scan_skill_text(CODE)
     assert not bad, "\n".join(bad)
+
+
+def test_skill_text_scan_reports_a_new_extract_line_beside_an_allowed_one(tmp_path):
+    """A reader-facing line that merely contains an allowed fragment ("EXTRACT only:") is reported."""
+    import shutil
+    copy = tmp_path / "jev-sources"
+    shutil.copytree(CODE, copy, ignore=shutil.ignore_patterns("tests", "docs", "cookbooks", "__pycache__", ".git"))
+    assert scan_skill_text(str(copy)) == []
+    with open(copy / "scripts" / "jev.py", "a") as f:
+        f.write('\nprint("Large sections arrive as EXTRACT only: read them with --extract")\n')
+    bad = scan_skill_text(str(copy))
+    assert any("Large sections arrive as EXTRACT only" in b for b in bad), bad
+
+
+def test_skill_text_says_every_listed_section_is_read_in_full():
+    """SKILL.md says in plain words that every listed section is read in full."""
+    text = " ".join(open(os.path.join(CODE, "SKILL.md"), encoding="utf-8").read().split())
+    assert re.search(r"every listed section is read in full", text), "SKILL.md must say every listed section is read in full"

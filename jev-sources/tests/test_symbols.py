@@ -51,10 +51,11 @@ def test_identifier_adds_its_section_in_full(mods):
 def test_identifier_lists_a_routed_section_under_full_reads(mods):
     """Every routed section already reads in full, so the lookup finds the section it chooses listed: it prints
     READ FULL once, nothing is raised, and the trace entry says `listed`."""
-    route, jev, _ = mods
+    route, jev, mp = mods
     res = route.route(RAISES, trace=True)
     listed = [i for i, e in {e["id"]: e for e in res["trace"]}.items() if e["identifier"] == "listed"]
     assert listed and all(s["depth"] == "READ FULL" for s in res["sections"])
+    assert [s["id"] for s in res["sections"]] == [s["id"] for s in without_step(route, mp, RAISES)["sections"]]
     assert set(listed) <= {s["id"] for s in res["sections"]}
     assert not any(e["identifier"] == "raised" for e in res["trace"])
     assert not by_ident(res) or not {d["id"] for d in by_ident(res)} & set(listed)  # added once, never twice

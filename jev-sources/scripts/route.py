@@ -35,7 +35,6 @@ except ImportError:  # numpy missing: BM25 alone
 ROOT = DATA
 CONSTRAINT = re.compile(r"\b(must|require[sd]?|only|can'?t|cannot|one call|per request|per call|limit|allowed|wrong|correct|need to|have to)\b", re.I)
 CODE = re.compile(r"\b(sdk|python|javascript|typescript|client|method|install|import|async|http|api)\b", re.I)
-FULL_UNDER = 2500
 BOOST = {"reference": 1.35, "pattern": 1.3, "example": 1.0, "vendor": 0.9, "other": 0.6, "sdk": 0.35}
 DEFS = {"noul": "docs/primitives__noul.md", "choice": "docs/primitives__choice.md",
         "score": "docs/primitives__score.md", "state": "docs/concepts__state.md",
