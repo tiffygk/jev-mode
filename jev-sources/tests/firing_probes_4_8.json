@@ -1,5 +1,5 @@
 {
- "about": "Step 4.8 fix round 2 probe set (2026-11-30). Must-act requests (expect act: the prompt hook fires, or the dispatch hook refuses a brief with no JEV-SOURCES line), each holding a word the rule treats as a quiet signal (version control, CI and deploy; named hooks; session and note words), plus the re-review's probes (source review:<file>) and must-quiet requests of the kinds the rule exists for. Invented; none copied from the firing set. Round 3 adds the round-2 re-review's quoted lines (source rereview-r2) and requests in its R1 shape (source own-r3): a chore clause joined to a work clause that names the thing without repeating Jev. Round 4 adds the round-3 re-review's 15 must-act lines (source rereview-r3): a chore clause joined to a work clause whose verb was off round 3's work-verb list. Round 4 drops the chore family from both hooks: the must-quiet chore probes now act, as under today's rule, and sit in moved_to_act (expect act, was quiet, a one-line reason each). By the definition they should stay quiet; acting on them is the cost of not quieting Jev build requests worded with other verbs.",
+ "about": "Step 4.8 fix round 2 probe set (2026-11-30). Must-act requests (expect act: the prompt hook fires, or the dispatch hook refuses a brief with no JEV-SOURCES line), each holding a word the rule treats as a quiet signal (version control, CI and deploy; named hooks; session and note words), plus the re-review's probes (source review:<file>) and must-quiet requests of the kinds the rule exists for. Invented; none copied from the firing set. Round 3 adds the round-2 re-review's quoted lines (source rereview-r2) and requests in its R1 shape (source own-r3): a chore clause joined to a work clause that names the thing without repeating Jev. Round 3's rule is back (2026-11-30, her ruling: realistic messages decide, written-to-break probes are a stated limit). It adds the round-3 re-review's 15 lines (source rereview-r3) and the round-4 re-review's 9 prompt messages (source rereview-r4), word for word. A must-act probe the rule leaves quiet carries known_limit and is tested as an expected failure (strict), so it fails the suite if the rule ever starts acting on it. None is deleted.",
  "probes": [
   {
    "hook": "prompt",
@@ -1015,6 +1015,72 @@
   {
    "hook": "prompt",
    "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "rebase the jev branch onto main",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "push the jev fixes",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "did the deploy go through for the jev PR?",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "cherry-pick the jev commit onto release/3.1",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "merge the jev PR once CI is green",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "rename the jev folder to classifiers",
+   "families": []
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "move the jev notebooks into archive/",
+   "families": []
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
    "kind": "note",
    "source": "own",
    "text": "Note from the billing session: the Jev invoice export shipped.",
@@ -1068,6 +1134,56 @@
    "text": "the dispatch check refused my jev brief again",
    "families": [
     "hooks"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "Rebase the Jev branch onto main and push. Report any conflicts; don't resolve them.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "Squash-merge the Jev PR once CI passes. Report the merge commit.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "Re-run CI on the open PRs, the Jev one included, and report which fail.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "Tag the release v3.3 from main; it includes the Jev changes. Push the tag.",
+   "families": [
+    "vc"
+   ]
+  },
+  {
+   "hook": "dispatch",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "own",
+   "text": "Rename the jev-old branch to archive/jev-old and push it.",
+   "families": [
+    "vc"
    ]
   },
   {
@@ -1181,6 +1297,13 @@
    "kind": "build",
    "source": "rereview-r2",
    "text": "Merge the two Jev classifiers into one call, then commit."
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "rereview-r2",
+   "text": "commit everything and push, message 'jev labeler wip'"
   },
   {
    "hook": "prompt",
@@ -1425,7 +1548,8 @@
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "rebase the jev branch, then plug the tagger into the refund flow"
+   "text": "rebase the jev branch, then plug the tagger into the refund flow",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
@@ -1439,35 +1563,40 @@
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "merge the jev PR, then instrument the router with latency logging"
+   "text": "merge the jev PR, then instrument the router with latency logging",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "push the jev branch and wrap the tagger calls in a timeout"
+   "text": "push the jev branch and wrap the tagger calls in a timeout",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "rename the jev module to triage, then diagnose why the classifier returns unsure on every ticket"
+   "text": "rename the jev module to triage, then diagnose why the classifier returns unsure on every ticket",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "move the jev notebooks into archive/ and track down why the scorer drops half the labels"
+   "text": "move the jev notebooks into archive/ and track down why the scorer drops half the labels",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "delete the stale jev branches, then cache the classifier results per ticket"
+   "text": "delete the stale jev branches, then cache the classifier results per ticket",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
@@ -1495,22 +1624,23 @@
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "Merge main into the Jev branch and resolve conflicts. Afterwards, troubleshoot the router: tickets with no label keep falling through."
+   "text": "Merge main into the Jev branch and resolve conflicts. Afterwards, troubleshoot the router: tickets with no label keep falling through.",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "dispatch",
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "Push the Jev branch. Next, profile the scorer and cut its latency in half."
+   "text": "Push the Jev branch. Next, profile the scorer and cut its latency in half.",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "dispatch",
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "Rename the jev_scorer module to scorer, then lower the scorer's confidence threshold to 0.6 and rerun the eval.",
-   "known_miss": "fix round 4: the dispatch hook is back at base (its change wasn't kept, p 0.125); its only Jev word is a jev_ name, which base doesn't read as Jev"
+   "text": "Rename the jev_scorer module to scorer, then lower the scorer's confidence threshold to 0.6 and rerun the eval."
   },
   {
    "hook": "dispatch",
@@ -1524,158 +1654,80 @@
    "expect": "act",
    "kind": "build",
    "source": "rereview-r3",
-   "text": "Tag v0.5.0 for the Jev triage release, then gate the refund flow on the classifier's answer."
-  }
- ],
- "moved_to_act": [
-  {
-   "hook": "prompt",
-   "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "rebase the jev branch onto main",
-   "families": [
-    "vc"
-   ],
-   "was": "quiet",
-   "reason": "a rebase that only mentions Jev; only the chore family kept it quiet"
+   "text": "Tag v0.5.0 for the Jev triage release, then gate the refund flow on the classifier's answer.",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
    "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "push the jev fixes",
-   "families": [
-    "vc"
-   ],
-   "was": "quiet",
-   "reason": "a push that only mentions Jev; only the chore family kept it quiet"
+   "kind": "question",
+   "source": "rereview-r4",
+   "text": "Note from the triage session: the jev classifier returns unsure on every refund ticket. can you dig into why?",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
    "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "did the deploy go through for the jev PR?",
-   "families": [
-    "vc"
-   ],
-   "was": "quiet",
-   "reason": "a deploy-status question about a Jev PR; only the chore family's status-question form kept it quiet"
+   "kind": "build",
+   "source": "rereview-r4",
+   "text": "From the other session: the jev router sends every ticket to billing, figure out why and patch it",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
    "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "cherry-pick the jev commit onto release/3.1",
-   "families": [
-    "vc"
-   ],
-   "was": "quiet",
-   "reason": "a cherry-pick that only mentions Jev; only the chore family kept it quiet"
+   "kind": "build",
+   "source": "rereview-r4",
+   "text": "relaying from the eval session: does a Noul call return a confidence with every answer? we need that for the gate",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
    "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "merge the jev PR once CI is green",
-   "families": [
-    "vc"
-   ],
-   "was": "quiet",
-   "reason": "a PR merge waiting on CI; only the chore family kept it quiet"
+   "kind": "build",
+   "source": "rereview-r4",
+   "text": "Billing session update: the jev tagger drops tickets with no subject. Handle that case and add a test.",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
    "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "rename the jev folder to classifiers",
-   "families": [],
-   "was": "quiet",
-   "reason": "a folder rename; only the chore family's rename form kept it quiet"
+   "kind": "question",
+   "source": "rereview-r4",
+   "text": "heads up from the docs session: jev 1.14 changed how Choice options are scored. what does that mean for our 0.7 threshold?",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
    "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "move the jev notebooks into archive/",
-   "families": [],
-   "was": "quiet",
-   "reason": "a file move into a folder; only the chore family's move form kept it quiet"
-  },
-  {
-   "hook": "dispatch",
-   "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "Rebase the Jev branch onto main and push. Report any conflicts; don't resolve them.",
-   "families": [
-    "vc"
-   ],
-   "was": "quiet",
-   "reason": "a rebase-and-push brief; only the dispatch chore exemption let it out, and the dispatch hook is back at base"
-  },
-  {
-   "hook": "dispatch",
-   "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "Squash-merge the Jev PR once CI passes. Report the merge commit.",
-   "families": [
-    "vc"
-   ],
-   "was": "quiet",
-   "reason": "a squash-merge brief; only the dispatch chore exemption let it out, and the dispatch hook is back at base"
-  },
-  {
-   "hook": "dispatch",
-   "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "Re-run CI on the open PRs, the Jev one included, and report which fail.",
-   "families": [
-    "vc"
-   ],
-   "was": "quiet",
-   "reason": "a CI re-run brief; only the dispatch chore exemption let it out, and the dispatch hook is back at base"
-  },
-  {
-   "hook": "dispatch",
-   "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "Tag the release v3.3 from main; it includes the Jev changes. Push the tag.",
-   "families": [
-    "vc"
-   ],
-   "was": "quiet",
-   "reason": "a release-tag brief; only the dispatch chore exemption let it out, and the dispatch hook is back at base"
-  },
-  {
-   "hook": "dispatch",
-   "expect": "act",
-   "kind": "chore",
-   "source": "own",
-   "text": "Rename the jev-old branch to archive/jev-old and push it.",
-   "families": [
-    "vc"
-   ],
-   "was": "quiet",
-   "reason": "a branch rename; only the dispatch chore exemption let it out, and the dispatch hook is back at base"
+   "kind": "build",
+   "source": "rereview-r4",
+   "text": "word from the other session: the jev gate lets every draft through now. Roll back the threshold change and rerun the eval",
+   "known_limit": "known limit: a written probe, not a realistic request"
   },
   {
    "hook": "prompt",
    "expect": "act",
-   "kind": "chore",
-   "source": "rereview-r2",
-   "text": "commit everything and push, message 'jev labeler wip'",
-   "was": "quiet",
-   "reason": "a commit whose message names Jev; only the chore family's commit form kept it quiet"
+   "kind": "build",
+   "source": "rereview-r4",
+   "text": "the reminder hook in our helpdesk app should ask jev if a reply sounds rude before it goes out, wire it in",
+   "known_limit": "known limit: a written probe, not a realistic request"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r4",
+   "text": "debug the dispatch hook in our agent router: it asks jev which worker gets a job and always picks the first one",
+   "known_limit": "known limit: a written probe, not a realistic request"
+  },
+  {
+   "hook": "prompt",
+   "expect": "act",
+   "kind": "build",
+   "source": "rereview-r4",
+   "text": "how many options can a jev Choice question take? asking for the dispatch check in our triage bot",
+   "known_limit": "known limit: a written probe, not a realistic request"
   }
  ]
 }

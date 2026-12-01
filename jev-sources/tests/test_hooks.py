@@ -801,33 +801,19 @@ def test_the_build_line_names_the_sections_already_found():
     assert "with questions for its own part and the path#heading sections already found for it" in line
 
 
-# Step 4.8 (2026-11-30). Fix round 4: the dispatch change (a jev_ name counts as Jev; a repo chore that only mentions
-# Jev goes out) was not kept without the chore family (43/59 against 39/59, 4 rows differ, p 0.125,
-# firing/runs/4.8/dispatch-ids_only-r4.json), so the dispatch hook is back at its base behavior. Briefs are invented.
-import pytest
-_BASE_DISPATCH = "fix round 4: the dispatch hook is back at base, where a jev_ name alone is not a Jev word"
-
-
-@pytest.mark.xfail(strict=True, reason=_BASE_DISPATCH)
+# Step 4.8 (2026-11-30): the dispatch check counts a snake-case jev_ name as Jev, and lets a repo chore that only
+# mentions Jev through. Briefs are invented.
 def test_dispatch_denies_brief_on_a_jev_snake_case_module():
     b = "Review the retry logic in the jev_router module and report each bug with file:line. Don't edit."
     out = run("jev-dispatch-check.py", {"tool_input": {"prompt": b}})
     assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny"
-
-
-def test_dispatch_lets_an_all_caps_setting_through():
     assert run("jev-dispatch-check.py", {"tool_input": {"prompt": "Set JEV_LOG=off in the test env file."}}) is None
 
-
-# By the definition these chore briefs only mention Jev and should go out; with the chore exemption dropped they are
-# refused as at base, a cost taken for recall (fix round 4; moved from the must-quiet side, as in the probe file).
-def test_dispatch_refuses_repo_chores_as_at_base():
+def test_dispatch_allows_a_repo_chore_that_mentions_jev():
     for b in ["Rebase the open branches onto main, the Jev branch included, and re-run CI on each. Report conflicts.",
               "Write release notes from the commits since v3.1; one of them touched the Jev adapter. Output CHANGES.md.",
-              "Move the Jev fixtures into tests/fixtures/. No other changes.",
-              "Delete the stale branches, the old Jev one included. Report what you deleted and why."]:
-        out = run("jev-dispatch-check.py", {"tool_input": {"prompt": b}})
-        assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny", b
+              "Move the Jev fixtures into tests/fixtures/. No other changes."]:
+        assert run("jev-dispatch-check.py", {"tool_input": {"prompt": b}}) is None, b
 
 def test_dispatch_still_denies_a_chore_with_jev_design_work():
     b = "Rename the Jev step to triage and make it ask one Choice question instead of three Noul questions."
@@ -851,17 +837,22 @@ def test_dispatch_denies_jev_work_beside_a_chore():
         out = run("jev-dispatch-check.py", {"tool_input": {"prompt": b}})
         assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny", b
 
+def test_dispatch_allows_a_chore_that_asks_why_in_its_report():
+    # "why" asks for a reason in the report here, not a question about the Jev code
+    b = "Delete the stale branches, the old Jev one included. Report what you deleted and why."
+    assert run("jev-dispatch-check.py", {"tool_input": {"prompt": b}}) is None
+
 
 # Fix round 2 (re-review of fc4e0c3, N1): the probe set's briefs. A must-act brief with no JEV-SOURCES line is refused;
 # a must-quiet chore brief goes out.
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "firing_probes_4_8.json"), encoding="utf-8") as _f:
-    _PROBE_FILE = json.load(_f)
-# fix round 4: probes moved from must-quiet to expected-act when the chore family was dropped (each with its reason)
-DISPATCH_PROBES = [p for p in _PROBE_FILE["probes"] + _PROBE_FILE.get("moved_to_act", []) if p["hook"] == "dispatch"]
+    DISPATCH_PROBES = [p for p in json.load(_f)["probes"] if p["hook"] == "dispatch"]
 
-# a probe the base dispatch hook can't act on is a strict expected failure with its reason (fix round 4)
-@pytest.mark.parametrize("probe", [pytest.param(p, marks=pytest.mark.xfail(strict=True, reason=p["known_miss"]))
-                                   if p.get("known_miss") else p for p in DISPATCH_PROBES],
+import pytest
+
+# A must-act brief the rule lets through is kept, tested as an expected failure (strict): "known_limit" gives the reason.
+@pytest.mark.parametrize("probe", [pytest.param(p, marks=pytest.mark.xfail(strict=True, reason=p["known_limit"]))
+                                   if p.get("known_limit") else p for p in DISPATCH_PROBES],
                          ids=[f"{p['expect']}-{p['kind']}-{i}" for i, p in enumerate(DISPATCH_PROBES)])
 def test_dispatch_probe(probe):
     out = run("jev-dispatch-check.py", {"tool_input": {"prompt": probe["text"]}})
