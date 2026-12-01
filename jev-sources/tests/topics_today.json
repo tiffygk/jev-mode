@@ -1,5 +1,5 @@
 {
- "_note": "Topic -> pages, seeded from jev-mode/jevaluate/fix-catalog.md (rubric facts F0-F23) and Jev Cookbook Index.md. match is a case-insensitive regex on the question.",
+ "_note": "Topic -> pages: the hand-kept entries the topic map starts with, each for a rubric fact or a cookbook page. match is a case-insensitive regex on the question.",
  "topics": [
   {
    "name": "speed, cost and accuracy claims: launch post (vendor claims, TypeSafe's blog)",

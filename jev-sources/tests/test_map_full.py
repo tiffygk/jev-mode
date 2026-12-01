@@ -239,3 +239,11 @@ def test_new_entries_need_word_start(builder):
 def test_map_note_names_no_switch():
     note = json.load(open(FULL, encoding="utf-8"))["_note"]
     assert "setup" not in note and "map-full" not in note
+
+
+def test_fixture_note_names_no_file_outside_the_library():
+    """tests/topics_today.json's _note describes the file without naming a .md file outside the library's own folders."""
+    note = json.load(open(os.path.join(CODE, "tests", "topics_today.json"), encoding="utf-8"))["_note"]
+    named = re.findall(r"[\w./ -]*\.md\b", note)
+    outside = [n.strip() for n in named if not n.strip().startswith(("docs/", "cookbooks/", "patterns/", "blog/"))]
+    assert not outside, outside
