@@ -9,7 +9,7 @@ pattern pages rank above cookbook examples; SDK pages rank last unless the quest
 
 The keyword-and-topic list holds at most 10 sections. The topic sections come first: the topic map, topics.json
 (158 entries), adds, for each topic whose words the question uses, its page's best-scoring section (or the sections
-it names), with no limit per page. The keyword picks follow, at most 2 per page and at most 6 in all (the limit less
+it names; entries with `top` add up to that many sections densest in the topic's words), with no limit per page. The keyword picks follow, at most 2 per page and at most 6 in all (the limit less
 4), cut to 8 less the number of topic sections, so they give up room only past 2 topic sections.
 
 When the semantic index is on (semantic.py), up to 2 more by meaning are appended after that list, each at similarity

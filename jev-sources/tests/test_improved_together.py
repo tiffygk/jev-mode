@@ -199,3 +199,16 @@ def test_route_docstring_states_the_counts_the_code_uses(monkeypatch):
                  f"{jev.CAP:,}-token cap", "READ FULL"):
         assert _says(doc, want), want
     assert not re.search(r"trial|switch|setup|JEV_SOURCES_SETUP|how deeply|in all, at most", doc, re.I)
+
+
+def test_route_docstring_says_what_a_top_entry_adds(monkeypatch):
+    """When topics.json has an entry with `top`, route.py's docstring says it adds up to that many sections, the ones
+    densest in the topic's words."""
+    monkeypatch.setenv("JEV_SEMANTIC", "off")
+    sys.path.insert(0, SCRIPTS)
+    sys.modules.pop("route", None)
+    import route
+    topics = json.load(open(os.path.join(CODE, "topics.json"), encoding="utf-8"))["topics"]
+    if any("top" in t for t in topics):
+        doc = " ".join(route.__doc__.split())
+        assert _says(doc, "entries with `top` add up to that many sections densest in the topic's words")
