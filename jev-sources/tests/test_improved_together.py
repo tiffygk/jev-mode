@@ -212,3 +212,18 @@ def test_route_docstring_says_what_a_top_entry_adds(monkeypatch):
     if any("top" in t for t in topics):
         doc = " ".join(route.__doc__.split())
         assert _says(doc, "entries with `top` add up to that many sections densest in the topic's words")
+
+
+def test_route_docstring_says_where_leftover_sections_go(monkeypatch):
+    """What does not fit the cap: up to a third of the cap is listed NOT YET READ for this session, past that for
+    readers. The docstring says so, with the label and the share jev.py uses."""
+    monkeypatch.setenv("JEV_SEMANTIC", "off")
+    sys.path.insert(0, SCRIPTS)
+    for m in ("route", "jev"):
+        sys.modules.pop(m, None)
+    import route
+    jev_src = open(os.path.join(SCRIPTS, "jev.py"), encoding="utf-8").read()
+    assert "NOT YET READ" in jev_src and re.search(r"3 \* sum\(s\[\"tokens\"\] for s in not_read\) > cap", jev_src)
+    doc = " ".join(route.__doc__.split())
+    assert _says(doc, "up to a third of the cap is listed as NOT YET READ for this session to read, and past that for readers")
+    assert "listed for a reader" not in doc

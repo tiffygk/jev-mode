@@ -21,7 +21,7 @@ the question are added as READ FULL, and so are the sections picked by the ident
 question that is an SDK heading's symbol (a snake_case, camelCase, dotted or backticked name), up to 2 sections for each
 code name.
 
-jev.py prints these sections up to a 24,000-token cap by default; what does not fit is listed for a reader.
+jev.py prints these sections up to a 24,000-token cap by default. What does not fit is never dropped: up to a third of the cap is listed as NOT YET READ for this session to read, and past that for readers.
 """
 import json, math, os, re, sys
 from collections import Counter
