@@ -1,5 +1,7 @@
 import json, os, shutil, subprocess, sys, tempfile
 H = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "hooks")
+sys.path.insert(0, H)
+from firing import decide as firing_decide  # noqa: E402
 
 def run(hook, payload, **env):
     """Every hook test gets its own data and log folders, so none touches the real library, starts a background
@@ -867,6 +869,5 @@ def test_clause_rule_applies_to_the_prompt_hook_only():
     brief = ("Write release notes from the commits since the last tag. Group into features, fixes and internal changes, "
              "in plain language for users. One commit touched the Jev adapter.")
     assert run("jev-dispatch-check.py", {"tool_input": {"prompt": brief}}) is None
-    sys.path.insert(0, H)
-    from firing import decide
-    assert decide("rebase the jev branch, then plug the tagger into the refund flow", "skip_mentions")[0]
+    assert firing_decide("rebase the jev branch, then plug the tagger into the refund flow", "skip_mentions")[0]
+    assert firing_decide("push the jev branch, then wire the classifier into the triage queue", "skip_mentions")[0]

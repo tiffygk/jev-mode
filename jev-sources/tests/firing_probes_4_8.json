@@ -1722,6 +1722,39 @@
    "source": "rereview-r4",
    "text": "how many options can a jev Choice question take? asking for the dispatch check in our triage bot",
    "known_limit": "known limit: realistic request, quiet by the relayed-note or hook-talk family, kept by the owner's choice of round 3's version"
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "rereview-r3-N2",
+   "text": "rebase the jev branch onto main and run the tests",
+   "families": [
+    "vc"
+   ],
+   "known_limit": "known limit: a realistic chore message that still fires (round-3 re-review N2); the cost is a reminder not needed"
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "rereview-r3-N2",
+   "text": "push the jev tagger work to origin",
+   "families": [
+    "vc"
+   ],
+   "known_limit": "known limit: a realistic chore message that still fires (round-3 re-review N2); the cost is a reminder not needed"
+  },
+  {
+   "hook": "prompt",
+   "expect": "quiet",
+   "kind": "chore",
+   "source": "rereview-r3-N2",
+   "text": "squash the jev commits so the history is clean",
+   "families": [
+    "vc"
+   ],
+   "known_limit": "known limit: a realistic chore message that still fires (round-3 re-review N2); the cost is a reminder not needed"
   }
  ]
 }
