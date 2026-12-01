@@ -265,10 +265,6 @@ def route(q, model=None, limit=10, per_page=2, trace=False):
             ident[r["id"]] = "picked"
         else:
             ident[r["id"]] = "listed"
-            for x in secs:
-                if x["id"] == r["id"] and x["depth"] != "READ FULL":
-                    x["depth"] = "READ FULL"
-                    ident[r["id"]] = "raised"
     for x in secs + defs:  # which model a section needs, and whether TypeSafe calls it not production-ready
         a = applicability.lookup(x["path"], x["heading"])
         base = model or applicability.aliases()["jev-latest"]  # NEEDS marks a model newer than the one in use (jev-latest when none is named)
@@ -370,8 +366,7 @@ def trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, keyword_list, 
     blocked), meaning_floor (outside its additions or under SEM_FLOOR); null when the keyword list already held the
     section (meaning matching runs only over the rest) or meaning matching did not run. topic_hit: a matched topic
     named the section, whether or not it stayed in the list. depth: as printed (READ FULL), null if not listed.
-    identifier, the step after the definitions: picked (added in full, by: identifier), raised (listed at a lesser depth, raised
-    to READ FULL; none arrives that way while every listed section reads in full), listed (already listed in full), outranked (a same-named candidate the lookup did not choose), null
+    identifier, the step after the definitions: picked (added in full, by: identifier), listed (already listed in full), outranked (a same-named candidate the lookup did not choose), null
     when no identifier word named it. A section this step adds keeps the kw_loss and meaning_loss the earlier steps gave it."""
     kw_rank = {r["id"]: k + 1 for k, r in enumerate(ranked)}
     kw_set, mapped_ids, listed = set(kw_ids), {r["id"] for r in mapped}, {r["id"] for r in keyword_list}

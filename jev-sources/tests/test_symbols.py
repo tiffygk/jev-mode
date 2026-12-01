@@ -57,7 +57,7 @@ def test_identifier_lists_a_routed_section_under_full_reads(mods):
     assert listed and all(s["depth"] == "READ FULL" for s in res["sections"])
     assert [s["id"] for s in res["sections"]] == [s["id"] for s in without_step(route, mp, RAISES)["sections"]]
     assert set(listed) <= {s["id"] for s in res["sections"]}
-    assert not any(e["identifier"] == "raised" for e in res["trace"])
+    assert {e["identifier"] for e in res["trace"]} <= {None, "picked", "listed", "outranked"}
     assert not by_ident(res) or not {d["id"] for d in by_ident(res)} & set(listed)  # added once, never twice
     printed = jev.bundle([RAISES], log=False)["read_ids"]
     assert all(printed.count(i) == 1 for i in listed)
@@ -99,7 +99,7 @@ def test_trace_records_the_identifier_step(mods):
         assert {i: e["depth"] for i, e in after.items() if e["depth"]} == listed
         added = {d["id"] for d in by_ident(res)}
         assert {i for i, e in after.items() if e["identifier"] == "picked"} == added
-        assert not {i for i, e in after.items() if e["identifier"] == "raised"}  # full reads leave nothing to raise
+        assert not {i for i, e in after.items() if e["identifier"] not in (None, "picked", "listed", "outranked")}
         listed_ids = {i for i, e in after.items() if e["identifier"] == "listed"}
         if q == ADDS:
             assert added
@@ -159,3 +159,18 @@ def test_trace_labels_outranked_candidates(mods):
     assert outranked <= cand_ids
     assert not outranked & {r["id"] for r in chosen}
     assert not outranked & {d["id"] for d in by_ident(route.route(ADDS))}
+
+
+def test_trace_docstring_lists_the_identifier_labels_the_code_produces():
+    """The labels route.py's trace docstring names for the identifier step are the labels the code assigns."""
+    import re
+    src = open(os.path.join(SCRIPTS, "route.py"), encoding="utf-8").read()
+    made = {m for line in src.splitlines() if re.match(r"\s*(ident\[|ident\.update)", line)
+            for m in re.findall(r'(?:\]\s*=|:)\s*"([a-z]+)"', line)}
+    doc = " ".join(src.split("def trace_entries")[1].split('"""')[1].split())
+    sentence = doc.split("identifier, the step after the definitions:")[1].split("A section this step adds")[0]
+    named = set(re.findall(r"(?:^|, |: )(\w+) \(", sentence.replace(" null when", ", null (").strip()))
+    named.discard("null")
+    assert named == made, (named, made)
+    # every listed section already reads in full, so no label can mean "raised to READ FULL"
+    assert made == {"picked", "listed", "outranked"}, made
