@@ -131,9 +131,9 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
                 if d["depth"] == "READ FULL":
                     full_for[gi].add(d["id"])  # this question reached it in full
                 if d["id"] not in seen or (d["depth"] == "READ FULL" and seen[d["id"]]["depth"] != "READ FULL"):
-                    seen[d["id"]] = d  # the deeper depth wins when two phrasings disagree
+                    seen[d["id"]] = d  # every routed section arrives READ FULL; the merge keeps one entry per id
     full = [s for s in seen.values() if s["depth"] == "READ FULL"]
-    extract = [s for s in seen.values() if s["depth"] != "READ FULL"]
+    extract = [s for s in seen.values() if s["depth"] != "READ FULL"]  # kept for callers; always empty now
     # a section the model in use is too old for goes after every applicable one, then by kind; with no model, none is demoted
     def too_new(s):
         return bool(s.get("needs_newer")) or (used_model is not None and not applicability.allowed(s, used_model))

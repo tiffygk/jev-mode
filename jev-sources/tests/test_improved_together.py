@@ -188,7 +188,7 @@ def test_route_docstring_states_the_counts_the_code_uses(monkeypatch):
     add = inspect.signature(route.ident_lookup).parameters["add"].default
     for want in (f"holds at most {limit} sections",
                  "topics.json (every library page)",
-                 "each page it names adds its best-scoring section",
+                 "each page it names adds its best-scoring section, unless an earlier matched topic already listed a section of that page",
                  "with no limit per page",
                  f"at most {per_page} per page and at most {max(1, limit - 4)} in all",
                  f"cut to {limit - 2} less the number of topic sections",

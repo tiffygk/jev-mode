@@ -136,7 +136,7 @@ def test_no_tracked_file_says_sign_off_or_names_an_owner():
     import re
     root = os.path.dirname(CODE)
     listing = subprocess.run(["git", "ls-files", "-z", "jev-sources/"], cwd=root, capture_output=True, text=True, check=True).stdout
-    sign, person = re.compile(r"sign" + r"-?off", re.I), re.compile(r"\bthe own" + r"er\b(?! only)|\bown" + r"er['’]s\b", re.I)
+    sign, person = re.compile(r"sign" + r"-?off|is appr" + r"oved", re.I), re.compile(r"\bthe own" + r"er\b(?! only)|\bown" + r"er['’]s\b", re.I)
     bad, seen = [], {}
     for rel in [p for p in listing.split("\0") if p]:
         if rel.startswith(("jev-sources/docs/", "jev-sources/cookbooks/")):

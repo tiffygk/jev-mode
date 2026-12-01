@@ -867,7 +867,7 @@ def _tracked(root, under):
 def _cap_text_files(paths):
     """The repo files the cap-name check reads, from paths as `git ls-files` prints them (from the repo root). Left out:
     the tests, the top-level docs and cookbooks (the dated copy), and the two README figures, which still say 12,000
-    until the figure's new wording is approved."""
+    until the README figures are redrawn."""
     figures = {"jev-sources/images/how-it-works.svg", "jev-sources/images/how-it-works-dark.svg"}
     dated = ("jev-sources/docs/", "jev-sources/cookbooks/", "jev-sources/tests/")
     return [p for p in paths if p not in figures and not p.startswith(dated)]
