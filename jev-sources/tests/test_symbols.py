@@ -5,9 +5,7 @@ import pytest
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(CODE, "scripts")
-TRIAL = os.path.expanduser("~/.claude/jev-sources-trials/library-2026-11-29")
-needs_trial = pytest.mark.skipif(not os.path.exists(os.path.join(TRIAL, "sections.jsonl")),
-                                 reason="no dated library copy at " + TRIAL)
+from dated_library import TRIAL, needs_trial  # the dated library copy: JEV_SOURCES_TEST_LIBRARY, else the default path
 
 ADDS = "What does the requestId property hold on an error in javascript?"   # two requestId sections, not routed
 RAISES = "What does fromResponse do in the javascript client?"              # two fromResponse() sections already routed

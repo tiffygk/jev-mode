@@ -6,9 +6,7 @@ import pytest
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(CODE, "scripts")
-TRIAL = os.path.expanduser("~/.claude/jev-sources-trials/library-2026-11-29")
-needs_trial = pytest.mark.skipif(not os.path.exists(os.path.join(TRIAL, "sections.jsonl")),
-                                 reason="no dated library copy at " + TRIAL)
+from dated_library import TRIAL, needs_trial  # the dated library copy: JEV_SOURCES_TEST_LIBRARY, else the default path
 # the eval's study questions live outside the repo; the firing check runs when this names them
 STUDY = os.environ.get("JEV_STUDY_QUESTIONS", "")
 needs_study = pytest.mark.skipif(not os.path.exists(STUDY), reason="JEV_STUDY_QUESTIONS names no study-questions file")

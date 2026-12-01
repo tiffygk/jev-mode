@@ -5,9 +5,7 @@ import pytest
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(CODE, "scripts")
-TRIAL = os.path.expanduser("~/.claude/jev-sources-trials/library-2026-11-29")
-needs_trial = pytest.mark.skipif(not os.path.exists(os.path.join(TRIAL, "sections.jsonl")),
-                                 reason="no dated library copy at " + TRIAL)
+from dated_library import TRIAL, needs_trial  # the dated library copy: JEV_SOURCES_TEST_LIBRARY, else the default path
 QUESTIONS = [p["q"] for f in ("paraphrases.json", "release_questions.json")
              for p in json.load(open(os.path.join(CODE, "tests", f), encoding="utf-8"))]
 FIELDS = {"id", "kw_score", "kw_rank", "kw_loss", "similarity", "meaning_rank", "meaning_loss", "topic_hit", "depth", "identifier"}
@@ -207,3 +205,17 @@ def test_token_cap_in_bundle(mods):
     assert not want["printed"] & (extract | later)
     for s in b["not_read"]:  # picked to read in full in some call
         assert any(e["id"] == s["id"] and e["depth"] == "READ FULL" for c in t["calls"] for e in c["trace"])
+
+
+def test_tests_read_the_dated_library_from_the_environment_variable(tmp_path):
+    """JEV_SOURCES_TEST_LIBRARY, when set, is the dated library copy test_trace, test_symbols and test_map_full read; a
+    missing folder skips them with a reason that names the variable."""
+    code = ("import test_trace, test_symbols, test_map_full as m;"
+            "print(test_trace.TRIAL, test_symbols.TRIAL, m.TRIAL);"
+            "print(test_trace.needs_trial.kwargs['reason'])")
+    env = {**os.environ, "JEV_SOURCES_TEST_LIBRARY": str(tmp_path / "nowhere")}
+    out = subprocess.run([sys.executable, "-c", code], cwd=os.path.join(CODE, "tests"), env=env, capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    paths, reason = out.stdout.splitlines()
+    assert paths.split() == [str(tmp_path / "nowhere")] * 3
+    assert "JEV_SOURCES_TEST_LIBRARY" in reason
