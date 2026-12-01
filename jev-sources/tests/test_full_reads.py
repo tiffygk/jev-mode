@@ -11,13 +11,12 @@ REPO = os.path.dirname(CODE)
 def _fresh(monkeypatch, data, semantic_off=True):
     """route and jev imported against `data`."""
     monkeypatch.setenv("JEV_SOURCES_DATA", str(data))
-    monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
     if semantic_off:
         monkeypatch.setenv("JEV_SEMANTIC", "off")
     else:
         monkeypatch.delenv("JEV_SEMANTIC", raising=False)
     sys.path.insert(0, SCRIPTS)
-    for m in ("route", "jev", "read", "paths", "semantic", "applicability", "usage_log", "setups"):
+    for m in ("route", "jev", "read", "paths", "semantic", "applicability", "usage_log"):
         sys.modules.pop(m, None)
     import route, jev
     return route, jev

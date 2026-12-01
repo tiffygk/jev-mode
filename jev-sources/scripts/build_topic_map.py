@@ -5,10 +5,10 @@
 
 It keeps the hand-kept entries of topics.json (every entry whose name has no "(page: <path>)" ending), in order,
 then adds one entry for each library page those entries leave out; the generated entries are rebuilt from the
-library each time, so a page a refresh renamed or deleted leaves no entry behind. A new entry's terms come from the page alone: its title, its headings and the words it uses often that
-few other pages use. Its one path is the bare page, so route.py takes the page's best-scoring section for the
-question (the topic map's existing rule for a bare path). Nothing here reads past questions. Rebuild after a refresh;
-never edit topics.json by hand.
+library each time, so a page a refresh renamed or deleted leaves no entry behind. A new entry's terms come from the
+page alone: its title, its headings and the words it uses often that few other pages use. Its one path is the bare
+page, so route.py takes the page's best-scoring section for the question (the topic map's existing rule for a bare
+path). Nothing here reads past questions. Rebuild after a refresh; never edit topics.json by hand.
 """
 import json, os, re, sys
 from collections import Counter

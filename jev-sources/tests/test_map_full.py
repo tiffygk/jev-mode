@@ -31,7 +31,6 @@ def mods(monkeypatch):
     import numpy, model2vec  # noqa: F401  meaning matching must be on
     monkeypatch.setenv("JEV_SOURCES_DATA", TRIAL)
     monkeypatch.delenv("JEV_SEMANTIC", raising=False)
-    monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
     sys.path.insert(0, SCRIPTS)
     import route, jev
     return route, jev

@@ -4,15 +4,22 @@
   python3 scripts/route.py "can I put 30 passages in one call?"
   ... --json   machine-readable
 
-Ranks sections with BM25 over the section index, after expanding the question with
-synonyms.json. Reference and pattern pages rank above cookbook examples; SDK pages rank
-last unless the question is about code. At most 2 sections per file, 6 in all. Each gets
-a depth, always READ FULL: every listed section is read in full, however large it is or
-however it matched.
-Definitions of any primitive named in the question are added as READ FULL.
-When the semantic index is on (semantic.py), the keyword list stays as it is and up to SEM_ADD
-sections that match by meaning are appended; JEV_SEMANTIC=off, or a missing model or index,
-leaves the keyword list alone.
+Ranks sections with BM25 over the section index, after expanding the question with synonyms.json. Reference and
+pattern pages rank above cookbook examples; SDK pages rank last unless the question is about code.
+
+The list holds 10 sections in all, at most 2 per page. It has 6 keyword picks (the limit less 4); the sections that the
+topic map names for the question come first and take room from them. The map, topics.json, has 158 entries: each
+topic whose words the question uses adds its page's best-scoring section (or the section it names).
+
+When the semantic index is on (semantic.py), 2 more by meaning are appended after that list, each at similarity 0.35
+or more, within the same 2 per page, and SDK sections only when the question has a code word. JEV_SEMANTIC=off, or a
+missing model or index, leaves the keyword list alone.
+
+Every listed section is READ FULL, however large it is or however it matched. Definitions of any
+primitive named in the question are added as READ FULL, and so are up to 2 sections picked by the identifier step: a
+snake_case, camelCase, dotted or backticked name in the question that is an SDK heading's symbol.
+
+jev.py prints these sections up to a 24,000-token cap by default; what does not fit is listed for a reader.
 """
 import json, math, os, re, sys
 from collections import Counter
@@ -21,7 +28,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import CODE as CODE_DIR, DATA, SCRIPTS, REFRESH
 import usage_log
 import applicability
-import setups
 try:
     import semantic
 except ImportError:  # numpy missing: BM25 alone
@@ -162,7 +168,6 @@ def route(q, model=None, limit=10, per_page=2, trace=False):
     """limit caps the keyword-and-topic sections (10 today) and per_page the sections a page may add (2 today);
     map mode widens both. The defaults are the routing every other caller gets. trace=True adds a "trace" key, one
     entry per library section saying how far it got (trace_entries); nothing else in the result changes."""
-    setups.active()  # a setup name outside setups.KNOWN stops here, before any routing
     model = model or applicability.find_model(q)
     rows, texts = load()
     base, extra = expand(q)

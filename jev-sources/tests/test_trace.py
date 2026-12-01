@@ -19,7 +19,6 @@ def mods(monkeypatch):
     import numpy, model2vec  # noqa: F401  a missing one would turn meaning matching off: fail, never skip
     monkeypatch.setenv("JEV_SOURCES_DATA", TRIAL)
     monkeypatch.delenv("JEV_SEMANTIC", raising=False)
-    monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
     sys.path.insert(0, SCRIPTS)
     import route, jev
     return route, jev
@@ -128,7 +127,6 @@ def test_keyword_labels_on_an_invented_library(tmp_path, monkeypatch):
     (data / "sections.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     monkeypatch.setenv("JEV_SOURCES_DATA", str(data))
     monkeypatch.setenv("JEV_SEMANTIC", "off")
-    monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
     sys.path.insert(0, SCRIPTS)
     import route
     res = route.route("widget too large", trace=True)

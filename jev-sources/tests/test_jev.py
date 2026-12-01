@@ -803,7 +803,7 @@ def _invented_six(tmp_path, monkeypatch):
     (data / "sections.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     monkeypatch.setenv("JEV_SOURCES_DATA", str(data))
     monkeypatch.setenv("JEV_SEMANTIC", "off")
-    for m in ("route", "jev", "read", "paths", "semantic", "applicability", "usage_log", "setups"):
+    for m in ("route", "jev", "read", "paths", "semantic", "applicability", "usage_log"):
         sys.modules.pop(m, None)
     import jev
     return jev
@@ -857,6 +857,11 @@ def test_cap_text_filter_keeps_nested_docs_folders():
     assert kept == ["jev-sources/hooks/docs/x.md", "jev-sources/README.md"]
 
 
+def _listed_paths(listing):
+    """The paths in `git ls-files` output, one per line (a name may hold a space)."""
+    return listing.splitlines()
+
+
 def _cap_text_files(paths):
     """The repo files the cap-name check reads, from paths as `git ls-files` prints them (from the repo root). Left out:
     the tests, the top-level docs and cookbooks (the dated copy), and the two README figures, which still say 12,000
@@ -866,12 +871,17 @@ def _cap_text_files(paths):
     return [p for p in paths if p not in figures and not p.startswith(dated)]
 
 
+def test_cap_text_listing_keeps_a_name_with_a_space():
+    """The listing helper cuts `git ls-files` output at line ends, so a tracked name with a space stays whole."""
+    assert _listed_paths("jev-sources/a b.md\njev-sources/c.md\n") == ["jev-sources/a b.md", "jev-sources/c.md"]
+
+
 def test_skill_text_names_the_cap_it_uses():
     """No tracked file under jev-sources/ outside tests/ names 12,000 as the cap."""
     root = os.path.dirname(CODE)
     listed = subprocess.run(["git", "ls-files", "jev-sources/"], cwd=root, capture_output=True, text=True, check=True)
     hits = []
-    for rel in _cap_text_files(listed.stdout.split()):
+    for rel in _cap_text_files(_listed_paths(listed.stdout)):
         try:
             text = open(os.path.join(root, rel), encoding="utf-8").read()
         except (UnicodeDecodeError, OSError):
