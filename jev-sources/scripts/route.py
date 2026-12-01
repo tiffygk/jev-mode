@@ -247,6 +247,21 @@ def route(q, model=None, limit=10, per_page=2, trace=False):
             continue
         defs.append(dict(id=r["id"], path=p, heading=r["heading"], kind=r["kind"], tokens=r["tokens"], depth="READ FULL", by="keyword"))
     secs = [x for k, x in enumerate(secs) if k < n_keyword or x["id"] not in {d["id"] for d in defs}]
+    ident = {}  # the identifier step: section id -> what it did to it (trace only)
+    got = {x["id"] for x in secs + defs}
+    chosen, cands = ident_lookup(q, rows)
+    ident.update({r["id"]: "outranked" for r in cands})
+    for r in chosen:
+        if r["id"] not in got:
+            defs.append(dict(id=r["id"], path=r["path"], heading=r["heading"], kind=r["kind"], tokens=r["tokens"],
+                             depth="READ FULL", by="identifier"))
+            ident[r["id"]] = "picked"
+        else:
+            ident[r["id"]] = "listed"
+            for x in secs:
+                if x["id"] == r["id"] and x["depth"] != "READ FULL":
+                    x["depth"] = "READ FULL"
+                    ident[r["id"]] = "raised"
     for x in secs + defs:  # which model a section needs, and whether TypeSafe calls it not production-ready
         a = applicability.lookup(x["path"], x["heading"])
         base = model or applicability.aliases()["jev-latest"]  # NEEDS marks a model newer than the one in use (jev-latest when none is named)
@@ -258,11 +273,123 @@ def route(q, model=None, limit=10, per_page=2, trace=False):
            "semantic": sem_why, "n_keyword": n_keyword}
     if trace:
         out["trace"] = trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, picked[:n_keyword], sem,
-                                     [r["id"] for r in added] if sem else [], sem_blocked if sem else {}, secs, defs)
+                                     [r["id"] for r in added] if sem else [], sem_blocked if sem else {}, secs, defs, ident)
     return out
 
 
-def trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, keyword_list, sem, added, sem_blocked, secs, defs):
+# ---- the identifier step: a direct lookup for code names ----
+SYM_PREFIX = re.compile(r"^(Class|Interface|Variable|Function|Type Alias|Enumeration):\s*", re.I)
+SYM_STRUCT = {"returns", "parameters", "inherited from", "properties", "type parameters", "constructors", "constructor",
+              "methods", "extends", "overrides", "throws", "example", "call signature", "param", "extended by", "features",
+              "bug fixes", "documentation", "index", "type declaration", "accessors", "get signature", "set signature",
+              "implementation of", "implements", "remarks", "see", "default value", "defined in", "deprecated", "examples",
+              "signature", "overloads", "usage", "chores", "quickstart", "api reference", "installation"}
+QTOK = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
+
+
+def symbol(heading):
+    """The bare symbol a heading names (Class: Foo, foo(), a.b.foo, log\\_level), or None for a prose or structural heading."""
+    h = SYM_PREFIX.sub("", heading.replace("\\", "").replace("`", "")).strip()
+    h = re.sub(r"<.*>$", "", h).rstrip("?").replace("()", "")
+    if h.lower() in SYM_STRUCT or not h or " " in h or not re.match(r"^[A-Za-z_][A-Za-z0-9_.]*$", h):
+        return None
+    return h.split(".")[-1]
+
+
+def symkey(s):
+    """One key for a Python and a JavaScript spelling of the same name: log_level and logLevel both give loglevel."""
+    return s.replace("_", "").lower()
+
+
+def sdk_lang(r):
+    return "python" if "sdk__python" in r["path"] else "javascript" if "sdk__javascript" in r["path"] else None
+
+
+def symbol_index(rows):
+    """(symkey -> SDK sections whose heading names that symbol, in index order; id -> owner symbols: the symbols of its
+    parent headings and its page name)."""
+    sym, owners, chain = {}, {}, {}
+    for r in rows:
+        c = [h for h in chain.get(r["path"], []) if h[0] < r["level"]]
+        chain[r["path"]] = c + [(r["level"], r["heading"])]
+        o = {symkey(s) for s in (symbol(h) for _, h in c) if s}
+        o.add(symkey(os.path.basename(r["path"])[:-3].split("__")[-1]))
+        owners[r["id"]] = o
+        if r["kind"] == "sdk":
+            s = symbol(r["heading"])
+            if s:
+                sym.setdefault(symkey(s), []).append(r)
+    return sym, owners
+
+
+def ident_lookup(q, rows, add=2):
+    """A question word shaped like an identifier (snake_case, camelCase, dotted, or in backticks) whose last
+    part is an SDK heading's symbol picks that section; a plain word never does. Among same-named sections: the one whose
+    owner the question also names, then the SDK the question names; up to `add` tied best. Returns (chosen, every
+    candidate of a matched word), chosen in order and without repeats."""
+    sym, owners = symbol_index(rows)
+    words = QTOK.findall(q.replace("`", " "))
+    back = set(re.findall(r"`([^`]+)`", q))
+    names = {symkey(p) for t in words for p in t.split(".")}
+    ql = q.lower()
+    want = "python" if re.search(r"\bpython\b", ql) else "javascript" if re.search(r"\b(javascript|typescript|node|js|ts)\b", ql) else None
+    out, cands = [], []
+    for t in words:
+        if not (IDENT.search(t) or "." in t or t in back or "_" in t):
+            continue
+        p = t.split(".")[-1]
+        found = sym.get(symkey(p), [])
+        if not found:
+            continue
+        cands += found
+        def key(r):
+            return (-len(owners[r["id"]] & (names - {symkey(p)})), 0 if want and sdk_lang(r) == want else 1 if not want else 2, r["id"])
+        ranked = sorted(found, key=key)
+        best = key(ranked[0])[:2]
+        tied = [r for r in ranked if key(r)[:2] == best]
+        out += [r for r in tied[:add] if r["id"] not in {x["id"] for x in out}]
+    return out, cands
+
+
+def fuse(rows, ranked, sem, code, head, places, per_page):
+    """Trial setup "fused": the keyword places after the topic sections (`places`, as many as today's keyword picks
+    keep) and, when meaning matching runs, SEM_ADD meaning places, filled from one list instead of keyword picks plus
+    appended meaning picks. A section's fused score is 1/(FUSE_K + keyword rank) + 1/(FUSE_K + meaning rank), the two
+    ranks the trace records. The candidates are every section outside the list's topic sections (head) with a keyword
+    score, and those meaning alone reaches as today: similarity at least SEM_FLOOR, and an SDK section only when the
+    question has a code word (without one, an SDK section's meaning rank adds nothing). At most per_page fused picks a
+    page. A topic section cut by the list's limit (topic_limit) stays a candidate, as today's meaning picks may append
+    one; it is cut only when the topic sections fill the list, so it can take only a meaning place, as today.
+    Returns (head plus the keyword places, the meaning places, what the trace needs)."""
+    kw_rank = {r["id"]: k + 1 for k, r in enumerate(ranked)}
+    sem_rank = {r["id"]: k + 1 for k, r in enumerate(sorted(rows, key=lambda r: (-sem[r["id"]], r["id"])))} if sem else {}
+    skip = {r["id"] for r in head}
+
+    def by_meaning(r):  # the SDK code-word rule, as today's meaning picks apply it
+        return bool(sem) and (r["kind"] != "sdk" or code)
+
+    def score(r):
+        s = 1 / (FUSE_K + kw_rank[r["id"]]) if r["id"] in kw_rank else 0.0
+        return s + (1 / (FUSE_K + sem_rank[r["id"]]) if by_meaning(r) else 0.0)
+    cands = [r for r in rows if r["id"] not in skip
+             and (r["id"] in kw_rank or (by_meaning(r) and sem[r["id"]] >= SEM_FLOOR))]
+    inf = float("inf")
+    order = sorted(cands, key=lambda r: (-score(r), kw_rank.get(r["id"], inf), sem_rank.get(r["id"], inf), r["id"]))
+    total = places + (SEM_ADD if sem else 0)
+    chosen, per_file, capped = [], Counter(), set()
+    for r in order:
+        if len(chosen) == total:
+            break
+        if per_file[r["path"]] < per_page:
+            chosen.append(r); per_file[r["path"]] += 1
+        else:  # reached, but its page already had per_page fused picks
+            capped.add(r["id"])
+    info = {"rank": {r["id"]: k + 1 for k, r in enumerate(order)}, "capped": capped,
+            "sdk_rule": {r["id"] for r in rows if sem and r["kind"] == "sdk" and not code}}
+    return head + chosen[:places], chosen[places:], info
+
+
+def trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, keyword_list, sem, added, sem_blocked, secs, defs, ident=None):
     """One entry per library section, in index order: how far it got in each branch of one route call.
     kw_score is the score the keyword ranking sorts by (BM25 times the kind's weight); kw_rank its 1-based place among
     sections scoring above 0. kw_loss: picked (in the keyword-and-topic list, or added as a definition), topic_limit
@@ -273,10 +400,13 @@ def trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, keyword_list, 
     meaning_loss: picked (appended by meaning), meaning_page_cap or meaning_sdk_rule (reached by meaning matching but
     blocked), meaning_floor (outside its additions or under SEM_FLOOR); null when the keyword list already held the
     section (meaning matching runs only over the rest) or meaning matching did not run. topic_hit: a matched topic
-    named the section, whether or not it stayed in the list. depth: as printed (READ FULL or EXTRACT), null if not."""
+    named the section, whether or not it stayed in the list. depth: as printed (READ FULL or EXTRACT), null if not.
+    identifier, the step after the definitions: picked (added in full, by: identifier), raised (listed as EXTRACT, raised
+    to READ FULL), listed (already listed in full), outranked (a same-named candidate the lookup did not choose), null
+    when no identifier word named it. A section this step adds keeps the kw_loss and meaning_loss the earlier steps gave it."""
     kw_rank = {r["id"]: k + 1 for k, r in enumerate(ranked)}
     kw_set, mapped_ids, listed = set(kw_ids), {r["id"] for r in mapped}, {r["id"] for r in keyword_list}
-    def_ids = {d["id"] for d in defs}
+    def_ids = {d["id"] for d in defs if d.get("by") != "identifier"}
     sem_rank = {r["id"]: k + 1 for k, r in enumerate(sorted(rows, key=lambda r: (-sem[r["id"]], r["id"])))} if sem else {}
     depth = {s["id"]: s["depth"] for s in secs}
     depth.update({d["id"]: "READ FULL" for d in defs})
@@ -305,6 +435,7 @@ def trace_entries(rows, final, ranked, kw_ids, kw_capped, mapped, keyword_list, 
         out.append({"id": i, "kw_score": final(r), "kw_rank": kw_rank.get(i), "kw_loss": kw_loss,
                     "similarity": sem[i] if sem else None, "meaning_rank": sem_rank.get(i), "meaning_loss": meaning_loss,
                     "topic_hit": i in mapped_ids, "depth": depth.get(i)})
+        out[-1]["identifier"] = (ident or {}).get(i)
     return out
 
 

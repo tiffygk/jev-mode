@@ -10,7 +10,7 @@ needs_trial = pytest.mark.skipif(not os.path.exists(os.path.join(TRIAL, "section
                                  reason="no dated library copy at " + TRIAL)
 QUESTIONS = [p["q"] for f in ("paraphrases.json", "release_questions.json")
              for p in json.load(open(os.path.join(CODE, "tests", f), encoding="utf-8"))]
-FIELDS = {"id", "kw_score", "kw_rank", "kw_loss", "similarity", "meaning_rank", "meaning_loss", "topic_hit", "depth"}
+FIELDS = {"id", "kw_score", "kw_rank", "kw_loss", "similarity", "meaning_rank", "meaning_loss", "topic_hit", "depth", "identifier"}
 
 
 @pytest.fixture

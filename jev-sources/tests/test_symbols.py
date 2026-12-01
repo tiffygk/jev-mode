@@ -1,0 +1,134 @@
+"""The identifier step: an identifier-shaped word in the question (snake_case, camelCase, dotted or in backticks) that
+names an SDK section's symbol adds that section to read in full (by: identifier), or raises it to READ FULL when the
+routing already listed it. Plain words never fire it. It runs on every route() call."""
+import json, os, sys
+import pytest
+
+CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(CODE, "scripts")
+TRIAL = os.path.expanduser("~/.claude/jev-sources-trials/library-2026-11-29")
+needs_trial = pytest.mark.skipif(not os.path.exists(os.path.join(TRIAL, "sections.jsonl")),
+                                 reason="no dated library copy at " + TRIAL)
+
+ADDS = "What does the requestId property hold on an error in javascript?"   # two requestId sections, not routed
+RAISES = "What does fromResponse do in the javascript client?"              # two fromResponse() sections routed as EXTRACT
+PLAIN = "What does the status field mean?"                                  # `status` is a symbol, but a plain word
+EARLIER = ("id", "kw_score", "kw_rank", "kw_loss", "similarity", "meaning_rank", "meaning_loss", "topic_hit")
+
+
+@pytest.fixture
+def mods(monkeypatch):
+    import numpy, model2vec  # noqa: F401  a missing one would turn meaning matching off: fail, never skip
+    monkeypatch.setenv("JEV_SOURCES_DATA", TRIAL)
+    monkeypatch.delenv("JEV_SEMANTIC", raising=False)
+    monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
+    sys.path.insert(0, SCRIPTS)
+    import route, jev
+    return route, jev, monkeypatch
+
+
+def by_ident(res):
+    return [d for d in res["definitions"] if d.get("by") == "identifier"]
+
+
+def without_step(route, mp, q, trace=False):
+    """The same call with the identifier step finding nothing: what routing gave before the step existed."""
+    with mp.context() as m:
+        m.setattr(route, "ident_lookup", lambda q, rows, add=2: ([], []))
+        return route.route(q, trace=trace)
+
+
+@needs_trial
+def test_identifier_adds_its_section_in_full(mods):
+    route, _, mp = mods
+    res = route.route(ADDS)
+    assert res["semantic"] == "on"
+    added = by_ident(res)
+    assert added and all(d["depth"] == "READ FULL" and d["kind"] == "sdk" and d["heading"] == "requestId" for d in added)
+    assert not {d["id"] for d in added} & {s["id"] for s in res["sections"]}
+    assert by_ident(without_step(route, mp, ADDS)) == []
+
+
+@needs_trial
+def test_identifier_raises_a_routed_section(mods):
+    route, _, mp = mods
+    off = {s["id"]: s["depth"] for s in without_step(route, mp, RAISES)["sections"]}
+    res = route.route(RAISES)
+    raised = [s["id"] for s in res["sections"] if s["depth"] != off[s["id"]]]
+    assert raised and all(off[i] == "EXTRACT" for i in raised)
+    assert all(s["depth"] == "READ FULL" for s in res["sections"] if s["id"] in raised)
+    assert [s["id"] for s in res["sections"]] == list(off)  # raised in place: nothing added, dropped or moved
+
+
+@needs_trial
+def test_plain_word_never_fires(mods):
+    route, _, mp = mods
+    off = without_step(route, mp, PLAIN)
+    res = route.route(PLAIN, trace=True)
+    assert by_ident(res) == []
+    assert all(e["identifier"] is None for e in res["trace"])
+    assert json.dumps({k: v for k, v in res.items() if k != "trace"}) == json.dumps(off)
+
+
+@needs_trial
+def test_bundle_prints_the_identifier_sections(mods):
+    _, jev, _ = mods
+    route_res = sys.modules["route"].route(ADDS)
+    b = jev.bundle([ADDS], log=False)
+    added = {d["id"] for d in by_ident(route_res)}
+    assert added and added <= set(b["read_ids"])
+
+
+@needs_trial
+def test_trace_records_the_identifier_step(mods):
+    """The trace names the step (identifier: picked or raised), depth is as printed, and every earlier loss point is
+    the one the trace records without the step."""
+    route, jev, mp = mods
+    before = {q: {e["id"]: e for e in without_step(route, mp, q, trace=True)["trace"]} for q in (ADDS, RAISES, PLAIN)}
+    for q in (ADDS, RAISES, PLAIN):
+        res = route.route(q, trace=True)
+        after = {e["id"]: e for e in res["trace"]}
+        assert all("identifier" in e for e in after.values())
+        assert list(after) == list(before[q])
+        for i, e in after.items():
+            assert {k: e[k] for k in EARLIER} == {k: before[q][i][k] for k in EARLIER}, (q, i)
+        listed = {s["id"]: s["depth"] for s in res["sections"] + res["definitions"]}
+        assert {i: e["depth"] for i, e in after.items() if e["depth"]} == listed
+        added = {d["id"] for d in by_ident(res)}
+        assert {i for i, e in after.items() if e["identifier"] == "picked"} == added
+        raised = {i for i, e in after.items() if e["identifier"] == "raised"}
+        assert raised == {i for i in raised if before[q][i]["depth"] == "EXTRACT" and after[i]["depth"] == "READ FULL"}
+        if q == ADDS:
+            assert added
+        if q == RAISES:
+            assert raised
+        if q == PLAIN:
+            assert all(e["identifier"] is None for e in after.values())
+
+
+@needs_trial
+def test_trace_leaves_output_unchanged(mods):
+    route, jev, _ = mods
+    for q in (ADDS, RAISES, PLAIN):
+        plain, traced = route.route(q), route.route(q, trace=True)
+        assert (q != ADDS) or by_ident(plain)  # the step is on: the added section is in the output both ways
+        assert json.dumps(plain) == json.dumps({k: v for k, v in traced.items() if k != "trace"}), q
+        bp, bt = jev.bundle([q], log=False), jev.bundle([q], log=False, trace=True)
+        assert json.dumps(bp) == json.dumps({k: v for k, v in bt.items() if k != "trace"}), q
+
+
+def _sdk_row(i, path, heading):
+    return {"id": f"{path[:-3]}#{i}", "path": path, "level": 3, "heading": heading, "kind": "sdk"}
+
+
+def test_snake_and_camel_spellings_pick_each_other():
+    """A snake_case word picks a camelCase heading and a camelCase word a snake_case one (the Python and JavaScript
+    spellings of one name). Invented rows: each name has one section, in the other spelling only."""
+    sys.path.insert(0, SCRIPTS)
+    import route
+    rows = [_sdk_row(1, "docs/sdk__javascript__api__classes__Gadget.md", "requestId"),
+            _sdk_row(2, "docs/sdk__python__api__clients__sync.md", "max\\_retries")]
+    chosen, _ = route.ident_lookup("What does request_id hold?", rows)
+    assert [r["id"] for r in chosen] == ["docs/sdk__javascript__api__classes__Gadget#1"]
+    chosen, _ = route.ident_lookup("What does maxRetries do?", rows)
+    assert [r["id"] for r in chosen] == ["docs/sdk__python__api__clients__sync#2"]
