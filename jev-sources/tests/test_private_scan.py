@@ -126,13 +126,13 @@ def test_refresh_says_the_check_failed_when_the_checker_crashes(lib):
 
 # Lines that name the person who runs the skill (where a private config or machine lives), not who approves wording.
 # They are the only ones allowed: file -> how many lines it may carry.
-_OWNER_LINES = {"jev-sources/refresh.sh": 1, "jev-sources/scripts/build_index.py": 2, "jev-sources/tests/test_firing.py": 1,
+_OWNER_LINES = {"jev-sources/refresh.sh": 1, "jev-sources/scripts/build_index.py": 2,
                 "jev-sources/tests/test_private_scan.py": 1}
 
 
 def test_no_tracked_file_says_sign_off_or_names_an_owner():
     """Public wording: no tracked text file under jev-sources/ names who approves wording, or the person who runs the
-    skill, beyond the five lines pinned above (a variable or a file-permission word is fine)."""
+    skill, beyond the four lines pinned above (a variable or a file-permission word is fine)."""
     import re
     root = os.path.dirname(CODE)
     listing = subprocess.run(["git", "ls-files", "-z", "jev-sources/"], cwd=root, capture_output=True, text=True, check=True).stdout

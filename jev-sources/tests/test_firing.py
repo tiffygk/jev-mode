@@ -380,7 +380,7 @@ def test_public_cases():
     assert spec >= PUBLIC_SPECIFICITY_BAR, f"specificity {spec:.2f}"
 
 
-@pytest.mark.skipif(not os.environ.get("JEV_FIRING_PRIVATE_CASES"), reason="real labeled prompts live only on the owner's machine")
+@pytest.mark.skipif(not os.environ.get("JEV_FIRING_PRIVATE_CASES"), reason="real labeled prompts are private and not in the repo")
 def test_private_cases():
     from firing import DEFAULT_RULE
     with open(os.environ["JEV_FIRING_PRIVATE_CASES"], encoding="utf-8") as f:
