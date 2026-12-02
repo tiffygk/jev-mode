@@ -18,6 +18,8 @@ Jev Lens, which turned images into a JSON state, is retired: Jev reads images di
 
 How the Jevaluate skills work together, with diagrams: the [system page](https://tiffygk.github.io/jev-mode/system/).
 
+How the latest changes to Jev Sources were tested: the [Evals page](https://tiffygk.github.io/jev-mode/evals/).
+
 ## Install
 
 This repo is a plugin marketplace for Claude Code and Codex. The `jev-mode` plugin installs every skill. Each skill is also its own plugin. Install `jev-mode` or single plugins: a skill installed both ways loads twice.
