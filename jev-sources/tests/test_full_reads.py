@@ -138,9 +138,12 @@ def test_meaning_pick_reads_in_full(tmp_path, monkeypatch):
 
 # Lines that name EXTRACT for code that still handles an old ledger row or a read.py --extract, not for the reader.
 # Each entry is the whole stripped line, and a file may carry exactly the count given, so a new line cannot hide in one.
+# The two jev_terms.py lines name POINTER, the hook's pattern for "it" and "them" in a follow-up message, not a section.
 MECHANISM = {("hooks/jev-ledger.py", 'ROUTED = re.compile(r"^(READ FULL|EXTRACT)\\s*\\| [^|]*?\\| (.+?) \\| \\d+ tok", re.M)'): 1,
              ("scripts/firing_report.py", '"""Section ids in a ledger row: refs is a list of "path#heading"; a routed ref ends in " (READ FULL)" or " (EXTRACT)"."""'): 1,
-             ("scripts/firing_report.py", 'if ref.endswith(" (EXTRACT)"):'): 1}
+             ("scripts/firing_report.py", 'if ref.endswith(" (EXTRACT)"):'): 1,
+             ("hooks/jev_terms.py", 'POINTER = re.compile(r"\\b(?:it|them)\\b", re.I)'): 1,
+             ("hooks/jev_terms.py", 'return "ask" if JEV.search(p) or JEV_ID.search(p) or POINTER.search(p) else "ok"'): 1}
 # The README and its two figures are updated in a separate change.
 LATER = {"README.md", "images/how-it-works.svg", "images/how-it-works-dark.svg"}
 PATTERN = r"\bEXTRACT\b|(?i:pointer)"

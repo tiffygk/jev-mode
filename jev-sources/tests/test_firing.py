@@ -360,7 +360,7 @@ with open(CASES_PATH, encoding="utf-8") as _f:
 # 18/36). The invented set weighs messages that only name Jev tools or TypeSafe far more than real prompts do. Widening
 # the matcher lowers specificity.
 PUBLIC_RECALL_BAR, PUBLIC_SPECIFICITY_BAR = 0.95, 0.477
-# The owner's blind-labeled real prompts of 2026-10-14 (JEV_FIRING_PRIVATE_CASES, unsure rows dropped), fix round 3:
+# Blind-labeled real prompts of 2026-10-14 (JEV_FIRING_PRIVATE_CASES, unsure rows dropped), fix round 3:
 # recall 69/77 = 0.8961, specificity 198/321 = 0.6168 (skip_continuations: 69/77 and 197/321).
 RECALL_BAR, SPECIFICITY_BAR = 0.846, 0.566
 
