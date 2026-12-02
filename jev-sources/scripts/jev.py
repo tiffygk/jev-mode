@@ -3,7 +3,7 @@
 section in reading order up to the bundle cap, and print one bundle with a citation line per section. Sections past the
 cap are never dropped: up to a third of the cap, they are listed with their read.py commands for this session to read;
 past that, they go to readers in a reading plan, so this session takes in at most about 1.33 times the cap.
-  jev.py "<question>" [--docs-words "<question in the docs' words>"] [--model jev-1.13.0] [--cap 12000] [--json]
+  jev.py "<question>" [--docs-words "<question in the docs' words>"] [--model jev-1.13.0] [--cap 24000] [--json]
   jev.py "<q1>" --also "<q2>" [--also ...]   several questions, one shared cap, a COVERAGE block (at most 8 questions)
   jev.py --map "<goal>"                        an outline of the pages and sections that may answer a broad goal; reads nothing"""
 import argparse, datetime, hashlib, json, os, shlex, sys, tempfile
@@ -16,7 +16,7 @@ import paths
 from paths import CODE, REFRESH
 import clean
 
-CAP = 12000         # the bundle cap: page text printed at once
+CAP = 24000         # the bundle cap: page text printed at once
 
 
 def direct_limit(cap):
@@ -103,18 +103,23 @@ def reader_block(plan_id, n, batch, qs):
         "----- END READER BRIEF -----"])
 
 
-def bundle(questions, model=None, cap=CAP, log=True, coverage=True):
+def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False):
     """questions: strings, or a list of phrasings of one question (a question and its docs-words phrasing). One cap and one
-    dedupe cover them all; coverage says, per question, which READ FULL sections it reached and where each one went."""
+    dedupe cover them all; coverage says, per question, which READ FULL sections it reached and where each one went.
+    trace=True adds "trace": each route call's question, semantic state and route trace, and where the cap put each
+    routed section (printed, not_read or extract); nothing else in the result changes."""
     groups = [[q] if isinstance(q, str) else list(q) for q in questions]
     flat = [p for g in groups for p in g]
     seen, sem, reached, full_for = {}, "off", [[] for _ in groups], [set() for _ in groups]
     model = model or applicability.find_model(" ".join(flat))  # found once, from every phrasing; the oldest wins
     used_model = model
+    calls = []
     for gi, g in enumerate(groups):
         for q in g:
-            res = R.route(q, model=model)
+            res = R.route(q, model=model, trace=True) if trace else R.route(q, model=model)  # without trace, today's call
             sem = res["semantic"]
+            if trace:
+                calls.append({"question": q, "semantic": res["semantic"], "trace": res["trace"]})
             if log:
                 usage_log.write("route", question=q, model=model, via="jev.py", semantic=res["semantic"],
                                 sections=[{"id": s["id"], "depth": s["depth"], "kind": s["kind"], "by": s.get("by")} for s in res["sections"]],
@@ -124,11 +129,11 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True):
                 if d["id"] not in reached[gi]:
                     reached[gi].append(d["id"])
                 if d["depth"] == "READ FULL":
-                    full_for[gi].add(d["id"])  # this question reached it in full, not only as a pointer
+                    full_for[gi].add(d["id"])  # this question reached it in full
                 if d["id"] not in seen or (d["depth"] == "READ FULL" and seen[d["id"]]["depth"] != "READ FULL"):
-                    seen[d["id"]] = d  # the deeper depth wins when two phrasings disagree
+                    seen[d["id"]] = d  # every routed section arrives READ FULL; the merge keeps one entry per id
     full = [s for s in seen.values() if s["depth"] == "READ FULL"]
-    extract = [s for s in seen.values() if s["depth"] != "READ FULL"]
+    extract = [s for s in seen.values() if s["depth"] != "READ FULL"]  # kept for callers; always empty now
     # a section the model in use is too old for goes after every applicable one, then by kind; with no model, none is demoted
     def too_new(s):
         return bool(s.get("needs_newer")) or (used_model is not None and not applicability.allowed(s, used_model))
@@ -163,6 +168,11 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True):
         out["coverage"] = [{"q": g[0], "read": [i for i in ids if i in rd and i in ff], "planned": [i for i in ids if i in nr and i in ff],
                             "extract": [i for i in ids if i not in ff]}
                            for g, ids, ff in zip(groups, reached, full_for)]
+    if trace:
+        where = {i: "printed" for i in read_ids}
+        where.update({s["id"]: "not_read" for s in not_read})
+        where.update({s["id"]: "extract" for s in extract})
+        out["trace"] = {"calls": calls, "cap": where}
     return out
 
 
@@ -282,8 +292,6 @@ def main():
     else:
         for s in b["not_read"]:
             print(f"NOT YET READ (past the bundle cap; read it yourself): {rd} {shlex.quote(s['id'])}  # {s['path']}#{s['heading']}")
-    for s in b["extract"]:
-        print(f"EXTRACT (claims from it are unverified until read in full): {rd} '{s['id']}'")
     if len(groups) > 1:
         for c in b["coverage"]:
             if not c["read"] and not c["planned"]:
@@ -291,7 +299,7 @@ def main():
         print("COVERAGE:")
         for n, c in enumerate(b["coverage"], 1):
             if not c["read"] and not c["planned"]:
-                print(f"  {n}. {c['q']}: NO SOURCE FOUND (nothing to read in full; EXTRACT only: {len(c['extract'])})")
+                print(f"  {n}. {c['q']}: NO SOURCE FOUND (nothing to read in full)")
             else:
                 word = "unread" if b["too_broad"] else "in plan"  # a too-broad goal has no plan to be in
                 print(f"  {n}. {c['q']}: read {len(c['read'])}, {word} {len(c['planned'])}")

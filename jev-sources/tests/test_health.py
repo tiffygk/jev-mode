@@ -62,9 +62,20 @@ def test_an_html_heading_inside_a_code_fence_is_not_flagged(B, tmp_path):
 
 
 def test_a_section_over_the_cap_is_flagged(B, tmp_path):
-    body = "\n".join("word " * 15 for _ in range(3200))  # 3200 lines of 75 chars: over 12,000 tokens, no long line
+    body = "\n".join("word " * 15 for _ in range(3200))  # 3200 lines of 75 chars: over the cap, no long line
     out = B.health(rows_for(B, tmp_path, "big.md", "# Big\n\n" + body + "\n"))
     assert len(out) == 1 and out[0].startswith("NOTICE: section over the cap: docs/big.md#Big (")
+
+
+def test_health_notice_follows_the_bundle_cap(B, tmp_path):
+    """The notice names the bundle cap (24,000 tokens): a section of about 15,000 tokens fits one bundle, so no notice;
+    one of about 30,000 gets the notice with the cap printed as 24000."""
+    fits = "\n".join("word " * 15 for _ in range(800))  # about 15,000 tokens, no long line
+    assert B.health(rows_for(B, tmp_path, "fits.md", "# Fits\n\n" + fits + "\n")) == []
+    over = "\n".join("word " * 15 for _ in range(1600))  # about 30,000 tokens
+    out = B.health(rows_for(B, tmp_path, "over.md", "# Over\n\n" + over + "\n"))
+    assert len(out) == 1 and out[0].startswith("NOTICE: section over the cap: docs/over.md#Over (")
+    assert out[0].endswith("cap 24000)")
 
 
 def test_a_failed_clean_is_flagged(B, tmp_path):

@@ -148,7 +148,7 @@ def test_the_helper_runs_only_the_files_that_read_the_library(env, tmp_path, mon
     log = fake_pytest(tmp_path, monkeypatch, "1 passed in 1.00s\n")
     library_tests.run()
     named = [a for a in json.load(open(log))["argv"] if a.startswith("tests/")]
-    assert sorted(named) == sorted(f"tests/test_{n}.py" for n in ("applicability", "route", "index", "jev", "usage_log", "landing_check"))
+    assert sorted(named) == sorted(f"tests/test_{n}.py" for n in ("applicability", "route", "index", "jev", "usage_log", "landing_check", "topic_coverage"))
     assert all(os.path.exists(os.path.join(CODE, f)) for f in named)
 
 

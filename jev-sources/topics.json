@@ -1,5 +1,6 @@
 {
- "_note": "Topic -> pages, seeded from jev-mode/jevaluate/fix-catalog.md (rubric facts F0-F23) and Jev Cookbook Index.md. match is a case-insensitive regex on the question.",
+ "_note": "Written by scripts/build_topic_map.py; never edit by hand. The hand-kept entries (names with no '(page: ...)'), then one entry per page they leave out, its terms from the page's own title, headings and distinctive words. route.py always reads this file.",
+ "_built_from": "44fdd5aa42b4bdfc148dcbc604757b025a8b6a44214e6333954fb56428456408",
  "topics": [
   {
    "name": "speed, cost and accuracy claims: launch post (vendor claims, TypeSafe's blog)",
@@ -302,6 +303,853 @@
    "paths": [
     "docs/models.md#Rate limits",
     "docs/api.md#Handling rate limits"
+   ]
+  },
+  {
+   "name": "Agent skill (page: docs/agent-skill.md)",
+   "match": "(?:update(?:s|es)?|plugin(?:s|es)?|marketplace(?:s|es)?)\\b",
+   "paths": [
+    "docs/agent-skill.md"
+   ]
+  },
+  {
+   "name": "Request rules and errors (page: docs/api__errors.md)",
+   "match": "(?:request[\\s-]+rules[\\s-]+and[\\s-]+error(?:s|es)?|overloaded(?:s|es)?|content\\-encoding(?:s|es)?|malformed(?:s|es)?|compressed(?:s|es)?|layer(?:s|es)?)\\b",
+   "paths": [
+    "docs/api__errors.md"
+   ]
+  },
+  {
+   "name": "List models (page: docs/api__list-models.md)",
+   "match": "(?:list[\\s-]+model(?:s|es)?|openapi(?:s|es)?|modelmetadatalist(?:s|es)?|schema(?:s|es)?|component(?:s|es)?|httpbadrequesterror(?:s|es)?|httpvalidationerror(?:s|es)?|modelmetadata(?:s|es)?)\\b",
+   "paths": [
+    "docs/api__list-models.md"
+   ]
+  },
+  {
+   "name": "System One (page: docs/api__system-one.md)",
+   "match": "(?:openapi(?:s|es)?|schema(?:s|es)?|x\\-accept(?:s|es)?|component(?:s|es)?|minpropert(?:y|ies)|coordinate(?:s|es)?|attention(?:s|es)?|httpbadrequesterror(?:s|es)?)\\b",
+   "paths": [
+    "docs/api__system-one.md"
+   ]
+  },
+  {
+   "name": "Model changelog (page: docs/changelog.md)",
+   "match": "(?:model[\\s-]+changelog(?:s|es)?)\\b",
+   "paths": [
+    "docs/changelog.md"
+   ]
+  },
+  {
+   "name": "System One (page: docs/concepts__system-one.md)",
+   "match": "(?:system[\\s-]+one(?:s|es)?)\\b",
+   "paths": [
+    "docs/concepts__system-one.md"
+   ]
+  },
+  {
+   "name": "Use cases (page: docs/concepts__use-case-map.md)",
+   "match": "(?:labeling(?:s|es)?|verification(?:s|es)?|industr(?:y|ies)|real\\-time(?:s|es)?|vendor(?:s|es)?|alert(?:s|es)?|purchase(?:s|es)?|fraud(?:s|es)?)\\b",
+   "paths": [
+    "docs/concepts__use-case-map.md"
+   ]
+  },
+  {
+   "name": "Cookbooks (page: docs/cookbooks.md)",
+   "match": "(?:technique(?:s|es)?|beginner(?:s|es)?|intermediate(?:s|es)?|film(?:s|es)?)\\b",
+   "paths": [
+    "docs/cookbooks.md"
+   ]
+  },
+  {
+   "name": "Made with Jev (page: docs/demos.md)",
+   "match": "(?:made[\\s-]+with[\\s-]+jev(?:s|es)?)\\b",
+   "paths": [
+    "docs/demos.md"
+   ]
+  },
+  {
+   "name": "Airbnb listing search in Google Sheets (page: docs/demos__airbnb-listing-search.md)",
+   "match": "(?:airbnb[\\s-]+listing[\\s-]+search[\\s-]+in[\\s-]+google[\\s-]+sheet(?:s|es)?|airbnb(?:s|es)?|sheet(?:s|es)?|sheet(?:s|es)?|guest(?:s|es)?|listing(?:s|es)?|bedroom(?:s|es)?|beach(?:s|es)?)\\b",
+   "paths": [
+    "docs/demos__airbnb-listing-search.md"
+   ]
+  },
+  {
+   "name": "Content audits with Jev (page: docs/demos__content-audit.md)",
+   "match": "(?:content[\\s-]+audits[\\s-]+with[\\s-]+jev(?:s|es)?|audit(?:s|es)?|django(?:s|es)?|tutorial(?:s|es)?|audit(?:s|es)?|dashboard(?:s|es)?|divio(?:s|es)?|incorrect(?:s|es)?)\\b",
+   "paths": [
+    "docs/demos__content-audit.md"
+   ]
+  },
+  {
+   "name": "Smart home assistant demo (page: docs/demos__smart-home.md)",
+   "match": "(?:smart[\\s-]+home[\\s-]+assistant[\\s-]+demo(?:s|es)?|targeting(?:s|es)?|smarthome(?:s|es)?|light(?:s|es)?)\\b",
+   "paths": [
+    "docs/demos__smart-home.md"
+   ]
+  },
+  {
+   "name": "Integrations (page: docs/integrations.md)",
+   "match": "(?:langchain(?:s|es)?)\\b",
+   "paths": [
+    "docs/integrations.md"
+   ]
+  },
+  {
+   "name": "Introduction (page: docs/introduction.md)",
+   "match": "(?:introduction(?:s|es)?|junction(?:s|es)?)\\b",
+   "paths": [
+    "docs/introduction.md"
+   ]
+  },
+  {
+   "name": "Jev with coding agents (page: docs/introduction__coding-agents.md)",
+   "match": "(?:jev[\\s-]+with[\\s-]+coding[\\s-]+agent(?:s|es)?)\\b",
+   "paths": [
+    "docs/introduction__coding-agents.md"
+   ]
+  },
+  {
+   "name": "AI primer (page: docs/introduction__machine-learning-primer.md)",
+   "match": "(?:ai[\\s-]+primer(?:s|es)?|rlhf(?:s|es)?|pretrained(?:s|es)?|assigned(?:s|es)?|collapse(?:s|es)?|reinforcement(?:s|es)?|rlvr(?:s|es)?|train(?:s|es)?)\\b",
+   "paths": [
+    "docs/introduction__machine-learning-primer.md"
+   ]
+  },
+  {
+   "name": "Quick start (page: docs/introduction__quickstart.md)",
+   "match": "(?:quick[\\s-]+start(?:s|es)?|is_urgent(?:s|es)?|route_ticket(?:s|es)?|bug(?:s|es)?|convey(?:s|es)?|time\\-sensitivity(?:s|es)?|venv(?:s|es)?|plugin(?:s|es)?)\\b",
+   "paths": [
+    "docs/introduction__quickstart.md"
+   ]
+  },
+  {
+   "name": "Legal (page: docs/legal.md)",
+   "match": "(?:retention(?:s|es)?)\\b",
+   "paths": [
+    "docs/legal.md"
+   ]
+  },
+  {
+   "name": "Patterns (page: docs/patterns.md)",
+   "match": "(?:pattern(?:s|es)?)\\b",
+   "paths": [
+    "docs/patterns.md"
+   ]
+  },
+  {
+   "name": "Client SDKs (page: docs/sdk.md)",
+   "match": "(?:client[\\s-]+sdk(?:s|es)?)\\b",
+   "paths": [
+    "docs/sdk.md"
+   ]
+  },
+  {
+   "name": "JavaScript SDK (page: docs/sdk__javascript.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:readfile(?:s|es)?|sameproduct(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript.md"
+   ]
+  },
+  {
+   "name": "API reference (page: docs/sdk__javascript__api.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:api[\\s-]+reference(?:s|es)?|reference(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api.md"
+   ]
+  },
+  {
+   "name": "APIConnectionError (page: docs/sdk__javascript__api__classes__APIConnectionError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:apiconnectionerror(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__APIConnectionError.md"
+   ]
+  },
+  {
+   "name": "APIError (page: docs/sdk__javascript__api__classes__APIError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:apierror(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__APIError.md"
+   ]
+  },
+  {
+   "name": "APIPromise (page: docs/sdk__javascript__api__classes__APIPromise.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:apipromise(?:s|es)?|asresponse(?:s|es)?|finally(?:s|es)?|withresponse(?:s|es)?|callback(?:s|es)?|execute(?:s|es)?|onrejected(?:s|es)?|promiselike(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__APIPromise.md"
+   ]
+  },
+  {
+   "name": "APITimeoutError (page: docs/sdk__javascript__api__classes__APITimeoutError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:apitimeouterror(?:s|es)?|timeoutm(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__APITimeoutError.md"
+   ]
+  },
+  {
+   "name": "APIUserAbortError (page: docs/sdk__javascript__api__classes__APIUserAbortError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:apiuseraborterror(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__APIUserAbortError.md"
+   ]
+  },
+  {
+   "name": "AuthenticationError (page: docs/sdk__javascript__api__classes__AuthenticationError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:authenticationerror(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__AuthenticationError.md"
+   ]
+  },
+  {
+   "name": "BadRequestError (page: docs/sdk__javascript__api__classes__BadRequestError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:badrequesterror(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__BadRequestError.md"
+   ]
+  },
+  {
+   "name": "Image (page: docs/sdk__javascript__api__classes__Image.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:image(?:s|es)?|tojson(?:s|es)?|tostring(?:s|es)?|throw(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__Image.md"
+   ]
+  },
+  {
+   "name": "InternalServerError (page: docs/sdk__javascript__api__classes__InternalServerError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:internalservererror(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__InternalServerError.md"
+   ]
+  },
+  {
+   "name": "NotFoundError (page: docs/sdk__javascript__api__classes__NotFoundError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:notfounderror(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__NotFoundError.md"
+   ]
+  },
+  {
+   "name": "PermissionDeniedError (page: docs/sdk__javascript__api__classes__PermissionDeniedError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:permissiondeniederror(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__PermissionDeniedError.md"
+   ]
+  },
+  {
+   "name": "RateLimitError (page: docs/sdk__javascript__api__classes__RateLimitError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:ratelimiterror(?:s|es)?|retryafterm(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__RateLimitError.md"
+   ]
+  },
+  {
+   "name": "TypeSafeClient (page: docs/sdk__javascript__api__classes__TypeSafeClient.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:typesafeclient(?:s|es)?|throw(?:s|es)?|baseurl(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__TypeSafeClient.md"
+   ]
+  },
+  {
+   "name": "TypeSafeError (page: docs/sdk__javascript__api__classes__TypeSafeError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:typesafeerror(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__TypeSafeError.md"
+   ]
+  },
+  {
+   "name": "UnprocessableEntityError (page: docs/sdk__javascript__api__classes__UnprocessableEntityError.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:unprocessableentityerror(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__classes__UnprocessableEntityError.md"
+   ]
+  },
+  {
+   "name": "box (page: docs/sdk__javascript__api__functions__box.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:box(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__functions__box.md"
+   ]
+  },
+  {
+   "name": "choice (page: docs/sdk__javascript__api__functions__choice.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:choice(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__functions__choice.md"
+   ]
+  },
+  {
+   "name": "image (page: docs/sdk__javascript__api__functions__image.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:image(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__functions__image.md"
+   ]
+  },
+  {
+   "name": "BoxCoordinates (page: docs/sdk__javascript__api__interfaces__BoxCoordinates.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:boxcoordinate(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__BoxCoordinates.md"
+   ]
+  },
+  {
+   "name": "BoxQuestion (page: docs/sdk__javascript__api__interfaces__BoxQuestion.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:boxquestion(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__BoxQuestion.md"
+   ]
+  },
+  {
+   "name": "BoxResponse (page: docs/sdk__javascript__api__interfaces__BoxResponse.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:boxresponse(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__BoxResponse.md"
+   ]
+  },
+  {
+   "name": "ChoiceQuestion (page: docs/sdk__javascript__api__interfaces__ChoiceQuestion.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:choicequestion(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__ChoiceQuestion.md"
+   ]
+  },
+  {
+   "name": "ChoiceResponse (page: docs/sdk__javascript__api__interfaces__ChoiceResponse.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:choiceresponse(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__ChoiceResponse.md"
+   ]
+  },
+  {
+   "name": "Logger (page: docs/sdk__javascript__api__interfaces__Logger.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:logger(?:s|es)?|void(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__Logger.md"
+   ]
+  },
+  {
+   "name": "ModelCard (page: docs/sdk__javascript__api__interfaces__ModelCard.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:modelcard(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__ModelCard.md"
+   ]
+  },
+  {
+   "name": "Models (page: docs/sdk__javascript__api__interfaces__Models.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:model(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__Models.md"
+   ]
+  },
+  {
+   "name": "NoulQuestion (page: docs/sdk__javascript__api__interfaces__NoulQuestion.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:noulquestion(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__NoulQuestion.md"
+   ]
+  },
+  {
+   "name": "NoulResponse (page: docs/sdk__javascript__api__interfaces__NoulResponse.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:noulresponse(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__NoulResponse.md"
+   ]
+  },
+  {
+   "name": "Questions (page: docs/sdk__javascript__api__interfaces__Questions.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:question(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__Questions.md"
+   ]
+  },
+  {
+   "name": "RequestOptions (page: docs/sdk__javascript__api__interfaces__RequestOptions.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:requestoption(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__RequestOptions.md"
+   ]
+  },
+  {
+   "name": "RetryPolicy (page: docs/sdk__javascript__api__interfaces__RetryPolicy.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:retrypolicy(?:s|es)?|backoffmaxm(?:s|es)?|maxretryafterm(?:s|es)?|backoffinitialm(?:s|es)?|backoffjitter(?:s|es)?|httpstatuse(?:s|es)?|maxretr(?:y|ies)|respectretryafter(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__RetryPolicy.md"
+   ]
+  },
+  {
+   "name": "ScoreQuestion (page: docs/sdk__javascript__api__interfaces__ScoreQuestion.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:scorequestion(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__ScoreQuestion.md"
+   ]
+  },
+  {
+   "name": "ScoreResponse (page: docs/sdk__javascript__api__interfaces__ScoreResponse.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:scoreresponse(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__ScoreResponse.md"
+   ]
+  },
+  {
+   "name": "SystemOneRequest (page: docs/sdk__javascript__api__interfaces__SystemOneRequest.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:systemonerequest(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__SystemOneRequest.md"
+   ]
+  },
+  {
+   "name": "SystemOneResult (page: docs/sdk__javascript__api__interfaces__SystemOneResult.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:systemoneresult(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__SystemOneResult.md"
+   ]
+  },
+  {
+   "name": "TextWithAssets (page: docs/sdk__javascript__api__interfaces__TextWithAssets.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:textwithasset(?:s|es)?|tojson(?:s|es)?|tostring(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__TextWithAssets.md"
+   ]
+  },
+  {
+   "name": "TypeSafeClientConfig (page: docs/sdk__javascript__api__interfaces__TypeSafeClientConfig.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:typesafeclientconfig(?:s|es)?|dangerouslyallowbrowser(?:s|es)?|apikey(?:s|es)?|baseurl(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__TypeSafeClientConfig.md"
+   ]
+  },
+  {
+   "name": "Usage (page: docs/sdk__javascript__api__interfaces__Usage.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:usage(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__Usage.md"
+   ]
+  },
+  {
+   "name": "WithResponse (page: docs/sdk__javascript__api__interfaces__WithResponse.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:withresponse(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__interfaces__WithResponse.md"
+   ]
+  },
+  {
+   "name": "Asset (page: docs/sdk__javascript__api__type-aliases__Asset.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:asset(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__Asset.md"
+   ]
+  },
+  {
+   "name": "ChoiceCriteria (page: docs/sdk__javascript__api__type-aliases__ChoiceCriteria.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:choicecriteria(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__ChoiceCriteria.md"
+   ]
+  },
+  {
+   "name": "Compression (page: docs/sdk__javascript__api__type-aliases__Compression.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:compression(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__Compression.md"
+   ]
+  },
+  {
+   "name": "ContentValue (page: docs/sdk__javascript__api__type-aliases__ContentValue.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:contentvalue(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__ContentValue.md"
+   ]
+  },
+  {
+   "name": "Description (page: docs/sdk__javascript__api__type-aliases__Description.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:description(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__Description.md"
+   ]
+  },
+  {
+   "name": "EntryType (page: docs/sdk__javascript__api__type-aliases__EntryType.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:entrytype(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__EntryType.md"
+   ]
+  },
+  {
+   "name": "EnvVar (page: docs/sdk__javascript__api__type-aliases__EnvVar.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:envvar(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__EnvVar.md"
+   ]
+  },
+  {
+   "name": "Fetch (page: docs/sdk__javascript__api__type-aliases__Fetch.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:fetch(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__Fetch.md"
+   ]
+  },
+  {
+   "name": "JsonValue (page: docs/sdk__javascript__api__type-aliases__JsonValue.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:jsonvalue(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__JsonValue.md"
+   ]
+  },
+  {
+   "name": "LogLevel (page: docs/sdk__javascript__api__type-aliases__LogLevel.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:loglevel(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__LogLevel.md"
+   ]
+  },
+  {
+   "name": "Question (page: docs/sdk__javascript__api__type-aliases__Question.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:question(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__Question.md"
+   ]
+  },
+  {
+   "name": "ResultFor (page: docs/sdk__javascript__api__type-aliases__ResultFor.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:resultfor(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__ResultFor.md"
+   ]
+  },
+  {
+   "name": "ScoreCriteria (page: docs/sdk__javascript__api__type-aliases__ScoreCriteria.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:scorecriteria(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__ScoreCriteria.md"
+   ]
+  },
+  {
+   "name": "ScoreLegend (page: docs/sdk__javascript__api__type-aliases__ScoreLegend.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:scorelegend(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__ScoreLegend.md"
+   ]
+  },
+  {
+   "name": "ScoreOf (page: docs/sdk__javascript__api__type-aliases__ScoreOf.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:scoreof(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__ScoreOf.md"
+   ]
+  },
+  {
+   "name": "SentContent (page: docs/sdk__javascript__api__type-aliases__SentContent.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:sentcontent(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__type-aliases__SentContent.md"
+   ]
+  },
+  {
+   "name": "ENV (page: docs/sdk__javascript__api__variables__ENV.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:apikey(?:s|es)?|baseurl(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__variables__ENV.md"
+   ]
+  },
+  {
+   "name": "LOG_LEVELS (page: docs/sdk__javascript__api__variables__LOG_LEVELS.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:log_level(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__variables__LOG_LEVELS.md"
+   ]
+  },
+  {
+   "name": "VERSION (page: docs/sdk__javascript__api__variables__VERSION.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:version(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__variables__VERSION.md"
+   ]
+  },
+  {
+   "name": "noul (page: docs/sdk__javascript__api__variables__noul.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:nonnullable(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__variables__noul.md"
+   ]
+  },
+  {
+   "name": "score (page: docs/sdk__javascript__api__variables__score.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:score(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__variables__score.md"
+   ]
+  },
+  {
+   "name": "withAssets (page: docs/sdk__javascript__api__variables__withAssets.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:withasset(?:s|es)?|separator(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__api__variables__withAssets.md"
+   ]
+  },
+  {
+   "name": "Changelog (page: docs/sdk__javascript__changelog.md)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:changelog(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__javascript__changelog.md"
+   ]
+  },
+  {
+   "name": "TypeSafe Python SDK (page: docs/sdk__python.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:typesafe[\\s-]+python[\\s-]+sdk(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python.md"
+   ]
+  },
+  {
+   "name": "API reference (page: docs/sdk__python__api.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:api[\\s-]+reference(?:s|es)?|reference(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__api.md"
+   ]
+  },
+  {
+   "name": "Asynchronous client (page: docs/sdk__python__api__clients__async.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:asynchronous[\\s-]+client(?:s|es)?|asynchronou(?:s|es)?|aclose(?:s|es)?|asyncmodel(?:s|es)?|responset(?:s|es)?|asyncclient(?:s|es)?|client\\-level(?:s|es)?|inherit(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__api__clients__async.md"
+   ]
+  },
+  {
+   "name": "Synchronous client (page: docs/sdk__python__api__clients__sync.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:synchronous[\\s-]+client(?:s|es)?|synchronou(?:s|es)?|responset(?:s|es)?|client\\-level(?:s|es)?|inherit(?:s|es)?|listmodelsresponse(?:s|es)?|http_client(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__api__clients__sync.md"
+   ]
+  },
+  {
+   "name": "Constants (page: docs/sdk__python__api__constants.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:constant(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__api__constants.md"
+   ]
+  },
+  {
+   "name": "Exceptions (page: docs/sdk__python__api__exceptions.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:exception(?:s|es)?|base(?:s|es)?|field_path(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__api__exceptions.md"
+   ]
+  },
+  {
+   "name": "Retries (page: docs/sdk__python__api__retries.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:retr(?:y|ies)|backoff(?:s|es)?|predicate(?:s|es)?|statuse(?:s|es)?|jitter(?:s|es)?|respect(?:s|es)?|class\\-attribute(?:s|es)?|baseexception(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__api__retries.md"
+   ]
+  },
+  {
+   "name": "Assets (page: docs/sdk__python__api__types__assets.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:asset(?:s|es)?|mmap(?:s|es)?|buffer(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__api__types__assets.md"
+   ]
+  },
+  {
+   "name": "Common types (page: docs/sdk__python__api__types__common.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:common[\\s-]+type(?:s|es)?|common(?:s|es)?|type(?:s|es)?|jsoncontent(?:s|es)?|typealiastype(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__api__types__common.md"
+   ]
+  },
+  {
+   "name": "Questions (page: docs/sdk__python__api__types__questions.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:questionmodel(?:s|es)?|boxmodel(?:s|es)?|choicemodel(?:s|es)?|noulmodel(?:s|es)?|scoremodel(?:s|es)?|def(?:s|es)?|notrequired(?:s|es)?|typeddict(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__api__types__questions.md"
+   ]
+  },
+  {
+   "name": "Answers and responses (page: docs/sdk__python__api__types__responses.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:answers[\\s-]+and[\\s-]+response(?:s|es)?|response(?:s|es)?|modelmetadata(?:s|es)?|boxanswer(?:s|es)?|scoreanswer(?:s|es)?|listmodelsresponse(?:s|es)?|pydantic\\-field(?:s|es)?|configdict(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__api__types__responses.md"
+   ]
+  },
+  {
+   "name": "Changelog (page: docs/sdk__python__changelog.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:changelog(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__changelog.md"
+   ]
+  },
+  {
+   "name": "Advanced usage (page: docs/sdk__python__usage__advanced.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:advanced[\\s-]+usage(?:s|es)?|advanced(?:s|es)?|usage(?:s|es)?|aiohttp(?:s|es)?|compatibility(?:s|es)?|forward(?:s|es)?|connection(?:s|es)?|asyncio(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__usage__advanced.md"
+   ]
+  },
+  {
+   "name": "Basic usage (page: docs/sdk__python__usage__basic.md)",
+   "match": "(?=.*\\b(?:python)\\b)(?=.*\\b(?:basic[\\s-]+usage(?:s|es)?|basic(?:s|es)?|usage(?:s|es)?|automatic(?:s|es)?|billingresponse(?:s|es)?|asyncio(?:s|es)?|billinganswer(?:s|es)?|gateway(?:s|es)?)\\b)",
+   "paths": [
+    "docs/sdk__python__usage__basic.md"
+   ]
+  },
+  {
+   "name": "Simple memory system (page: cookbooks/basic_memory.md)",
+   "match": "(?:simple[\\s-]+memory[\\s-]+system(?:s|es)?|remembering(?:s|es)?|dashboard(?:s|es)?|seat(?:s|es)?|memor(?:y|ies)|cloud_op(?:s|es)?|remember(?:s|es)?|selfhosted_window(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/basic_memory.md"
+   ]
+  },
+  {
+   "name": "Shopping cart (page: cookbooks/cart_from_primitives.md)",
+   "match": "(?:shopping[\\s-]+cart(?:s|es)?|cart(?:s|es)?|menu(?:s|es)?|filling(?:s|es)?|nothing_else(?:s|es)?|milk(?:s|es)?|sentinel(?:s|es)?|item_name(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/cart_from_primitives.md"
+   ]
+  },
+  {
+   "name": "Double-checking citations (page: cookbooks/citation_check.md)",
+   "match": "(?:double\\-checking[\\s-]+citation(?:s|es)?|double\\-checking(?:s|es)?|citation(?:s|es)?|char(?:s|es)?|relation(?:s|es)?|iat_future(?:s|es)?|fabricated(?:s|es)?|aud_reject(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/citation_check.md"
+   ]
+  },
+  {
+   "name": "Knowledge graph entity alignment (page: cookbooks/entity_alignment.md)",
+   "match": "(?:knowledge[\\s-]+graph[\\s-]+entity[\\s-]+alignment(?:s|es)?|graph(?:s|es)?|alignment(?:s|es)?|catalog(?:s|es)?|samea(?:s|es)?|artist(?:s|es)?|curator(?:s|es)?|entity_a(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/entity_alignment.md"
+   ]
+  },
+  {
+   "name": "Feeder-cam visit log (page: cookbooks/feeder_watch.md)",
+   "match": "(?:feeder\\-cam[\\s-]+visit[\\s-]+log(?:s|es)?|feeder\\-cam(?:s|es)?|spec(?:y|ies)|visit(?:s|es)?|cardinal(?:s|es)?|bird_present(?:s|es)?|how_many(?:s|es)?|downy_woodpecker(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/feeder_watch.md"
+   ]
+  },
+  {
+   "name": "Function calling (page: cookbooks/function_calling.md)",
+   "match": "(?:spec(?:s|es)?|signature(?:s|es)?|nvda(?:s|es)?|msft(?:s|es)?|plot_price(?:s|es)?|candle(?:s|es)?|rolling_correlation(?:s|es)?|lately(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/function_calling.md"
+   ]
+  },
+  {
+   "name": "Infinite cardinality choice (page: cookbooks/infinite_cardinality_choice.md)",
+   "match": "(?:infinite[\\s-]+cardinality[\\s-]+choice(?:s|es)?|infinite(?:s|es)?|cardinality(?:s|es)?|film(?:s|es)?|eighty(?:s|es)?|film(?:s|es)?|re\\-read(?:s|es)?|diabolical(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/infinite_cardinality_choice.md"
+   ]
+  },
+  {
+   "name": "Intelliprompter (page: cookbooks/intelliprompter.md)",
+   "match": "(?:intelliprompter(?:s|es)?|checklist(?:s|es)?|transcript(?:s|es)?|criterion_index(?:s|es)?|point_index(?:s|es)?|unchecked(?:s|es)?|tick(?:s|es)?|teleprompter(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/intelliprompter.md"
+   ]
+  },
+  {
+   "name": "LangChain quickstart (page: cookbooks/langchain_quickstart.md)",
+   "match": "(?:langchain[\\s-]+quickstart(?:s|es)?|langchain(?:s|es)?|classifierresponse(?:s|es)?|refuse(?:s|es)?|build_state(?:s|es)?|issue_refund(?:s|es)?|approval(?:s|es)?|ask_jev(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/langchain_quickstart.md"
+   ]
+  },
+  {
+   "name": "Tool-call safety gate (page: cookbooks/langchain_safety_gate.md)",
+   "match": "(?:tool\\-call[\\s-]+safety[\\s-]+gate(?:s|es)?|middleware(?:s|es)?|gate(?:s|es)?|approval(?:s|es)?|shop(?:s|es)?|refuse(?:s|es)?|issue_refund(?:s|es)?|tool_call(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/langchain_safety_gate.md"
+   ]
+  },
+  {
+   "name": "OCR confidence and bounding boxes (page: cookbooks/ocr_confidence_bounding_boxes.md)",
+   "match": "(?:ocr[\\s-]+confidence[\\s-]+and[\\s-]+bounding[\\s-]+boxe(?:s|es)?|zoom(?:s|es)?|extractor(?:s|es)?|siyakhula(?:s|es)?|milkwood(?:s|es)?|canva(?:s|es)?|extraction(?:s|es)?|supplier(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/ocr_confidence_bounding_boxes.md"
+   ]
+  },
+  {
+   "name": "Reading a scanned vaccination record (page: cookbooks/reading_scanned_documents.md)",
+   "match": "(?:reading[\\s-]+a[\\s-]+scanned[\\s-]+vaccination[\\s-]+record(?:s|es)?|vaccination(?:s|es)?|vaccine(?:s|es)?|dose(?:s|es)?|nurse(?:s|es)?|hepatiti(?:s|es)?|typhoid(?:s|es)?|vaccine(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/reading_scanned_documents.md"
+   ]
+  },
+  {
+   "name": "Twitch chat filter (page: cookbooks/twitch_chat_filter.md)",
+   "match": "(?:twitch[\\s-]+chat[\\s-]+filter(?:s|es)?|viewer(?:s|es)?|channel(?:s|es)?|spoiler(?:s|es)?|toxic(?:s|es)?|backseat(?:s|es)?|boss(?:s|es)?|cozy\\-cat(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/twitch_chat_filter.md"
+   ]
+  },
+  {
+   "name": "Verifying LLM answers against their source (page: cookbooks/verify_llm_outputs.md)",
+   "match": "(?:verifying[\\s-]+llm[\\s-]+answers[\\s-]+against[\\s-]+their[\\s-]+source(?:s|es)?|verifying(?:s|es)?|answerable(?:s|es)?|answering_model(?:s|es)?|recheck_model(?:s|es)?|patel(?:s|es)?|llm_answer(?:s|es)?|musique(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/verify_llm_outputs.md"
+   ]
+  },
+  {
+   "name": "Companion Noul (page: patterns/companion-noul.md)",
+   "match": "(?:desk_pro(?:s|es)?|about_our(?:s|es)?|lamp(?:s|es)?|message_id(?:s|es)?)\\b",
+   "paths": [
+    "patterns/companion-noul.md"
+   ]
+  },
+  {
+   "name": "Composite scoring (page: patterns/composite-scoring.md)",
+   "match": "(?:dimension(?:s|es)?|resume(?:s|es)?|arch(?:s|es)?|leadership(?:s|es)?|generalist(?:s|es)?|engineering(?:s|es)?)\\b",
+   "paths": [
+    "patterns/composite-scoring.md"
+   ]
+  },
+  {
+   "name": "Screen with a Noul first (page: patterns/noul-screen.md)",
+   "match": "(?:expects_reply(?:s|es)?|repeat_contact(?:s|es)?|message_id(?:s|es)?|settle(?:s|es)?)\\b",
+   "paths": [
+    "patterns/noul-screen.md"
+   ]
+  },
+  {
+   "name": "Routing by probability (page: patterns/probability-routing.md)",
+   "match": "(?:banking(?:s|es)?|voice(?:s|es)?|transfer(?:s|es)?|approve_transfer(?:s|es)?|account_id(?:s|es)?|check_balance(?:s|es)?|clarify(?:s|es)?|likelihood(?:s|es)?)\\b",
+   "paths": [
+    "patterns/probability-routing.md"
+   ]
+  },
+  {
+   "name": "Lies, Damned Lies, and Benchmarks (page: blog/antibenchmaxxing.txt)",
+   "match": "(?:lies,[\\s-]+damned[\\s-]+lies,[\\s-]+and[\\s-]+benchmark(?:s|es)?|l(?:y|ies)|damned(?:s|es)?|benchmark(?:s|es)?|chase(?:s|es)?|benchmark(?:s|es)?|analysi(?:s|es)?)\\b",
+   "paths": [
+    "blog/antibenchmaxxing.txt"
+   ]
+  },
+  {
+   "name": "The Bitterest Lesson (page: blog/bitterest-lesson.txt)",
+   "match": "(?:the[\\s-]+bitterest[\\s-]+lesson(?:s|es)?|bitterest(?:s|es)?|lesson(?:s|es)?|bitter(?:s|es)?|algorithm(?:s|es)?|scaling(?:s|es)?|sutton(?:s|es)?|beat(?:s|es)?)\\b",
+   "paths": [
+    "blog/bitterest-lesson.txt"
+   ]
+  },
+  {
+   "name": "Don’t Call It a Decision Model (page: blog/dont-call-it-a-decision-model.txt)",
+   "match": "(?:don’t[\\s-]+call[\\s-]+it[\\s-]+a[\\s-]+decision[\\s-]+model(?:s|es)?|peel(?:s|es)?)\\b",
+   "paths": [
+    "blog/dont-call-it-a-decision-model.txt"
+   ]
+  },
+  {
+   "name": "How Jack & Jill Cut Candidate Screening Costs By 88% With Jev (page: blog/jack-jill-jev-case-study.txt)",
+   "match": "(?:how[\\s-]+jack[\\s-]+\\&[\\s-]+jill[\\s-]+cut[\\s-]+candidate[\\s-]+screening[\\s-]+costs[\\s-]+by[\\s-]+88%[\\s-]+with[\\s-]+jev(?:s|es)?|jack(?:s|es)?|jill(?:s|es)?|screening(?:s|es)?|gemini(?:s|es)?|saving(?:s|es)?|projected(?:s|es)?|slightly(?:s|es)?)\\b",
+   "paths": [
+    "blog/jack-jill-jev-case-study.txt"
+   ]
+  },
+  {
+   "name": "TypeSafe A raises Series AI (page: blog/series-ai.txt)",
+   "match": "(?:typesafe[\\s-]+a[\\s-]+raises[\\s-]+series[\\s-]+ai(?:s|es)?|ser(?:y|ies))\\b",
+   "paths": [
+    "blog/series-ai.txt"
    ]
   }
  ]

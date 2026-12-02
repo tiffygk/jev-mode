@@ -80,7 +80,7 @@ def _ref_ids(r):
 
 
 def _routed_full(ref):
-    """The "path#heading" of a routed READ FULL ref, or None for an EXTRACT."""
+    """The "path#heading" of a routed READ FULL ref, or None for a ref logged at a lesser depth."""
     if ref.endswith(" (EXTRACT)"):
         return None
     return ref[:-len(" (READ FULL)")] if ref.endswith(" (READ FULL)") else ref
