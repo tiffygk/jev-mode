@@ -1,152 +1,183 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1680" viewBox="0 0 800 1680" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
-<rect x="0" y="0" width="800" height="1680" rx="8" fill="#1a1a19"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="2142" viewBox="0 0 800 2142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="800" height="2142" rx="8" fill="#1a1a19"/>
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c3c2b7"/></marker></defs>
-<rect x="20.0" y="20.0" width="452.0" height="170.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<rect x="20.0" y="20.0" width="452.0" height="216.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
 <circle cx="46" cy="45.0" r="12" fill="#f0efec"/>
 <text x="46.0" y="50.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">1</text>
-<text x="68.0" y="51.0" font-size="17" fill="#f0efec" font-weight="700">Trigger</text>
+<text x="68.0" y="51.0" font-size="17" fill="#f0efec" font-weight="700">Jev word check</text>
 <rect x="395.8" y="34.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
 <text x="426.9" y="49.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
-<text x="34.0" y="82.0" font-size="16" fill="#f0efec">The reminder hook checks whether your message is</text>
-<text x="34.0" y="105.0" font-size="16" fill="#f0efec">about Jev. If it is, the model is told to run jev.py. At</text>
-<text x="34.0" y="128.0" font-size="16" fill="#f0efec">most every 2 days, it also starts a background check</text>
-<text x="34.0" y="151.0" font-size="16" fill="#f0efec">of TypeSafe's docs, so the library keeps up with</text>
-<text x="34.0" y="174.0" font-size="16" fill="#f0efec">TypeSafe's dated changes.</text>
-<rect x="512.0" y="20.0" width="268.0" height="195.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<line x1="474" y1="105.0" x2="509" y2="105.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
-<text x="526.0" y="44.0" font-size="13" fill="#c3c2b7" font-weight="700" letter-spacing="0.6">BACKGROUND</text>
-<text x="526.0" y="68.0" font-size="16" fill="#f0efec" font-weight="700">Docs check</text>
-<rect x="703.8" y="52.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<text x="734.9" y="67.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
-<text x="526.0" y="95.0" font-size="15" fill="#f0efec">Each check fetches new or</text>
-<text x="526.0" y="116.0" font-size="15" fill="#f0efec">re-dated pages and keeps each</text>
-<text x="526.0" y="137.0" font-size="15" fill="#f0efec">page twice: as served, and</text>
-<text x="526.0" y="158.0" font-size="15" fill="#f0efec">cleaned of site code. Then it</text>
-<text x="526.0" y="179.0" font-size="15" fill="#f0efec">confirms the index matches the</text>
-<text x="526.0" y="200.0" font-size="15" fill="#f0efec">pages and reruns the tests.</text>
-<line x1="246.0" y1="192.0" x2="246.0" y2="252.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
-<rect x="20.0" y="255.0" width="452.0" height="127.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<circle cx="46" cy="280.0" r="12" fill="#f0efec"/>
-<text x="46.0" y="285.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">2</text>
-<text x="68.0" y="286.0" font-size="17" fill="#f0efec" font-weight="700">Query expansion</text>
-<rect x="395.8" y="269.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<text x="426.9" y="284.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
-<text x="34.0" y="317.0" font-size="16" fill="#f0efec">jev.py routes the question twice: once in your words,</text>
-<text x="34.0" y="340.0" font-size="16" fill="#f0efec">once in the docs' words.</text>
-<text x="34.0" y="368.0" font-size="14" fill="#c3c2b7" font-style="italic">The model supplies the docs' words</text>
-<rect x="512.0" y="255.0" width="268.0" height="195.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<line x1="474" y1="318.5" x2="509" y2="318.5" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
-<text x="526.0" y="279.0" font-size="13" fill="#c3c2b7" font-weight="700" letter-spacing="0.6">SIDE PATH</text>
-<text x="526.0" y="303.0" font-size="16" fill="#f0efec" font-weight="700">Brief guardrail</text>
-<rect x="703.8" y="287.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<text x="734.9" y="302.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
-<text x="526.0" y="330.0" font-size="15" fill="#f0efec">A subagent brief about Jev is</text>
-<text x="526.0" y="351.0" font-size="15" fill="#f0efec">refused until it carries the</text>
-<text x="526.0" y="372.0" font-size="15" fill="#f0efec">source-reading line. That way, a</text>
-<text x="526.0" y="393.0" font-size="15" fill="#f0efec">subagent can't hand the main</text>
-<text x="526.0" y="414.0" font-size="15" fill="#f0efec">session a Jev answer made up</text>
-<text x="526.0" y="435.0" font-size="15" fill="#f0efec">from memory.</text>
-<line x1="246.0" y1="384.0" x2="246.0" y2="487.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
-<rect x="20.0" y="490.0" width="452.0" height="147.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<circle cx="46" cy="515.0" r="12" fill="#f0efec"/>
-<text x="46.0" y="520.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">3</text>
-<text x="68.0" y="521.0" font-size="17" fill="#f0efec" font-weight="700">Keyword retrieval</text>
-<rect x="395.8" y="504.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<text x="426.9" y="519.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
-<text x="34.0" y="552.0" font-size="16" fill="#f0efec">Synonyms widen the question. A topic list adds</text>
-<text x="34.0" y="575.0" font-size="16" fill="#f0efec">pages known to answer it. Names like request_id</text>
-<text x="34.0" y="598.0" font-size="16" fill="#f0efec">also match their parts. Every section is scored on</text>
-<text x="34.0" y="621.0" font-size="16" fill="#f0efec">keyword match, with a boost for reference rules.</text>
-<circle cx="472" cy="534.0" r="3.5" fill="#898781"/>
-<path d="M475.5,534.0 H504.0" fill="none" stroke="#898781" stroke-width="1"/>
-<line x1="512.0" y1="526.0" x2="512.0" y2="678.0" stroke="#898781" stroke-width="2" stroke-linecap="round"/>
-<text x="526.0" y="538.0" font-size="13" fill="#c3c2b7" font-weight="700">What keyword retrieval catches</text>
-<text x="526.0" y="566.0" font-size="15" fill="#c3c2b7" font-style="italic">Catches the docs' own terms.</text>
-<text x="526.0" y="587.0" font-size="15" fill="#c3c2b7" font-style="italic">"Can I put 30 passages in one</text>
-<text x="526.0" y="608.0" font-size="15" fill="#c3c2b7" font-style="italic">call?" matches the batching</text>
-<text x="526.0" y="629.0" font-size="15" fill="#c3c2b7" font-style="italic">topic, which adds the Primitives</text>
-<text x="526.0" y="650.0" font-size="15" fill="#c3c2b7" font-style="italic">page's section "How many</text>
-<text x="526.0" y="671.0" font-size="15" fill="#c3c2b7" font-style="italic">questions you can ask".</text>
-<line x1="246.0" y1="639.0" x2="246.0" y2="716.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
-<rect x="20.0" y="719.0" width="452.0" height="124.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<circle cx="46" cy="744.0" r="12" fill="#f0efec"/>
-<text x="46.0" y="749.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">4</text>
-<text x="68.0" y="750.0" font-size="17" fill="#f0efec" font-weight="700">Semantic retrieval</text>
-<rect x="395.8" y="733.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<text x="426.9" y="748.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
-<text x="34.0" y="781.0" font-size="16" fill="#f0efec">A small local model adds up to two sections that</text>
-<text x="34.0" y="804.0" font-size="16" fill="#f0efec">match by meaning. They go after the keyword list</text>
-<text x="34.0" y="827.0" font-size="16" fill="#f0efec">and never reorder it. It runs offline.</text>
-<circle cx="472" cy="756.0" r="3.5" fill="#898781"/>
-<path d="M475.5,756.0 H504.0" fill="none" stroke="#898781" stroke-width="1"/>
-<line x1="512.0" y1="748.0" x2="512.0" y2="921.0" stroke="#898781" stroke-width="2" stroke-linecap="round"/>
-<text x="526.0" y="760.0" font-size="13" fill="#c3c2b7" font-weight="700">What semantic retrieval catches</text>
-<text x="526.0" y="788.0" font-size="15" fill="#c3c2b7" font-style="italic">Catches the same idea in other</text>
-<text x="526.0" y="809.0" font-size="15" fill="#c3c2b7" font-style="italic">words. A test question asks how</text>
-<text x="526.0" y="830.0" font-size="15" fill="#c3c2b7" font-style="italic">the system can "express how</text>
-<text x="526.0" y="851.0" font-size="15" fill="#c3c2b7" font-style="italic">sure it is about an answer"</text>
-<text x="526.0" y="872.0" font-size="15" fill="#c3c2b7" font-style="italic">without saying confidence;</text>
-<text x="526.0" y="893.0" font-size="15" fill="#c3c2b7" font-style="italic">semantic retrieval adds the</text>
-<text x="526.0" y="914.0" font-size="15" fill="#c3c2b7" font-style="italic">Confidence page.</text>
-<line x1="246.0" y1="845.0" x2="246.0" y2="959.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
-<rect x="20.0" y="962.0" width="452.0" height="170.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<circle cx="46" cy="987.0" r="12" fill="#f0efec"/>
-<text x="46.0" y="992.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">5</text>
-<text x="68.0" y="993.0" font-size="17" fill="#f0efec" font-weight="700">Classification</text>
-<rect x="395.8" y="976.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<text x="426.9" y="991.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
-<text x="34.0" y="1024.0" font-size="16" fill="#f0efec">Each section is marked READ FULL or EXTRACT,</text>
-<text x="34.0" y="1047.0" font-size="16" fill="#f0efec">with its kind: reference rule, pattern, cookbook</text>
-<text x="34.0" y="1070.0" font-size="16" fill="#f0efec">example, SDK reference or vendor claim. NEEDS or</text>
-<text x="34.0" y="1093.0" font-size="16" fill="#f0efec">EXPERIMENTAL is added from a kept list of</text>
-<text x="34.0" y="1116.0" font-size="16" fill="#f0efec">TypeSafe's stated limits.</text>
-<line x1="246.0" y1="1134.0" x2="246.0" y2="1169.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
-<rect x="20.0" y="1172.0" width="452.0" height="147.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<circle cx="46" cy="1197.0" r="12" fill="#f0efec"/>
-<text x="46.0" y="1202.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">6</text>
-<text x="68.0" y="1203.0" font-size="17" fill="#f0efec" font-weight="700">Context assembly</text>
-<rect x="395.8" y="1186.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<text x="426.9" y="1201.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
-<text x="34.0" y="1234.0" font-size="16" fill="#f0efec">jev.py reads every READ FULL section, reference</text>
-<text x="34.0" y="1257.0" font-size="16" fill="#f0efec">rules first, up to a 12,000-token cap. The rest are</text>
-<text x="34.0" y="1280.0" font-size="16" fill="#f0efec">listed with read commands, or as a reading plan for</text>
-<text x="34.0" y="1303.0" font-size="16" fill="#f0efec">subagents when they total more than the cap.</text>
-<rect x="512.0" y="1172.0" width="268.0" height="132.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<line x1="474" y1="1238.0" x2="509" y2="1238.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
-<text x="526.0" y="1196.0" font-size="13" fill="#c3c2b7" font-weight="700" letter-spacing="0.6">SIDE PATH</text>
-<text x="526.0" y="1220.0" font-size="16" fill="#f0efec" font-weight="700">Audit log</text>
-<rect x="703.8" y="1204.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<text x="734.9" y="1219.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
-<text x="526.0" y="1247.0" font-size="15" fill="#f0efec">Each session's routed and read</text>
-<text x="526.0" y="1268.0" font-size="15" fill="#f0efec">sections are logged on your</text>
-<text x="526.0" y="1289.0" font-size="15" fill="#f0efec">machine, for tuning the routes.</text>
-<line x1="246.0" y1="1321.0" x2="246.0" y2="1356.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
-<rect x="20.0" y="1359.0" width="452.0" height="124.0" rx="6" fill="#1a1a19" stroke="#d95926" stroke-width="2" stroke-dasharray="7 5"/>
-<circle cx="46" cy="1384.0" r="12" fill="#f0efec"/>
-<text x="46.0" y="1389.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">7</text>
-<text x="68.0" y="1390.0" font-size="17" fill="#f0efec" font-weight="700">Answer with provenance</text>
-<rect x="321.2" y="1373.0" width="136.8" height="22" rx="4" fill="#1a1a19" stroke="#d95926" stroke-width="2" stroke-dasharray="4 3"/>
-<text x="389.6" y="1388.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">INSTRUCTIONS</text>
-<text x="34.0" y="1421.0" font-size="16" fill="#f0efec">The model (Claude or Codex) answers in its own</text>
-<text x="34.0" y="1444.0" font-size="16" fill="#f0efec">words, citing each section's source and label. When</text>
-<text x="34.0" y="1467.0" font-size="16" fill="#f0efec">the docs don't settle it, it says "the docs don't say".</text>
-<rect x="512.0" y="1359.0" width="268.0" height="195.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<line x1="474" y1="1421.0" x2="509" y2="1421.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
-<text x="526.0" y="1383.0" font-size="13" fill="#c3c2b7" font-weight="700" letter-spacing="0.6">SIDE PATH</text>
-<text x="526.0" y="1407.0" font-size="16" fill="#f0efec" font-weight="700">Answer check</text>
-<rect x="703.8" y="1391.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<text x="734.9" y="1406.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
-<text x="526.0" y="1434.0" font-size="15" fill="#f0efec">A hook checks each quote and</text>
-<text x="526.0" y="1455.0" font-size="15" fill="#f0efec">citation against its section</text>
-<text x="526.0" y="1476.0" font-size="15" fill="#f0efec">before the answer reaches you,</text>
-<text x="526.0" y="1497.0" font-size="15" fill="#f0efec">and sends back any that fail.</text>
-<text x="526.0" y="1518.0" font-size="15" fill="#f0efec">Subagent findings are checked</text>
-<text x="526.0" y="1539.0" font-size="15" fill="#f0efec">too.</text>
-<line x1="20" y1="1582.0" x2="780" y2="1582.0" stroke="#2c2c2a" stroke-width="1"/>
-<rect x="20.0" y="1598.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
-<text x="51.1" y="1613.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
-<text x="168.8" y="1614.0" font-size="15" fill="#f0efec">Code gives the same result for the same input.</text>
-<rect x="20.0" y="1632.0" width="136.8" height="22" rx="4" fill="#1a1a19" stroke="#d95926" stroke-width="2" stroke-dasharray="4 3"/>
-<text x="88.4" y="1647.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">INSTRUCTIONS</text>
-<text x="168.8" y="1648.0" font-size="15" fill="#f0efec">The model follows the instructions in SKILL.md.</text>
+<text x="34.0" y="82.0" font-size="16" fill="#f0efec">The reminder hook fires on a Jev word in your</text>
+<text x="34.0" y="105.0" font-size="16" fill="#f0efec">message, the skill's name included, or on a build</text>
+<text x="34.0" y="128.0" font-size="16" fill="#f0efec">request soon after one. It stays quiet in a continued</text>
+<text x="34.0" y="151.0" font-size="16" fill="#f0efec">session, and on a relayed note, hook talk or a repo</text>
+<text x="34.0" y="174.0" font-size="16" fill="#f0efec">chore unless that asks for a build. Then the model is</text>
+<text x="34.0" y="197.0" font-size="16" fill="#f0efec">told to run jev.py. With no Jev word, jev.py runs only</text>
+<text x="34.0" y="220.0" font-size="16" fill="#f0efec">if the model loads the skill itself.</text>
+<line x1="246.0" y1="238.0" x2="246.0" y2="273.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="256.0" y="261.0" font-size="13" fill="#c3c2b7" font-style="italic">reminder to look up the docs</text>
+<rect x="20.0" y="276.0" width="452.0" height="147.0" rx="6" fill="#1a1a19" stroke="#d95926" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="46" cy="301.0" r="12" fill="#f0efec"/>
+<text x="46.0" y="306.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">2</text>
+<text x="68.0" y="307.0" font-size="17" fill="#f0efec" font-weight="700">Question writing</text>
+<rect x="321.2" y="290.0" width="136.8" height="22" rx="4" fill="#1a1a19" stroke="#d95926" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="389.6" y="305.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">INSTRUCTIONS</text>
+<text x="34.0" y="338.0" font-size="16" fill="#f0efec">The model turns your message into questions: one</text>
+<text x="34.0" y="361.0" font-size="16" fill="#f0efec">for a plain question, plus one per part it raises, such</text>
+<text x="34.0" y="384.0" font-size="16" fill="#f0efec">as volume; 3 to 8 for a build. It also rewrites the first</text>
+<text x="34.0" y="407.0" font-size="16" fill="#f0efec">question in the docs' own terms.</text>
+<line x1="246.0" y1="425.0" x2="246.0" y2="460.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="256.0" y="448.0" font-size="13" fill="#c3c2b7" font-style="italic">questions (the first one twice)</text>
+<rect x="20.0" y="463.0" width="452.0" height="170.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<circle cx="46" cy="488.0" r="12" fill="#f0efec"/>
+<text x="46.0" y="493.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">3</text>
+<text x="68.0" y="494.0" font-size="17" fill="#f0efec" font-weight="700">Keyword retrieval</text>
+<rect x="395.8" y="477.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<text x="426.9" y="492.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
+<text x="34.0" y="525.0" font-size="16" fill="#f0efec">Synonyms widen the question, then every section is</text>
+<text x="34.0" y="548.0" font-size="16" fill="#f0efec">scored on keyword match. Reference rules and</text>
+<text x="34.0" y="571.0" font-size="16" fill="#f0efec">patterns get a boost; SDK pages are held back</text>
+<text x="34.0" y="594.0" font-size="16" fill="#f0efec">unless the question is about code. A name like</text>
+<text x="34.0" y="617.0" font-size="16" fill="#f0efec">request_id also matches its parts.</text>
+<line x1="246.0" y1="635.0" x2="246.0" y2="670.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="256.0" y="658.0" font-size="13" fill="#c3c2b7" font-style="italic">keyword scores and picks</text>
+<rect x="20.0" y="673.0" width="452.0" height="124.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<circle cx="46" cy="698.0" r="12" fill="#f0efec"/>
+<text x="46.0" y="703.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">4</text>
+<text x="68.0" y="704.0" font-size="17" fill="#f0efec" font-weight="700">Topic map lookup</text>
+<rect x="395.8" y="687.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<text x="426.9" y="702.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
+<text x="34.0" y="735.0" font-size="16" fill="#f0efec">A topic map links every docs page to its topics. A</text>
+<text x="34.0" y="758.0" font-size="16" fill="#f0efec">matching topic adds the sections it names, or each</text>
+<text x="34.0" y="781.0" font-size="16" fill="#f0efec">named page's best keyword match, first in the list.</text>
+<circle cx="472" cy="710.0" r="3.5" fill="#898781"/>
+<path d="M475.5,710.0 H512.0" fill="none" stroke="#898781" stroke-width="1"/>
+<line x1="512.0" y1="702.0" x2="512.0" y2="854.0" stroke="#898781" stroke-width="2" stroke-linecap="round"/>
+<text x="526.0" y="714.0" font-size="13" fill="#c3c2b7" font-weight="700">What the topic map catches</text>
+<text x="526.0" y="742.0" font-size="15" fill="#c3c2b7" font-style="italic">Catches the docs' own terms.</text>
+<text x="526.0" y="763.0" font-size="15" fill="#c3c2b7" font-style="italic">"Can I put 30 passages in one</text>
+<text x="526.0" y="784.0" font-size="15" fill="#c3c2b7" font-style="italic">call?" matches the batching</text>
+<text x="526.0" y="805.0" font-size="15" fill="#c3c2b7" font-style="italic">topic, which adds the Primitives</text>
+<text x="526.0" y="826.0" font-size="15" fill="#c3c2b7" font-style="italic">page's section "How many</text>
+<text x="526.0" y="847.0" font-size="15" fill="#c3c2b7" font-style="italic">questions you can ask".</text>
+<line x1="246.0" y1="799.0" x2="246.0" y2="834.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="256.0" y="822.0" font-size="13" fill="#c3c2b7" font-style="italic">topic, then keyword sections</text>
+<rect x="20.0" y="837.0" width="452.0" height="147.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<circle cx="46" cy="862.0" r="12" fill="#f0efec"/>
+<text x="46.0" y="867.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">5</text>
+<text x="68.0" y="868.0" font-size="17" fill="#f0efec" font-weight="700">Semantic retrieval</text>
+<rect x="395.8" y="851.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<text x="426.9" y="866.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
+<text x="34.0" y="899.0" font-size="16" fill="#f0efec">A small offline embedding model, not Claude or</text>
+<text x="34.0" y="922.0" font-size="16" fill="#f0efec">Codex, adds up to two sections per wording that</text>
+<text x="34.0" y="945.0" font-size="16" fill="#f0efec">match by meaning. They follow the keyword list and</text>
+<text x="34.0" y="968.0" font-size="16" fill="#f0efec">never reorder it.</text>
+<circle cx="472" cy="881.0" r="3.5" fill="#898781"/>
+<path d="M475.5,881.0 H512.0" fill="none" stroke="#898781" stroke-width="1"/>
+<line x1="512.0" y1="873.0" x2="512.0" y2="1067.0" stroke="#898781" stroke-width="2" stroke-linecap="round"/>
+<text x="526.0" y="885.0" font-size="13" fill="#c3c2b7" font-weight="700">What semantic retrieval catches</text>
+<text x="526.0" y="913.0" font-size="15" fill="#c3c2b7" font-style="italic">Catches the same idea in other</text>
+<text x="526.0" y="934.0" font-size="15" fill="#c3c2b7" font-style="italic">words. A test question asks how</text>
+<text x="526.0" y="955.0" font-size="15" fill="#c3c2b7" font-style="italic">the system can "express how</text>
+<text x="526.0" y="976.0" font-size="15" fill="#c3c2b7" font-style="italic">sure it is about an answer" and</text>
+<text x="526.0" y="997.0" font-size="15" fill="#c3c2b7" font-style="italic">never says confidence. Semantic</text>
+<text x="526.0" y="1018.0" font-size="15" fill="#c3c2b7" font-style="italic">retrieval adds the Confidence</text>
+<text x="526.0" y="1039.0" font-size="15" fill="#c3c2b7" font-style="italic">page's section "Confidence",</text>
+<text x="526.0" y="1060.0" font-size="15" fill="#c3c2b7" font-style="italic">which keyword match missed.</text>
+<line x1="246.0" y1="986.0" x2="246.0" y2="1021.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="256.0" y="1009.0" font-size="13" fill="#c3c2b7" font-style="italic">plus meaning matches</text>
+<rect x="20.0" y="1024.0" width="452.0" height="147.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<circle cx="46" cy="1049.0" r="12" fill="#f0efec"/>
+<text x="46.0" y="1054.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">6</text>
+<text x="68.0" y="1055.0" font-size="17" fill="#f0efec" font-weight="700">Name lookup</text>
+<rect x="395.8" y="1038.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<text x="426.9" y="1053.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
+<text x="34.0" y="1086.0" font-size="16" fill="#f0efec">The word Noul, Choice, Score, State or Confidence</text>
+<text x="34.0" y="1109.0" font-size="16" fill="#f0efec">in the question adds the start of its page. A code</text>
+<text x="34.0" y="1132.0" font-size="16" fill="#f0efec">name, such as an SDK function or setting, adds up</text>
+<text x="34.0" y="1155.0" font-size="16" fill="#f0efec">to two of its SDK sections.</text>
+<line x1="246.0" y1="1173.0" x2="246.0" y2="1208.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="256.0" y="1196.0" font-size="13" fill="#c3c2b7" font-style="italic">plus name matches</text>
+<rect x="20.0" y="1211.0" width="452.0" height="147.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<circle cx="46" cy="1236.0" r="12" fill="#f0efec"/>
+<text x="46.0" y="1241.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">7</text>
+<text x="68.0" y="1242.0" font-size="17" fill="#f0efec" font-weight="700">Section labels</text>
+<rect x="395.8" y="1225.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<text x="426.9" y="1240.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
+<text x="34.0" y="1273.0" font-size="16" fill="#f0efec">Each listed section is marked READ FULL, keeps its</text>
+<text x="34.0" y="1296.0" font-size="16" fill="#f0efec">kind from the index, and gets any NEEDS,</text>
+<text x="34.0" y="1319.0" font-size="16" fill="#f0efec">EXPERIMENTAL or PART EXPERIMENTAL label</text>
+<text x="34.0" y="1342.0" font-size="16" fill="#f0efec">per TypeSafe's stated limits.</text>
+<rect x="512.0" y="1211.0" width="268.0" height="153.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<line x1="474.0" y1="1284.5" x2="509.0" y2="1284.5" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="526.0" y="1235.0" font-size="13" fill="#c3c2b7" font-weight="700" letter-spacing="0.6">EACH LOOKUP AND READ</text>
+<text x="526.0" y="1259.0" font-size="16" fill="#f0efec" font-weight="700">Usage log</text>
+<rect x="703.8" y="1243.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<text x="734.9" y="1258.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
+<text x="526.0" y="1286.0" font-size="15" fill="#f0efec">Each question's listed and read</text>
+<text x="526.0" y="1307.0" font-size="15" fill="#f0efec">sections are logged on your</text>
+<text x="526.0" y="1328.0" font-size="15" fill="#f0efec">machine, so retrieval can be</text>
+<text x="526.0" y="1349.0" font-size="15" fill="#f0efec">tuned later.</text>
+<line x1="246.0" y1="1360.0" x2="246.0" y2="1395.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="256.0" y="1383.0" font-size="13" fill="#c3c2b7" font-style="italic">labeled sections</text>
+<rect x="20.0" y="1398.0" width="452.0" height="170.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<circle cx="46" cy="1423.0" r="12" fill="#f0efec"/>
+<text x="46.0" y="1428.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">8</text>
+<text x="68.0" y="1429.0" font-size="17" fill="#f0efec" font-weight="700">Full reads within the token cap</text>
+<rect x="395.8" y="1412.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<text x="426.9" y="1427.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
+<text x="34.0" y="1460.0" font-size="16" fill="#f0efec">The script merges the lists and prints each section in</text>
+<text x="34.0" y="1483.0" font-size="16" fill="#f0efec">full, reference rules first, up to a 24,000-token cap.</text>
+<text x="34.0" y="1506.0" font-size="16" fill="#f0efec">Leftovers up to a third of the cap get read</text>
+<text x="34.0" y="1529.0" font-size="16" fill="#f0efec">commands; more get a subagent reading plan, or,</text>
+<text x="34.0" y="1552.0" font-size="16" fill="#f0efec">past six batches, a request to narrow the goal.</text>
+<rect x="512.0" y="1398.0" width="268.0" height="195.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<line x1="474.0" y1="1483.0" x2="509.0" y2="1483.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="526.0" y="1422.0" font-size="13" fill="#c3c2b7" font-weight="700" letter-spacing="0.6">EACH SUBAGENT BRIEF</text>
+<text x="526.0" y="1446.0" font-size="16" fill="#f0efec" font-weight="700">Brief check</text>
+<rect x="703.8" y="1430.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<text x="734.9" y="1445.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
+<text x="526.0" y="1473.0" font-size="15" fill="#f0efec">A subagent's brief about Jev is</text>
+<text x="526.0" y="1494.0" font-size="15" fill="#f0efec">refused until it tells the</text>
+<text x="526.0" y="1515.0" font-size="15" fill="#f0efec">subagent to look up the docs</text>
+<text x="526.0" y="1536.0" font-size="15" fill="#f0efec">first, or says it makes no Jev</text>
+<text x="526.0" y="1557.0" font-size="15" fill="#f0efec">claim. Fewer answers then</text>
+<text x="526.0" y="1578.0" font-size="15" fill="#f0efec">come from memory.</text>
+<line x1="246.0" y1="1570.0" x2="246.0" y2="1605.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="256.0" y="1593.0" font-size="13" fill="#c3c2b7" font-style="italic">sections, read commands, plan</text>
+<rect x="20.0" y="1608.0" width="452.0" height="124.0" rx="6" fill="#1a1a19" stroke="#d95926" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="46" cy="1633.0" r="12" fill="#f0efec"/>
+<text x="46.0" y="1638.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">9</text>
+<text x="68.0" y="1639.0" font-size="17" fill="#f0efec" font-weight="700">Answer with citations</text>
+<rect x="321.2" y="1622.0" width="136.8" height="22" rx="4" fill="#1a1a19" stroke="#d95926" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="389.6" y="1637.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">INSTRUCTIONS</text>
+<text x="34.0" y="1670.0" font-size="16" fill="#f0efec">The model (Claude or Codex) answers in its own</text>
+<text x="34.0" y="1693.0" font-size="16" fill="#f0efec">words, citing each section's source and label. When</text>
+<text x="34.0" y="1716.0" font-size="16" fill="#f0efec">the docs don't settle it, it says "the docs don't say".</text>
+<line x1="246.0" y1="1734.0" x2="246.0" y2="1769.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="256.0" y="1757.0" font-size="13" fill="#c3c2b7" font-style="italic">draft answer</text>
+<path d="M474.0,1857.0 H496.0 V1682.4 H476.0" fill="none" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="506.0" y="1774.7" font-size="13" fill="#c3c2b7" font-style="italic">failed quote or citation: redraft once</text>
+<rect x="20.0" y="1772.0" width="452.0" height="170.0" rx="6" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<circle cx="46" cy="1797.0" r="12" fill="#f0efec"/>
+<text x="46.0" y="1802.0" font-size="14" fill="#1a1a19" font-weight="700" text-anchor="middle">10</text>
+<text x="68.0" y="1803.0" font-size="17" fill="#f0efec" font-weight="700">Answer check</text>
+<rect x="395.8" y="1786.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<text x="426.9" y="1801.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
+<text x="34.0" y="1834.0" font-size="16" fill="#f0efec">When the answer ends, a hook checks each quote</text>
+<text x="34.0" y="1857.0" font-size="16" fill="#f0efec">and citation against its section and sends any that</text>
+<text x="34.0" y="1880.0" font-size="16" fill="#f0efec">fail back to the model, once. A fault in the check lets</text>
+<text x="34.0" y="1903.0" font-size="16" fill="#f0efec">the answer through. Subagent findings were</text>
+<text x="34.0" y="1926.0" font-size="16" fill="#f0efec">checked earlier, as each subagent stopped.</text>
+<line x1="246.0" y1="1944.0" x2="246.0" y2="1979.0" stroke="#c3c2b7" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="256.0" y="1967.0" font-size="13" fill="#c3c2b7" font-style="italic">all found, or after one redraft</text>
+<rect x="153.1" y="1982.0" width="185.8" height="34" rx="17" fill="#1a1a19" stroke="#c3c2b7" stroke-width="1.5"/>
+<text x="246.0" y="2004.0" font-size="15" fill="#f0efec" font-weight="700" text-anchor="middle">The answer stands</text>
+<line x1="20" y1="2044.0" x2="780" y2="2044.0" stroke="#2c2c2a" stroke-width="1"/>
+<rect x="20.0" y="2060.0" width="62.2" height="22" rx="4" fill="#1a1a19" stroke="#3987e5" stroke-width="2"/>
+<text x="51.1" y="2075.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">CODE</text>
+<text x="168.8" y="2076.0" font-size="15" fill="#f0efec">Code gives the same result for the same input.</text>
+<rect x="20.0" y="2094.0" width="136.8" height="22" rx="4" fill="#1a1a19" stroke="#d95926" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="88.4" y="2109.5" font-size="13" fill="#f0efec" font-weight="700" text-anchor="middle" letter-spacing="0.6">INSTRUCTIONS</text>
+<text x="168.8" y="2110.0" font-size="15" fill="#f0efec">The model follows the instructions in SKILL.md.</text>
 </svg>

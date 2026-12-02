@@ -2,7 +2,7 @@
 
 Hate when your coding harness hallucinates Jev functionality or implements Jev from memory? Want to avoid a research agent getting called every session? Jev Sources (updated for 1.14) matches your question by keywords and meaning. Only the most relevant TypeSafe documentation sections land in your coding harness's context.
 
-It answers Jev questions from TypeSafe's official docs, cookbooks, patterns and blog posts. It never calls Jev: your coding agent's Claude or Codex model does the reading, so no TypeSafe key is needed.
+It answers Jev questions from TypeSafe's official docs, cookbooks, patterns and blog posts. It never calls Jev: your coding agent's Claude or Codex model does the reading, so no TypeSafe key is needed. On 109 requests never used in tuning, it handed over 81% of the facts each needed, on average.
 
 ## Sample
 
@@ -18,70 +18,74 @@ Each section `jev.py` finds gets a label:
 
 | Label | The model | Set when |
 |---|---|---|
-| **READ&nbsp;FULL** | Reads it all before any claim | Short, or the question limits a design |
-| **EXTRACT** | Gets a pointer; claims from it are unverified | Long, or matched by meaning only |
-| **NEEDS** | Names the model the section needs; reads it last when you named an older one | The page needs a newer model than yours (or than jev-latest), per a list of TypeSafe's stated limits |
-| **EXPERIMENTAL** | Quotes TypeSafe's line that it isn't production-ready | TypeSafe calls it experimental (same list) |
+| **Kind** | Cites it beside each fact | Every section: reference rule, pattern, cookbook example, SDK reference, vendor claim, or other (demo and legal pages) |
+| **READ&nbsp;FULL** | Reads it all before any claim | Every section `jev.py` lists, however long |
+| **NEEDS** | Names the model it needs; reads it last if you named an older one | The page needs a newer model than you named (or jev-latest), per TypeSafe's limits |
+| **EXPERIMENTAL** | Quotes TypeSafe's line that it isn't production-ready | TypeSafe calls it experimental, or PART EXPERIMENTAL when only part is |
 
 ## How it works
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/how-it-works-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="images/how-it-works-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="images/how-it-works-dark.svg">
-  <img alt="How a Jev question flows: reminder hook, jev.py, keyword and meaning routes, labels, sections read in full or a reading plan, then a cited answer." src="images/how-it-works.svg">
+  <img alt="Diagram showing how one Jev question moves from the reminder hook through question writing, keyword retrieval, the topic map, semantic retrieval, name lookup, labels and full reads to an answer with citations and an answer check." src="images/how-it-works.svg">
 </picture>
 
-1. A hook sees a Jev message and tells the model to run `jev.py`.
-2. `jev.py` matches your question to the docs two ways, then reads the best matches:
-   - Keywords rank sections and boost reference rules; names like `request_id` also match their parts.
-   - A small offline model compares meanings and adds up to two sections the keywords missed.
-   - Both read the docs without the site's display code stuffing context.
-   - `jev.py` reads the READ FULL sections, reference rules first, up to a size cap. The model reads small leftovers itself; past a third of the cap, subagents read the rest.
-   - A question reads what it asks. A build request runs one question per part and names any that found nothing.
-3. The model answers in its own words, citing each section and label, or says "the docs don't say". A hook sends back misquotes and citations to missing sections.
+1. A hook sees a Jev word in your message (the skill's name counts) and tells the model to run `jev.py`. Otherwise, `jev.py` runs only if the model loads the skill itself.
+2. The model turns your message into questions, one per part of a build, and repeats the first in the docs' wording.
+3. `jev.py` routes each question, then reads the best matches:
+   - Keywords score every section and boost reference rules and patterns; a name like `request_id` also matches its parts.
+   - A topic map covering every library page puts the sections a matching topic names first.
+   - A small offline model adds up to two sections per question wording that match by meaning.
+   - The word Noul, Choice, Score, State or Confidence adds the start of its page. An SDK function or setting name adds up to two SDK sections.
+   - `jev.py` reads every listed section in full, reference rules first, up to a 24,000-token cap. The model reads the remaining sections if they total a third of the cap or less; otherwise subagents do, or `jev.py` asks you to narrow a too-broad goal. A build names any part that found nothing.
+4. The model answers in its own words, citing each section and label, or says "the docs don't say". When the answer ends, a hook sends back misquotes and citations to missing sections, once.
 
-| Step | Who enforces it |
-|---|---|
-| Routing, labels, reading order, cap | Code, once the model runs `jev.py` |
-| Reminder; refusing subagent instructions without their source line; checking citations, a subagent's or the answer's | Hooks, once installed |
-| Running `jev.py`, the answer, its sources | The model, following `SKILL.md` |
-
-Data stays in `~/.claude/jev-sources-data/`; `JEV_LOG=off` stops logging your questions.
+Logs stay on your machine. `JEV_LOG=off` stops the usage logs in `~/.claude/jev-sources-data/logs/`; hooks' text logs in `~/.claude/hooks/` and saved reading plans are still kept.
 
 ## How it stays current
 
 With the hooks installed, your first Jev message after two days starts a background check for new or re-dated TypeSafe pages. A later message names any changes. If no check finishes in seven days, the model tells you to run the refresh command. Without the hooks, run `refresh.sh --fetch` yourself.
 
-Each check confirms the index matches the saved pages and flags any mismatch or broken page. After a page changes, it also reruns the routing tests and lists the citations it affects. With pytest installed, it runs the library tests; `JEV_LIBRARY_TESTS=off` skips them.
+Each check flags a broken page or an index that doesn't match the saved pages. After a page changes, the check reruns the routing tests and lists the citations affected. With pytest installed, it runs the library tests; `JEV_LIBRARY_TESTS=off` skips them.
 
 ## What it reads
 
-It reads TypeSafe's docs (including Models and the API and SDK reference), patterns, cookbooks and blog posts (labeled vendor claims). `SOURCES.md` in the data folder lists every page your copy holds and when it was saved. Updated for Jev 1.14, including image input and Box questions, both experimental per TypeSafe.
+It reads TypeSafe's docs (including Models and the API and SDK reference), patterns, cookbooks and blog posts (labeled vendor claims). `SOURCES.md` in the data folder lists every page your copy holds and when it was saved. It covers Jev 1.14's image input and Box questions.
 
-## Where the rules come from
+## How a request becomes questions, and what counts as a fact
 
-Jev Sources adds no rules. It cites TypeSafe and says each page's kind: reference pages say what the API allows; cookbooks show one working build. A cookbook that sends one request per item shows one way to build it; a reference page or its scope note says whether you must. Rating a design is a separate skill, [Jevaluate](../jevaluate/).
+A question gets one lookup for what it asks, plus one per part it raises, such as volume or errors. A build, a plan or pasted code gets 3 to 8 questions, one per part.
+
+A fact is one statement from TypeSafe's docs: how something works, or what the API allows or requires. Jev Sources adds none of its own.
+
+The accuracy test's answer key lists the facts each request needs: without them, the model would answer or build wrong. A fact counts as handed over when a printed section states it.
 
 ## How accurate it is
 
-| Questions | n | Difficulty | Counts as found when the section is | Found (recall), with 95% confidence interval |
+A held-out test compared this version with the one before on 109 requests the routing never saw. A script scored each version's output against a key Claude Opus wrote from the docs, blind to which version printed what.
+
+| Measure (held-out, n = 109) | Before | This version | Change (97.5% interval), or limit |
+|---|---|---|---|
+| Fact recall: share of each request's needed facts handed over | 71% | 81% | +10 points (7 to 14) |
+| Section precision: share of printed sections the key marked relevant | 46% | 43% | −2 points (interval low end −4; allowed drop 7) |
+| Tokens printed | 1x | 1.77x | max 2.5x |
+
+This version dropped no fact the earlier one handed over.
+
+The next table uses the development set (124 requests the changes were chosen on); held-out results by kind stay sealed until the next test.
+
+| Fact recall by kind | Requests | Before | This version | Change (95% interval) |
 |---|---|---|---|---|
-| Everyday questions | 21 | 🟢 Easy | listed, at any label | 95% (20 of 21; 77% to 99%) |
-| Everyday questions | 21 | 🟢 Easy | printed in full within the cap | 90% (19 of 21; 71% to 97%) |
-| Release-check questions | 23 | 🟢 Easy | printed in full within the cap | 100% (23 of 23; 86% to 100%) |
-| New questions, blinded | 11 | 🟡 Medium | marked READ FULL | 64% (7 of 11; 35% to 85%) |
-| New questions, blinded | 11 | 🟡 Medium | on the same page as the answer | 91% (10 of 11; 62% to 98%) |
-| SDK questions, blinded | 24 | 🔴 Hard | printed in full within the cap | 42% (10 of 24; 24% to 61%) |
-| Broad first-time goals, blinded | 12 | 🔴 Hard | read or left for later reading | 49% of needed sections (40% to 60%); unsplit, 9% |
+| SDK code names | 30 | 36% | 51% | +14.5 points (10.4 to 18.7) |
+| Briefs for a subagent | 20 | 68% | 82% | +14.6 points (7.5 to 22.7) |
+| Questions | 35 | 76% | 88% | +12.0 points (4.5 to 21.2) |
+| Builds | 30 | 82% | 90% | +8.1 points (2.8 to 14.7) |
+| Code reviews (small sample) | 9 | 74% | 79% | +4.9 points (0.8 to 10.1) |
+| All kinds | 124 | 66% | 78% | +11.5 points (8.5 to 14.9) |
 
-How to read it:
-- 🟢 **Easy** questions cover the docs broadly; the routing was tuned on them.
-- 🟡 **Medium** questions cover the same ground, but the routing never saw them. Expect these numbers on new questions.
-- 🔴 **Hard** questions each ask about one function, field or error in the SDK reference.
-- **Listed** means the section is anywhere in the list `jev.py` returns. **Printed in full** is stricter: the whole section, within the cap.
-- **Found** is recall: the share of questions whose section was found. For goals, it is the average share of each goal's needed sections, as a separate reviewer marked them. Ranges are 95% confidence intervals (Wilson; bootstrap for goals), wide on small rows.
-- **Broad goals** are first-time requests, such as moving a classifier to Jev, blinded. Splitting reads about 4 times the tokens.
-
-The table measures `jev.py` once it runs; `scripts/firing_report.py` shows how often the reminder hook prompts it. Live sessions in projects that say they use Jev met blind answer keys on 18 of 19 tests, twice, and 10 of 11 held out.
+Both tables measure `jev.py` once it runs; `scripts/firing_report.py` shows how often the reminder hook leads to a `jev.py` run.
 
 ## Install and use
 
@@ -113,7 +117,7 @@ python3 ~/.claude/skills/jev-sources/scripts/jev.py "can I put 30 passages in on
 
 Copy installs add hooks by hand: [`hooks/install-hooks.md`](hooks/install-hooks.md).
 
-To install every jev-mode skill at once, or to copy skills by hand, see the [repo README](../README.md#install).
+To install every jev-mode skill at once, see the [repo README](../README.md#install).
 
 ## Limits
 
