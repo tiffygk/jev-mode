@@ -45,7 +45,7 @@ A fifth hook, `jev-answer-check.py`, checks replies that cite the library or men
 The reminder logs every decision, fire or skip, to `<data>/logs/reminder.jsonl`: the session, the rule, the matched words and the first 120 characters of the message. The dispatch check logs each decision to `<data>/logs/dispatch.jsonl`, the reader check to `<data>/logs/reader_check.jsonl`. `<data>` is `$JEV_SOURCES_DATA`, else `~/.claude/jev-sources-data`. The logs stay on your machine.
 
 - `JEV_LOG=off` turns these logs off.
-- `JEV_FIRE_RULE=<rule>` runs another rule from `hooks/firing.py`, for testing. An unknown name falls back to the default.
+- `JEV_FIRE_RULE=<rule>` runs another rule from `hooks/firing.py`, for testing. An unknown name falls back to the default. The session state keeps at most 10 Jev words of 40 characters from each fire, so under `once_per_topic` or `combined` a repeat with more words than that fires again.
 - `python3 scripts/firing_report.py [--since YYYY-MM-DD]` reports prompts, fires and reasons per day.
 
 ## In Codex

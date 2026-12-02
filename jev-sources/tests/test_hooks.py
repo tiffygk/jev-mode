@@ -1,5 +1,7 @@
 import json, os, shutil, subprocess, sys, tempfile
 H = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "hooks")
+sys.path.insert(0, H)
+from firing import decide as firing_decide  # noqa: E402
 
 def run(hook, payload, **env):
     """Every hook test gets its own data and log folders, so none touches the real library, starts a background
@@ -167,7 +169,7 @@ def test_reminder_logs_fire_and_skip(tmp_path):
     assert run("jev-prompt-reminder.py", {"prompt": "fix the README table", "session_id": "s1", "cwd": "/w"}, **kw) is None
     a, b = _lines(tmp_path, "reminder")
     assert a["fire"] is True and a["reason"] == "jev_design" and a["session"] == "s1" and a["cwd"] == "/w"
-    assert a["rule"] == "skip_continuations" and a["words"] == ["noul"] and a["chars"] == len("is a Noul right here?") and a["prompt"] == "is a Noul right here?"
+    assert a["rule"] == "skip_mentions" and a["words"] == ["noul"] and a["chars"] == len("is a Noul right here?") and a["prompt"] == "is a Noul right here?"
     assert a["ts"].endswith("Z")
     assert b["fire"] is False and b["reason"] == "no_jev_word"
 
@@ -219,7 +221,7 @@ def test_hostile_session_id_stays_inside_state_folder(tmp_path):
 def test_unknown_rule_uses_default(tmp_path):
     out = run("jev-prompt-reminder.py", {"prompt": "is a Noul right here?", "session_id": "s1"}, JEV_FIRE_RULE="nonsense", JEV_LOG="on", JEV_SOURCES_DATA=str(tmp_path))
     assert out
-    assert _lines(tmp_path, "reminder")[0]["rule"] == "skip_continuations"
+    assert _lines(tmp_path, "reminder")[0]["rule"] == "skip_mentions"
 
 def test_unwritable_state_folder_still_prints(tmp_path):
     d = tmp_path / "logs" / "reminder_state"; d.mkdir(parents=True)
@@ -799,3 +801,73 @@ def test_plan_mode_after_recent_jev_fires_the_build_line(tmp_path):
 def test_the_build_line_names_the_sections_already_found():
     line = _build_line()
     assert "with questions for its own part and the path#heading sections already found for it" in line
+
+
+# Step 4.8 (2026-11-30): the dispatch check counts a snake-case jev_ name as Jev, and lets a repo chore that only
+# mentions Jev through. Briefs are invented.
+def test_dispatch_denies_brief_on_a_jev_snake_case_module():
+    b = "Review the retry logic in the jev_router module and report each bug with file:line. Don't edit."
+    out = run("jev-dispatch-check.py", {"tool_input": {"prompt": b}})
+    assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert run("jev-dispatch-check.py", {"tool_input": {"prompt": "Set JEV_LOG=off in the test env file."}}) is None
+
+def test_dispatch_allows_a_repo_chore_that_mentions_jev():
+    for b in ["Rebase the open branches onto main, the Jev branch included, and re-run CI on each. Report conflicts.",
+              "Write release notes from the commits since v3.1; one of them touched the Jev adapter. Output CHANGES.md.",
+              "Move the Jev fixtures into tests/fixtures/. No other changes."]:
+        assert run("jev-dispatch-check.py", {"tool_input": {"prompt": b}}) is None, b
+
+def test_dispatch_still_denies_a_chore_with_jev_design_work():
+    b = "Rename the Jev step to triage and make it ask one Choice question instead of three Noul questions."
+    out = run("jev-dispatch-check.py", {"tool_input": {"prompt": b}})
+    assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+# Fix round 1 (review of 7262cd1), C1: a brief that asks for Jev work beside a chore goes out with the line (the
+# review's probes).
+def test_dispatch_denies_jev_work_beside_a_chore():
+    for b in ["Review the Jev integration PR (#42): check the retry logic and error handling, rebase it onto main if it conflicts, and report each bug with file:line.",
+              "Fix the timeout bug in the Jev client, then cherry-pick the fix onto release/2.4.",
+              "Add retries to the Jev tagger and move the timeout value to config.yaml.",
+              "Debug why CI fails on the Jev classifier tests and fix the classifier so they pass.",
+              "Write the Jev triage step that sorts tickets into teams, and add it to the CI workflow.",
+              "Move the Jev retry logic into a shared helper and make it back off exponentially.",
+              "Extend the Jev tagger to handle refunds, then rebase the branch onto main.",
+              "Change the Jev router's fallback team to support and make sure CI passes.",
+              "Review the commits since v2.0 that touched the Jev client and report any bugs.",
+              "Rebase the Jev branch onto main and fix the failing Jev scoring logic it exposes."]:
+        out = run("jev-dispatch-check.py", {"tool_input": {"prompt": b}})
+        assert out and out["hookSpecificOutput"]["permissionDecision"] == "deny", b
+
+def test_dispatch_allows_a_chore_that_asks_why_in_its_report():
+    # "why" asks for a reason in the report here, not a question about the Jev code
+    b = "Delete the stale branches, the old Jev one included. Report what you deleted and why."
+    assert run("jev-dispatch-check.py", {"tool_input": {"prompt": b}}) is None
+
+
+# Fix round 2 (re-review of fc4e0c3, N1): the probe set's briefs. A must-act brief with no JEV-SOURCES line is refused;
+# a must-quiet chore brief goes out.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "firing_probes_4_8.json"), encoding="utf-8") as _f:
+    DISPATCH_PROBES = [p for p in json.load(_f)["probes"] if p["hook"] == "dispatch"]
+
+import pytest
+
+# A must-act brief the rule lets through is kept, tested as an expected failure (strict): "known_limit" gives the reason.
+@pytest.mark.parametrize("probe", [pytest.param(p, marks=pytest.mark.xfail(strict=True, reason=p["known_limit"]))
+                                   if p.get("known_limit") else p for p in DISPATCH_PROBES],
+                         ids=[f"{p['expect']}-{p['kind']}-{i}" for i, p in enumerate(DISPATCH_PROBES)])
+def test_dispatch_probe(probe):
+    out = run("jev-dispatch-check.py", {"tool_input": {"prompt": probe["text"]}})
+    refused = bool(out) and out["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert refused == (probe["expect"] == "act"), probe["text"]
+
+
+# Task 8 fix round 2: the clause rule (a clause after a chore clause counts as work) applies to the prompt hook only.
+# On the development half it made three real chore briefs fire on the dispatch hook, so the dispatch check keeps the
+# older rule. Brief and prompt are invented.
+def test_clause_rule_applies_to_the_prompt_hook_only():
+    brief = ("Write release notes from the commits since the last tag. Group into features, fixes and internal changes, "
+             "in plain language for users. One commit touched the Jev adapter.")
+    assert run("jev-dispatch-check.py", {"tool_input": {"prompt": brief}}) is None
+    assert firing_decide("rebase the jev branch, then plug the tagger into the refund flow", "skip_mentions")[0]
+    assert firing_decide("push the jev branch, then wire the classifier into the triage queue", "skip_mentions")[0]

@@ -1,14 +1,31 @@
 """When the reminder fires. decide() is used by the hook, the scoring script and the tests, so the rule that was
 measured is the rule that runs. Candidate rules were fixed on 2026-10-14 before any labels existed."""
 import re
-from jev_terms import JEV, HANDBACK, DESIGN, BUILD, topic_text
+from jev_terms import JEV, JEV_ID, HANDBACK, DESIGN, BUILD, topic_text, repo_chore, asks_request
 
 CONTINUATION = re.compile(r"^\s*This session is being continued from a previous conversation", re.I)
 # Jev 1.14 terms today's JEV pattern misses ("Box" alone is a common word, so only the compound counts).
 EXTRA = re.compile(r"\bbox (primitive|question)s?\b|\btypesafe-danger-zone[\w-]*", re.I)
-RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined")
+# skip_mentions (step 4.8, tuned on the firing set's development half): skip_continuations, quiet on kinds of message
+# that only mention Jev. A status note relayed from another session, opening the message in a relay shape (fix round 2:
+# "from the/another/other/a <name> session", "relaying ...", "<name> session's note" or "<name> session update:"; a
+# message about "this session" is not a relay):
+_LEAD = r"^\s*(?:<pasted_content[^>]*>\s*)?"
+_OTHER = r"(?:the|another|other|a|an|a different|the other|that)\s+(?:[\w-]+\s+){0,2}?"
+NOTE = re.compile(_LEAD + r"(?:(?:[^\n.:]{0,40}?\b(?:notes?|status|updates?|messages?|fyi|heads[- ]up|word)\s+)?from\s+"
+                  + _OTHER + r"sessions?\b|relay(?:ing|ed)\b|"
+                  r"(?!(?:this|my|our|the|current|same)\b)[\w-]+(?:\s+[\w-]+)?\s+session(?:'s|’s)?\s+"
+                  r"(?:notes?|status|updates?|messages?)\b|"
+                  # fix round 3: "other session left a note: ..."
+                  r"(?:(?:the|another|other|a|that)\s+)?(?:other\s+|[\w-]+\s+)?session\s+(?:left|sent|dropped|posted)\s+"
+                  r"(?:a\s+|this\s+)?(?:notes?|messages?|updates?)\b)", re.I)
+# talk about this skill's own hooks (the reminder, the dispatch check, "the jev-sources hook"), unless it asks to make one
+HOOK_TALK = re.compile(r"\b(?:(?:docs |jev )?reminder hooks?|dispatch (?:hooks?|checks?)|jev[- ]sources(?: \w+)? hooks?|"
+                       r"jev-prompt-reminder|jev-dispatch-check)\b", re.I)
+MAKE_HOOK = re.compile(r"\b(?:write|add|build|create|make|implement|set up)\b[^.?!\n]{0,40}\bhooks?\b", re.I)
+RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined", "skip_mentions")
 WINDOW = 10  # prompts in one session within which the same Jev words don't fire again
-DEFAULT_RULE = "skip_continuations"  # picked on blind-labeled real prompts
+DEFAULT_RULE = "skip_mentions"  # kept in step 4.8 over skip_continuations on the firing set's development half
 
 
 def jev_words(prompt, extra=True):
@@ -27,6 +44,8 @@ def decide(prompt, rule="current", recent=frozenset()):
         raise ValueError(f"unknown rule {rule!r}")
     if not isinstance(prompt, str) or HANDBACK.search(prompt):
         return False, "handback", []
+    if rule == "skip_mentions":
+        return _skip_mentions(prompt)
     words = jev_words(prompt, extra=(rule != "current"))  # "current" stays exactly today's hook
     if not words:
         return False, "no_jev_word", []
@@ -40,6 +59,24 @@ def decide(prompt, rule="current", recent=frozenset()):
     if rule in ("once_per_topic", "combined") and set(words) <= set(recent):
         return False, "repeat", words
     return True, "jev_design" if design else "jev_word", words
+
+
+def _skip_mentions(prompt):
+    t = topic_text(prompt)
+    # fix round 3: this skill's name (Jev Sources) counts as a Jev word again, as today; quieting it added nothing on the
+    # development half
+    words = sorted(set(jev_words(prompt)) | {m.group(0).lower() for m in JEV_ID.finditer(t)})
+    if not words:
+        return False, "no_jev_word", []
+    if CONTINUATION.search(prompt):
+        return False, "continuation", words
+    if NOTE.search(prompt) and not asks_request(t):  # a request inside the note still fires
+        return False, "relayed_note", words
+    if HOOK_TALK.search(t) and not MAKE_HOOK.search(t):
+        return False, "hook_talk", words
+    if repo_chore(prompt, clauses=True):  # task 8 fix round 2: the clause rule is the prompt hook's only
+        return False, "repo_chore", words
+    return True, "jev_design" if DESIGN.search(t) else "jev_word", words
 
 
 def recent_words(state):
