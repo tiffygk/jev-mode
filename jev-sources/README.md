@@ -87,7 +87,7 @@ The next table uses the development set (124 requests the changes were chosen on
 
 Both tables measure `jev.py` once it runs; `scripts/firing_report.py` shows how often the reminder hook leads to a `jev.py` run.
 
-**[Read the full eval here](https://tiffygk.github.io/jev-mode/evals/)**
+**[Read the full eval here](https://tiffygk.github.io/jev-mode/evals/2026-12-jev-sources-retrieval/)**
 
 ## Install and use
 

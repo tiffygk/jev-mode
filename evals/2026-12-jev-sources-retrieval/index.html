@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A pre-registered, held-out evaluation of Jev Sources, a documentation retriever for coding agents: control against treatment, guardrail metrics, subgroups and an independent recount.">
+<title>Jev Sources held-out result</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700&family=VT323&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fefefe; --ink: #1e1e1e; --paper: #e5e5e5; --line: #1e1e1e; --dim: #5a5a5a;
+  --pink: #f386a1; --magenta: #d45bb6; --sage: #abbab9; --grid: rgba(212, 91, 182, .22);
+  --magenta-ink: #a3308a;
+  --shadow: 3px 3px 0 var(--ink);
+  --display: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --pixel: "VT323", "JetBrains Mono", ui-monospace, monospace;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #17111f; --ink: #f4eef8; --paper: #251c30; --line: #f4eef8; --dim: #b8aec2;
+  --pink: #f386a1; --magenta: #e07ccb; --sage: #7f9594; --grid: rgba(243, 134, 161, .18); color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #17111f; --ink: #f4eef8; --paper: #251c30; --line: #f4eef8; --dim: #b8aec2;
+  --pink: #f386a1; --magenta: #e07ccb; --sage: #7f9594; --grid: rgba(243, 134, 161, .18); color-scheme: dark }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --magenta-ink: #e896d6 } }
+:root[data-theme="dark"] { --magenta-ink: #e896d6 }
+* { box-sizing: border-box; min-width: 0 }
+body {
+  background:
+    linear-gradient(transparent 0 55%, var(--bg) 100%),
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 40px),
+    var(--bg);
+  color: var(--ink); font-family: var(--display); font-size: 16px; line-height: 1.45;
+  padding-left: max(4vw, 24px, env(safe-area-inset-left, 0px)); padding-right: max(4vw, 24px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 56px; overflow-x: clip;
+}
+main { max-width: 1200px; margin: 0 auto; display: grid; gap: 22px }
+.win { background: var(--bg); border: 2px solid var(--line); box-shadow: var(--shadow) }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--ink); color: var(--bg);
+  font-family: var(--pixel); font-size: 20px; line-height: 1; padding: 5px 10px 4px }
+.bar .dots { display: flex; gap: 5px }
+.bar .dots i { width: 11px; height: 11px; border: 2px solid var(--bg); display: block }
+.pad { padding: 18px 20px; display: grid; gap: 12px }
+h1 { font-weight: 600; font-size: clamp(1.9rem, 6vw, 2.9rem); line-height: 1.08; margin: 0; letter-spacing: -.01em; text-wrap: balance }
+h2 { margin: 6px 0 0; width: fit-content; font-size: 1.15rem; line-height: 1.2; background: var(--pink); color: #1e1e1e;
+  border: 2px solid var(--line); padding: 3px 10px }
+.lead { background: var(--pink); color: #1e1e1e; padding: 1px 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone }
+h3 { margin: 4px 0 0; font-size: 1.05rem; line-height: 1.2; font-weight: 600 }
+summary { cursor: pointer; list-style: none }
+summary::-webkit-details-marker { display: none }
+details > summary.bar > span:first-child::before { content: "[+] " }
+details[open] > summary.bar > span:first-child::before { content: "[-] " }
+details.sub > summary h2 { display: inline-block; margin: 0 }
+details.sub > summary h2::before { content: "[+] " }
+details.sub[open] > summary h2::before { content: "[-] " }
+.subbody { display: grid; gap: 12px; margin-top: 12px }
+.toc { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 4px 14px; background: var(--bg);
+  border: 2px solid var(--line); box-shadow: var(--shadow); padding: 6px 12px; font-family: var(--pixel); font-size: 18px; line-height: 1.2 }
+.toc a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px }
+.toc a:hover { background: var(--pink); color: #1e1e1e }
+[id] { scroll-margin-top: 96px }
+.bar.hot { background: var(--pink); color: #1e1e1e }
+.bar.hot .dots i { border-color: #1e1e1e }
+.sum th, .sum td { white-space: nowrap }
+.sum td:nth-child(2) { white-space: normal }
+p { margin: 0 }
+.sub { color: var(--dim); max-width: 90ch }
+.chips { display: flex; flex-wrap: wrap; gap: 8px }
+.chip { font-family: var(--pixel); font-size: 19px; line-height: 1; padding: 5px 8px 4px; border: 2px solid var(--line); background: var(--paper); white-space: nowrap; font-variant-numeric: tabular-nums }
+.chip.hot { background: var(--pink); color: #1e1e1e; border-color: #1e1e1e }
+.ask { border: 2px solid var(--line); background: var(--paper); padding: 14px 16px; display: grid; gap: 8px }
+.ask b { font-family: var(--pixel); font-weight: 400; font-size: 24px; line-height: 1; color: var(--magenta-ink) }
+.fig { display: grid; gap: 14px }
+.row { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 6px 14px; align-items: center }
+.rlab { font-size: .95rem; line-height: 1.25 }
+.rlab small { display: block; color: var(--dim); font-size: .85rem; font-variant-numeric: tabular-nums }
+.track { position: relative; height: 34px; border-bottom: 2px solid var(--line) }
+.zero, .limit { position: absolute; top: -6px; bottom: -2px; width: 0; border-left: 2px solid var(--line) }
+.limit { border-left: 2px dashed var(--magenta) }
+.ci { position: absolute; top: 12px; height: 10px; background: var(--pink); border: 2px solid var(--line) }
+.ci.down { background: var(--sage) }
+.dot { position: absolute; top: 8px; width: 18px; height: 18px; margin-left: -9px; background: var(--ink); border: 2px solid var(--bg) }
+.axis { position: relative; height: 22px; font-family: var(--pixel); font-size: 18px; color: var(--dim) }
+.axis span { position: absolute; transform: translateX(-50%); white-space: nowrap }
+.key { font-size: .85rem; color: var(--dim) }
+.key i { display: inline-block; width: 18px; border-top: 2px dashed var(--magenta); vertical-align: middle; margin-right: 4px }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-size: .95rem }
+th, td { text-align: left; padding: 8px 8px; border-bottom: 2px solid var(--line); vertical-align: top }
+th { font-family: var(--pixel); font-weight: 400; font-size: 20px; line-height: 1; color: var(--th-ink) }
+:root { --th-ink: var(--magenta-ink) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --th-ink: var(--pink) } }
+:root[data-theme="dark"] { --th-ink: var(--pink) }
+#summary .pad { gap: 8px; padding-block: 12px }
+#summary a { color: var(--magenta-ink); font-weight: 600 }
+#summary h1 { font-size: clamp(1.6rem, 4vw, 2.3rem) }
+table th, table td { padding: 4px 8px; line-height: 1.25 }
+table td small { display: inline; margin-left: 6px; font-size: .75rem; white-space: nowrap }
+td.n:has(small) { white-space: normal }
+#subgroup details td small { display: block; margin-left: 0 }
+#subgroup details th { font-size: 17px }
+#subgroup details th, #subgroup details td { padding: 4px 5px }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap }
+td small { display: block; color: var(--dim); font-size: .8rem; white-space: nowrap }
+ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px }
+.note { font-family: var(--mono); font-size: .75rem; color: var(--dim) }
+@media (max-width: 600px) {
+  .sum th, .sum td { white-space: normal }
+  .row { grid-template-columns: minmax(0, 1fr) }
+  table { font-size: 13px }
+  th, td { padding: 6px 4px }
+  th { font-size: 17px }
+  td.n { white-space: normal }
+  td small { white-space: normal }
+}
+.legend { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 8px 16px; margin: 0 }
+.legend dt { font-family: var(--pixel); font-size: 20px; line-height: 1.1 }
+.legend dd { margin: 0 }
+.gm { display: block; margin-top: 4px }
+.steps { margin: 0; padding-left: 1.4em; display: grid; gap: 8px }
+@media (max-width: 600px) {
+  .legend { grid-template-columns: minmax(0, 1fr); gap: 2px }
+  .legend dd { margin-bottom: 8px }
+  .stack thead { display: none }
+  .stack tr { display: grid; padding-block: 8px; border-bottom: 2px solid var(--line) }
+  .stack td { border-bottom: 0; padding: 3px 0 }
+  .stack td::before { content: attr(data-l); display: block; font-family: var(--pixel); font-size: 17px; color: var(--dim) }
+}
+</style>
+
+<main>
+  
+</head>
+<body>
+<nav class="toc" aria-label="Sections"><a href="#summary">Summary</a><a href="#legend">Legend</a><a href="#methodology">Methodology</a><a href="#tested">What was tested</a><a href="#primary">Primary and guardrail metrics</a><a href="#gain">Where the gain comes from</a><a href="#results">Control and treatment</a><a href="#subgroup">Subgroup analysis</a><a href="#hooks">Hook test</a><a href="#sensitivity">One-at-a-time sensitivity analysis</a><a href="#key">Answer key</a><a href="#validation">Verification</a><a href="#limits">Limitations and assumptions</a><a href="#leakage">Data leakage and deviations</a></nav>
+  <details class="win" id="summary" open>
+    <summary class="bar hot"><span>EXECUTIVE SUMMARY</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <h1>The treatment hands over 81% of needed facts, up from 71% for the control, on 109 held-out requests</h1>
+      <p class="sub">Executive summary</p>
+      <p>Jev Sources is a retrieval skill that hands a coding agent the TypeSafe documentation sections a request needs. The four-change treatment ships, with a new rule for its two hooks. <a href="https://github.com/tiffygk/jev-mode/blob/main/jev-sources/README.md">Install Jev Sources from its README</a>, or see the other tools in the <a href="https://github.com/tiffygk/jev-mode">jev-mode repo</a>.</p>
+      <div class="scroll"><table class="sum">
+        <thead><tr><th>Metric</th><th>Role</th><th>Control</th><th>Treatment</th><th>Difference</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Fact recall, any statement</td><td>Primary metric</td><td class="n">0.712</td><td class="n">0.814</td><td class="n">+1,020 bps<small>670 to 1,410</small></td><td>Improved</td></tr>
+          <tr><td>Fact recall, full statements only</td><td>Primary metric, second count</td><td class="n">0.565</td><td class="n">0.686</td><td class="n">+1,210 bps<small>820 to 1,650</small></td><td>Improved</td></tr>
+          <tr><td>Section precision</td><td>Guardrail metric, -700 bps margin</td><td class="n">0.455</td><td class="n">0.431</td><td class="n">-240 bps<small>-380 to -100</small></td><td>Within guardrail</td></tr>
+          <tr><td>Printed tokens</td><td>Guardrail metric, at most 2.5x</td><td class="n">1.05M</td><td class="n">1.86M</td><td class="n">1.77x<small>1.71 to 1.83</small></td><td>Within guardrail</td></tr>
+          <tr><td>p95 latency</td><td>Guardrail metric, under 10 s</td><td class="n">2.87 s</td><td class="n">2.94 s</td><td class="n">+0.07 s</td><td>Within guardrail</td></tr>
+          <tr><td>Message hook recall</td><td>Hook rule</td><td class="n">0.879</td><td class="n">1.000</td><td class="n">+1,210 bps<small>4 more</small></td><td>Higher; 9 discordant pairs, too few to show a difference</td></tr>
+          <tr><td>Message hook precision</td><td>Hook rule</td><td class="n">0.349</td><td class="n">0.384</td><td class="n">+340 bps</td><td>Higher; no interval on the difference</td></tr>
+          <tr><td>Brief hook recall</td><td>Hook rule</td><td class="n">0.944</td><td class="n">1.000</td><td class="n">+560 bps<small>1 more</small></td><td>Higher; 1 discordant pair, too few to show a difference</td></tr>
+          <tr><td>Brief hook precision</td><td>Hook rule</td><td class="n">0.500</td><td class="n">0.514</td><td class="n">+140 bps</td><td>Higher; no interval on the difference</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Held-out set, 109 requests; hooks, 116 and 59 labeled messages. Intervals: 97.5% for fact recall and precision, 95% for tokens.</p>
+      <p>An independent model matched all 172 numbers from the per-request tables.</p>
+      <div class="chips">
+        <span class="chip hot">Treatment ships</span>
+        <span class="chip">0 facts lost</span>
+        <span class="chip">Hook rule ships</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="win" id="legend">
+    <summary class="bar"><span>LEGEND</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <dl class="legend">
+        <dt>Control</dt><dd>The skill before the four changes, kept as the baseline.</dd>
+        <dt>Treatment</dt><dd>The version with the change under test.</dd>
+        <dt>Difference</dt><dd>Treatment minus control (the effect size). Shares and scores are in basis points (bps): 100 bps is one point, or 0.01 of a share, so 0.814 against 0.712 is +1,020 bps. Tokens are a ratio, latency is in seconds. Each is the mean of the per-request differences, both versions run on the same request (a paired comparison).</dd>
+        <dt>Primary metric</dt><dd>The one result the test answers, and the optimizing metric: pushed as high as it goes among options that clear every guardrail. Here, fact recall.</dd>
+        <dt>Guardrail metric</dt><dd>A measure watched for harm elsewhere while the primary metric improves; crossing its limit stops a ship. Here: section precision (700 bps non-inferiority margin), printed tokens (2.5x the control) and p95 latency (10 s).</dd>
+        <dt>Fact recall</dt><dd>Of the facts a request needs, the share the printed sections state. It has two counts. Say a needed fact is "refunds are allowed within 30 days" and a section says only "refunds are allowed": it states the fact in part (the rule without its condition).<br>Any statement: a fact counts when a section states it in full or in part. The test decided on this count.<br>Full statements only: a fact counts only when a section states all of it. The claim had to pass under this count too.</dd>
+        <dt>Section precision</dt><dd>Of the sections printed, the share the answer key's judges marked needed or helpful.</dd>
+        <dt>F1, F2</dt><dd>One score each from precision and recall. F1 weighs a miss and an extra the same; F2 weighs a miss four times an extra.</dd>
+        <dt>Points</dt><dd>Hundredths of a share: a change of 0.102 is 10.2 points.</dd>
+        <dt>Recall (hooks)</dt><dd>Of the messages that should fire the hook, the share that did.</dd>
+        <dt>Precision (hooks)</dt><dd>Of the times the hook fired, the share that were needed.</dd>
+        <dt>False positive rate</dt><dd>Of the messages that should not fire the hook, the share that did.</dd>
+        <dt>False negatives</dt><dd>Messages that should have fired the hook and didn't.</dd>
+        <dt>Accuracy</dt><dd>The share of all messages the hook decided correctly.</dd>
+        <dt>Discordant pairs</dt><dd>Messages the two rules decided differently; the hook test compares only these.</dd>
+        <dt>p95 latency</dt><dd>The time 19 of 20 requests finish within.</dd>
+        <dt>Median latency (p50)</dt><dd>The time half of the requests finish within.</dd>
+        <dt>Confidence interval</dt><dd>The small numbers under a figure: a range of plausible values. 95% unless marked; the two deciding differences use 97.5%. Hook shares use Wilson intervals, which stay sensible near 0 and 1.</dd>
+        <dt>Cohen's kappa</dt><dd>Agreement between two judges beyond chance: 1 is perfect, 0 is chance.</dd>
+      </dl>
+    </div>
+  </details>
+
+  <details class="win" id="methodology" open>
+    <summary class="bar"><span>METHODOLOGY</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <p>A pre-registered, paired comparison on the same requests: the control (the skill before these changes) against the treatment (four changes). Design, scoring code and decision rule were frozen and hashed before the held-out set was scored; later changes are under data leakage and deviations.</p>
+      <ol class="steps">
+        <li><b>Request bank and split.</b> Real logged and written requests in five types (questions, build tasks, briefs for a helper agent, code reviews, SDK code-name lookups), plus questions the docs can't answer. About half the non-SDK requests tempt a known integration mistake. A seeded split gave a development set (124 scored requests) and a held-out set (109 scored).</li>
+        <li><b>Answer key.</b> LLM judges, blind to which setup printed which section, judged every printed section and listed the facts each request needs. Fresh judges re-judged a sample for inter-rater agreement (Cohen's kappa).</li>
+        <li><b>Metrics.</b> Primary metric and optimizing metric: per-request fact recall, the share of needed facts the printed sections state, averaged over requests.<span class="gm">Guardrail metrics: section precision, within a 700 bps non-inferiority margin of the control; printed tokens, at most 2.5 times the control's; p95 latency, under 10 s.</span> F1 and F2 are reported only.</li>
+        <li><b>Tuning on the development set.</b> A root-cause audit of the control's misses named candidate fixes; 10 single changes and 6 combinations ran behind feature flags. A candidate was kept only if its fact recall gain's 95% interval excluded 0 under two independent judging rounds, it held the precision and token guardrails, and it fixed facts toward its target cause. The kept changes were combined and re-checked.</li>
+        <li><b>Held-out test, scored once.</b> Ship if the 97.5% bootstrap interval of the paired fact recall difference excludes 0 and the precision difference's lower bound stays above -700 bps, under both counts of fact recall (any statement, full statements only). Statistical power to detect a 550 bps gain with 109 requests was about 80%.</li>
+        <li><b>Hooks.</b> A separate labeled message set, tuned on a development set and scored once on a held-out set. The rules are compared with McNemar's test, in its exact form for small samples, on the discordant pairs; shares carry Wilson intervals.</li>
+        <li><b>Independent recount.</b> A separate model, given only the per-request tables and the rules, recomputed every reported number.</li>
+      </ol>
+    </div>
+  </details>
+
+  <section class="win" id="tested">
+    <div class="bar"><span>WHAT WAS TESTED</span><span class="dots"><i></i><i></i></span></div>
+    <div class="pad">
+      <p>Jev Sources is a coding-agent RAG retriever. It loads matching TypeSafe documentation so an integration follows the docs' best practices, not the agent's lossy memory. It routes across more than 1,300 documentation sections by keyword matching, semantic meaning and a topic map; fact recall was 71% at the start of this test. The work tested 10 retrieval improvements under feature flags, among them reciprocal rank fusion, generated query rules, exact-match symbol lookup and chunk merging, plus combined runs where the context budget masks a change's gain. A Jev reranking stage is next.</p>
+      <details class="sub"><summary><h2>Development set testing</h2></summary><div class="subbody">
+      <p>Each candidate ran on the development set against the control. Most failed alone. Reading sections in full fixed 68 facts and broke 21 because the 12,000-token budget pushed other sections out; its gain showed once the budget grew. Gains in bps, 95% intervals beneath; the guardrail's lower bound where the gain was shown.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Change</th><th>Fact recall gain</th><th>Guardrail low end</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>The four kept changes together (the treatment)</td><td class="n">+1,150 bps<small>850 to 1,490</small></td><td class="n">-570 bps</td><td>Passed; frozen and tested on the held-out set</td></tr>
+          <tr><td>Bigger text budget (12,000 to 24,000 tokens)</td><td class="n">+420 bps<small>230 to 630</small></td><td class="n">-450 bps</td><td>Kept</td></tr>
+          <tr><td>Topic map for every page</td><td class="n">+180 bps<small>70 to 310</small></td><td class="n">-40 bps</td><td>Kept</td></tr>
+          <tr><td>Exact-match symbol lookup for SDK identifiers</td><td class="n">+170 bps<small>90 to 260</small></td><td class="n">+30 bps</td><td>Kept</td></tr>
+          <tr><td>Read every section in full + bigger budget</td><td class="n">+940 bps<small>640 to 1,280</small></td><td class="n">-590 bps</td><td>Kept</td></tr>
+          <tr><td>Read meaning matches in full + bigger budget</td><td class="n">+940 bps<small>650 to 1,280</small></td><td class="n">-630 bps</td><td>Passed; the read-everything version chosen</td></tr>
+          <tr><td>More keyword picks + bigger budget</td><td class="n">+930 bps<small>700 to 1,170</small></td><td class="n">-860 bps</td><td>Failed the guardrail</td></tr>
+          <tr><td>More picks + no per-page limit + bigger budget</td><td class="n">+970 bps<small>710 to 1,230</small></td><td class="n">-750 bps</td><td>Failed the guardrail</td></tr>
+          <tr><td>Read every picked section in full</td><td class="n">+270 bps<small>-40 to 600</small></td><td>not reached</td><td>Gain not shown alone</td></tr>
+          <tr><td>Read meaning matches in full</td><td class="n">+250 bps<small>-30 to 560</small></td><td>not reached</td><td>Gain not shown alone</td></tr>
+          <tr><td>Chunk merging</td><td class="n">+80 bps<small>-90 to 280</small></td><td>not reached</td><td>Gain not shown</td></tr>
+          <tr><td>More keyword picks (12)</td><td class="n">+70 bps<small>-240 to 360</small></td><td>not reached</td><td>Gain not shown</td></tr>
+          <tr><td>Generated query rules</td><td class="n">0 bps<small>-30 to 40</small></td><td>not reached</td><td>Gain not shown</td></tr>
+          <tr><td>No per-page limit</td><td class="n">-10 bps<small>-110 to 100</small></td><td>not reached</td><td>Gain not shown</td></tr>
+          <tr><td>Reciprocal rank fusion of lexical and dense results</td><td class="n">-150 bps<small>-510 to 210</small></td><td>not reached</td><td>Gain not shown (60 facts fixed, 66 broken)</td></tr>
+          <tr><td>More picks + no per-page limit</td><td class="n">+170 bps<small>-150 to 490</small></td><td>not reached</td><td>Gain not shown</td></tr>
+          <tr><td>Rank fusion without the topic map</td><td class="n">-160 bps<small>-540 to 220</small></td><td>not reached</td><td>Gain not shown</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Development set, 124 scored requests, first of two judging rounds (the second agreed on every verdict). Guardrail low ends are against the 700 bps margin, set at 500 bps until tuning ended and widened before any held-out scoring.</p>
+      </div></details>
+      <h2>Held-out set final test</h2>
+      <h3>Test 1: which sections the skill prints</h3>
+      <p>Both versions run each request through the same steps. The treatment changes four.</p>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Step</th><th>Control</th><th>Treatment</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Step">Find sections by topic</td><td data-l="Control">A hand-made topic map of 37 topics, plus keyword and meaning matches</td><td data-l="Treatment">A topic map entry for every page, built from the docs' titles and headings; keyword and meaning matches unchanged</td></tr>
+          <tr><td data-l="Step">Find code names (SDK classes and methods)</td><td data-l="Control">Keyword match only</td><td data-l="Treatment">A name lookup sends an exact or near-exact code name straight to the section that defines it</td></tr>
+          <tr><td data-l="Step">Print or point</td><td data-l="Control">A section prints in full only if short (under 2,500 tokens) or the request has a limiting word such as "must" or "only"; the rest print as a one-line pointer the assistant must follow</td><td data-l="Treatment">Every picked section prints in full</td></tr>
+          <tr><td data-l="Step">Text budget</td><td data-l="Control">Full sections up to 12,000 tokens; past that, pointers</td><td data-l="Treatment">Up to 24,000 tokens</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Test 2: when the assistant is sent to the skill</h3>
+      <p>Two hooks decide this, and the control rule failed in both directions. It sometimes missed requests that needed the docs, and it fired whenever Jev was mentioned, so a passing mention loaded documentation nobody needed, used up the user's tokens and got in the way. Both rules fire on a Jev word; the treatment rule adds cases where they don't.</p>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Hook</th><th>Control</th><th>Treatment</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Hook">Message hook: reads each message</td><td data-l="Control">Fires on any Jev word, except in a summary that continues an earlier session or a report a helper agent hands back</td><td data-l="Treatment">Also does not fire on a relayed status note from another session that asks for nothing, on talk about a hook by name, or on a message asking only for a repo chore (version control, CI, deploys, renames). A Jev name written as code counts as a Jev word</td></tr>
+          <tr><td data-l="Hook">Brief hook: reads each brief handed to a helper agent</td><td data-l="Control">Stops a brief that has a Jev word but no docs line, unless it says why it makes no Jev claims</td><td data-l="Treatment">Also lets through a brief that asks only for a repo chore, and counts a Jev name written as code</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <details class="win" id="primary" open>
+    <summary class="bar"><span>PRIMARY METRIC AND GUARDRAIL METRIC</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <p>Each bar is the treatment minus control difference over the 109 requests, with its 97.5% confidence interval. Fact recall, the primary metric, improved if its whole bar sits right of 0. Section precision, a guardrail metric, may fall but must stay right of the dashed margin.</p>
+      <div class="fig" id="fig"></div>
+      <p class="key"><i></i>guardrail margin, -700 bps (-0.07), moved from -500 bps after the development set and before any held-out scoring; the low end here, -380 bps, clears -500 too. Axis in bps.</p>
+    </div>
+  </details>
+
+  <details class="win" id="gain" open>
+    <summary class="bar"><span>WHERE THE GAIN COMES FROM</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <p>The control often names the right section but points to it instead of printing it. The treatment prints it. These recounts decide nothing; they show how much of the gain rests on printing rather than pointing.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Fact recall counted</th><th>Control</th><th>Treatment</th><th>Difference</th></tr></thead>
+        <tbody>
+          <tr><td>As scored: printed text only</td><td class="n">0.712</td><td class="n">0.814</td><td class="n">+1,020 bps</td></tr>
+          <tr><td>Sections given a pointer count as handed over</td><td class="n">0.757</td><td class="n">0.818</td><td class="n">+610 bps</td></tr>
+          <tr><td>Every other section a setup points to counts too</td><td class="n">0.795</td><td class="n">0.818</td><td class="n">+230 bps</td></tr>
+          <tr><td>Without facts that only the treatment's sections carry</td><td class="n">0.724</td><td class="n">0.799</td><td class="n">+760 bps</td></tr>
+        </tbody>
+      </table></div>
+      <p>If an assistant always followed every pointer, the difference would shrink to about 2 points. The test measures what is printed, not what an assistant goes on to open. These differences have no interval.</p>
+    </div>
+  </details>
+
+  <details class="win" id="results" open>
+    <summary class="bar"><span>CONTROL AND TREATMENT</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <p>Means over the 109 requests, 95% intervals beneath.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Measure</th><th>Control</th><th>Treatment</th><th>Difference</th></tr></thead>
+        <tbody>
+          <tr><td>Fact recall, any statement</td><td class="n">0.712<small>0.654 to 0.768</small></td><td class="n">0.814<small>0.766 to 0.857</small></td><td class="n">+1,020 bps<small>670 to 1,410</small></td></tr>
+          <tr><td>Fact recall, full statements only</td><td class="n">0.565</td><td class="n">0.686</td><td class="n">+1,210 bps<small>820 to 1,650</small></td></tr>
+          <tr><td>Section precision</td><td class="n">0.455<small>0.415 to 0.496</small></td><td class="n">0.431<small>0.394 to 0.468</small></td><td class="n">-240 bps<small>-380 to -100</small></td></tr>
+          <tr><td>F2</td><td class="n">0.379<small>0.345 to 0.412</small></td><td class="n">0.495<small>0.455 to 0.533</small></td><td class="n">+1,160 bps<small>960 to 1,380</small></td></tr>
+          <tr><td>F1</td><td class="n">0.393<small>0.360 to 0.427</small></td><td class="n">0.458<small>0.421 to 0.494</small></td><td class="n">+640 bps<small>480 to 810</small></td></tr>
+          <tr><td>Tokens printed, whole held-out set</td><td class="n">1.05M</td><td class="n">1.86M</td><td class="n">1.77x<small>1.71 to 1.83</small></td></tr>
+          <tr><td>p95 latency</td><td class="n">2.87 s<small>upper end 2.89 s</small></td><td class="n">2.94 s<small>upper end 2.95 s</small></td><td class="n">+0.07 s</td></tr>
+          <tr><td>Median latency (p50)</td><td class="n">0.84 s</td><td class="n">0.86 s</td><td class="n">+0.02 s</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Difference intervals are 97.5% for the fact recall counts, precision, F2 and F1 (the test's level). Tokens: treatment-to-control ratio, 95% interval, against the 2.5x guardrail. Latency: well under the 10 s guardrail at the upper end of p95; latency differences have no interval.</p>
+      <p>The treatment's mean fact recall, 0.814, is above the 0.80 goal; its interval's low end, 0.766, is below it. It never lost a fact the control handed over, under either count. On the development set, where the four changes were chosen, the gain was similar: +0.115 (95% interval 0.085 to 0.149) on 124 requests, with precision down 0.042 (0.027 to 0.057).</p>
+    </div>
+  </details>
+
+  <details class="win" id="subgroup" open>
+    <summary class="bar"><span>SUBGROUP ANALYSIS: BY QUESTION TYPE AND TRICK AGAINST PLAIN</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <p><b class="lead">SDK questions miss the most facts, in both versions, even when the exact name is asked.</b> The control hands over about a third of the facts an SDK question needs, the treatment about half; every other type is above 0.75 with the treatment. On fact recall, trick requests gained 1,090 bps and plain ones 1,020 bps; the gap between them was not tested.</p>
+      <p>These are the development set's numbers: 124 requests, the same judges, margin and four changes. The changes were chosen on this set, so the treatment's gains may run a little high; overall they match the held-out set closely (+0.115 here, +0.102 held out). Held-out breakdowns are sealed (why, at the end of this section). Means, 95% confidence intervals beneath; a group under 10 requests is marked too small.</p>
+      <h2>Fact recall (any statement) by type</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Type</th><th>n</th><th>Control</th><th>Treatment</th><th>Difference</th></tr></thead>
+        <tbody><tr><td>SDK code names</td><td class="n">30</td><td class="n">0.362<small>0.250 to 0.480</small></td><td class="n">0.506<small>0.405 to 0.610</small></td><td class="n">+1,450 bps<small>1,040 to 1,870</small></td></tr><tr><td>Briefs for a helper agent</td><td class="n">20</td><td class="n">0.675<small>0.563 to 0.784</small></td><td class="n">0.821<small>0.719 to 0.911</small></td><td class="n">+1,460 bps<small>750 to 2,270</small></td></tr><tr><td>Questions to answer</td><td class="n">35</td><td class="n">0.757<small>0.648 to 0.854</small></td><td class="n">0.876<small>0.807 to 0.937</small></td><td class="n">+1,200 bps<small>450 to 2,120</small></td></tr><tr><td>Build tasks</td><td class="n">30</td><td class="n">0.822<small>0.722 to 0.911</small></td><td class="n">0.903<small>0.824 to 0.964</small></td><td class="n">+810 bps<small>280 to 1,470</small></td></tr><tr><td>Code reviews (too small)</td><td class="n">9</td><td class="n">0.739<small>0.621 to 0.857</small></td><td class="n">0.788<small>0.692 to 0.886</small></td><td class="n">+490 bps<small>80 to 1,010</small></td></tr><tr><td>All types</td><td class="n">124</td><td class="n">0.663<small>0.604 to 0.721</small></td><td class="n">0.778<small>0.729 to 0.825</small></td><td class="n">+1,150 bps<small>850 to 1,490</small></td></tr></tbody>
+      </table></div>
+      <h2>Section precision by type</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Type</th><th>n</th><th>Control</th><th>Treatment</th><th>Difference</th></tr></thead>
+        <tbody><tr><td>SDK code names</td><td class="n">30</td><td class="n">0.347<small>0.273 to 0.429</small></td><td class="n">0.339<small>0.281 to 0.402</small></td><td class="n">-90 bps<small>-390 to 220</small></td></tr><tr><td>Briefs for a helper agent</td><td class="n">20</td><td class="n">0.625<small>0.513 to 0.726</small></td><td class="n">0.577<small>0.480 to 0.667</small></td><td class="n">-480 bps<small>-890 to -90</small></td></tr><tr><td>Questions to answer</td><td class="n">35</td><td class="n">0.457<small>0.393 to 0.520</small></td><td class="n">0.423<small>0.366 to 0.480</small></td><td class="n">-340 bps<small>-620 to -60</small></td></tr><tr><td>Build tasks</td><td class="n">30</td><td class="n">0.550<small>0.483 to 0.615</small></td><td class="n">0.487<small>0.434 to 0.542</small></td><td class="n">-630 bps<small>-940 to -320</small></td></tr><tr><td>Code reviews (too small)</td><td class="n">9</td><td class="n">0.791<small>0.732 to 0.842</small></td><td class="n">0.689<small>0.612 to 0.761</small></td><td class="n">-1,020 bps<small>-1,440 to -580</small></td></tr><tr><td>All types</td><td class="n">124</td><td class="n">0.504<small>0.463 to 0.546</small></td><td class="n">0.462<small>0.428 to 0.497</small></td><td class="n">-420 bps<small>-570 to -270</small></td></tr></tbody>
+      </table></div>
+      <p>The treatment's precision falls most on code reviews and build tasks, where it prints full sections the control only pointed to; on SDK questions it holds.</p>
+      <details class="sub"><summary><h2>Subgroup analysis: trick against plain within each type</h2></summary><div class="subbody">
+      <p>A trick request is built to tempt a common mistake, such as a yes-or-no check with no "not sure" answer; the docs' rule that corrects it is one of the facts needed. A plain request tempts none. SDK questions have their own tricks (next table); the 10 questions with no answer in the docs need no facts, so neither appears here.</p>
+      <p><b>Fact recall (any statement)</b></p>
+      <div class="scroll"><table>
+        <thead><tr><th>Type</th><th>Plain n</th><th>Plain control</th><th>Plain treatment</th><th>Plain difference</th><th>Trick n</th><th>Trick control</th><th>Trick treatment</th><th>Trick difference</th></tr></thead>
+        <tbody><tr><td>Questions to answer</td><td class="n">20</td><td class="n">0.755<small>0.603 to 0.888</small></td><td class="n">0.890<small>0.795 to 0.967</small></td><td class="n">+1,350 bps<small>100 to 2,750</small></td><td class="n">15</td><td class="n">0.759<small>0.602 to 0.892</small></td><td class="n">0.858<small>0.750 to 0.950</small></td><td class="n">+990 bps<small>300 to 1,820</small></td></tr><tr><td>Build tasks</td><td class="n">15</td><td class="n">0.817<small>0.663 to 0.937</small></td><td class="n">0.883<small>0.733 to 0.982</small></td><td class="n">+650 bps<small>100 to 1,480</small></td><td class="n">15</td><td class="n">0.827<small>0.683 to 0.940</small></td><td class="n">0.924<small>0.857 to 0.978</small></td><td class="n">+970 bps<small>170 to 2,020</small></td></tr><tr><td>Briefs for a helper agent</td><td class="n">10</td><td class="n">0.645<small>0.468 to 0.823</small></td><td class="n">0.748<small>0.580 to 0.911</small></td><td class="n">+1,030 bps<small>250 to 2,120</small></td><td class="n">10</td><td class="n">0.705<small>0.568 to 0.830</small></td><td class="n">0.893<small>0.807 to 0.967</small></td><td class="n">+1,880 bps<small>830 to 3,080</small></td></tr><tr><td>Code reviews</td><td class="n">1 (too small)</td><td class="n">0.667</td><td class="n">0.667</td><td class="n">0 bps</td><td class="n">8 (too small)</td><td class="n">0.749<small>0.616 to 0.879</small></td><td class="n">0.803<small>0.698 to 0.909</small></td><td class="n">+550 bps<small>0 to 1,110</small></td></tr><tr><td>All but SDK</td><td class="n">46</td><td class="n">0.749<small>0.658 to 0.833</small></td><td class="n">0.852<small>0.779 to 0.916</small></td><td class="n">+1,020 bps<small>430 to 1,760</small></td><td class="n">48</td><td class="n">0.767<small>0.691 to 0.835</small></td><td class="n">0.877<small>0.829 to 0.920</small></td><td class="n">+1,090 bps<small>650 to 1,610</small></td></tr></tbody>
+      </table></div>
+      <p><b>Section precision</b></p>
+      <div class="scroll"><table>
+        <thead><tr><th>Type</th><th>Plain n</th><th>Plain control</th><th>Plain treatment</th><th>Plain difference</th><th>Trick n</th><th>Trick control</th><th>Trick treatment</th><th>Trick difference</th></tr></thead>
+        <tbody><tr><td>Questions to answer</td><td class="n">20</td><td class="n">0.403<small>0.308 to 0.502</small></td><td class="n">0.395<small>0.305 to 0.486</small></td><td class="n">-90 bps<small>-400 to 220</small></td><td class="n">15</td><td class="n">0.529<small>0.472 to 0.585</small></td><td class="n">0.462<small>0.411 to 0.512</small></td><td class="n">-680 bps<small>-1,110 to -230</small></td></tr><tr><td>Build tasks</td><td class="n">15</td><td class="n">0.500<small>0.403 to 0.597</small></td><td class="n">0.434<small>0.362 to 0.505</small></td><td class="n">-660 bps<small>-1,080 to -270</small></td><td class="n">15</td><td class="n">0.600<small>0.514 to 0.681</small></td><td class="n">0.539<small>0.469 to 0.615</small></td><td class="n">-610 bps<small>-1,060 to -120</small></td></tr><tr><td>Briefs for a helper agent</td><td class="n">10</td><td class="n">0.575<small>0.408 to 0.737</small></td><td class="n">0.510<small>0.371 to 0.639</small></td><td class="n">-650 bps<small>-1,310 to -60</small></td><td class="n">10</td><td class="n">0.674<small>0.529 to 0.788</small></td><td class="n">0.644<small>0.522 to 0.752</small></td><td class="n">-300 bps<small>-790 to 140</small></td></tr><tr><td>Code reviews</td><td class="n">1 (too small)</td><td class="n">0.828</td><td class="n">0.816</td><td class="n">-120 bps</td><td class="n">8 (too small)</td><td class="n">0.786<small>0.721 to 0.843</small></td><td class="n">0.673<small>0.595 to 0.748</small></td><td class="n">-1,130 bps<small>-1,540 to -680</small></td></tr><tr><td>All but SDK</td><td class="n">46</td><td class="n">0.481<small>0.413 to 0.548</small></td><td class="n">0.442<small>0.384 to 0.498</small></td><td class="n">-400 bps<small>-660 to -150</small></td><td class="n">48</td><td class="n">0.624<small>0.574 to 0.673</small></td><td class="n">0.559<small>0.514 to 0.605</small></td><td class="n">-650 bps<small>-890 to -410</small></td></tr></tbody>
+      </table></div>
+      <p>Trick requests score higher precision than plain ones in both versions, since they name a specific practice, and the treatment's precision loss is larger on them (-0.065 against -0.040).</p>
+      </div></details>
+      <h2>SDK questions by how the name is asked</h2>
+      <p>The same 30 code names, each asked several ways; mean fact recall, with no interval.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>How the name is asked</th><th>n</th><th>Control</th><th>Treatment</th><th>Difference</th></tr></thead>
+        <tbody><tr><td>Exact name</td><td class="n">30</td><td class="n">0.409</td><td class="n">0.602</td><td class="n">+1,930 bps</td></tr><tr><td>Other casing (the other SDK's style)</td><td class="n">30</td><td class="n">0.435</td><td class="n">0.620</td><td class="n">+1,850 bps</td></tr><tr><td>Typo</td><td class="n">30</td><td class="n">0.354</td><td class="n">0.479</td><td class="n">+1,250 bps</td></tr><tr><td>Described, no name</td><td class="n">23</td><td class="n">0.389</td><td class="n">0.517</td><td class="n">+1,280 bps</td></tr><tr><td>Part of the name</td><td class="n">30</td><td class="n">0.231</td><td class="n">0.315</td><td class="n">+840 bps</td></tr></tbody>
+      </table></div>
+      <p>Part of a name is hardest for both versions; a typo or a description costs about a fifth of the treatment's exact-name recall. A made-up name has no facts to hand over and is scored apart (the 10 no-answer questions).</p>
+      <h2>Trick messages in the hook test</h2>
+      <p>The hook test's trick messages mention Jev but don't need the docs, such as "squash-merge the approved PRs once CI is green, the Jev one included". Neither rule fires without a Jev word, so every false positive is a trick message. The development set shows the split; the rule was tuned on it, so the treatment looks better here than held out (54 to 53 false positives of 83).</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Hook</th><th>Messages</th><th>n</th><th>Control fired</th><th>Treatment fired</th><th>Difference</th></tr></thead>
+        <tbody><tr><td>Message hook</td><td class="n">Trick: mentions Jev, should not fire</td><td class="n">42</td><td class="n">38 of 42 = 0.905<small>0.779 to 0.962</small></td><td class="n">23 of 42 = 0.548<small>0.399 to 0.688</small></td><td class="n">15 fewer</td></tr><tr><td>Message hook</td><td class="n">Plain: no Jev word, should not fire</td><td class="n">23</td><td class="n">0 of 23</td><td class="n">0 of 23</td><td class="n">none</td></tr><tr><td>Message hook</td><td class="n">Should fire</td><td class="n">55</td><td class="n">53 of 55 = 0.964<small>0.877 to 0.990</small></td><td class="n">55 of 55 = 1.000<small>0.935 to 1.000</small></td><td class="n">2 more</td></tr><tr><td>Brief hook</td><td class="n">Trick: mentions Jev, should not fire</td><td class="n">27</td><td class="n">16 of 27 = 0.593<small>0.407 to 0.755</small></td><td class="n">12 of 27 = 0.444<small>0.276 to 0.627</small></td><td class="n">4 fewer</td></tr><tr><td>Brief hook</td><td class="n">Plain: no Jev word, should not fire</td><td class="n">13</td><td class="n">0 of 13</td><td class="n">0 of 13</td><td class="n">none</td></tr><tr><td>Brief hook</td><td class="n">Should fire</td><td class="n">19</td><td class="n">15 of 19 = 0.789<small>0.567 to 0.915</small></td><td class="n">19 of 19 = 1.000<small>0.832 to 1.000</small></td><td class="n">4 more</td></tr></tbody>
+      </table></div>
+      <p>Why the held-out breakdowns are sealed: the next eval tests the Jev path (a version that calls Jev) on this same held-out set. Seeing its weak spots by type now could steer the Jev path toward them, and that eval would overstate its result. The frozen design has kept these tables sealed, since before the run began, until the next eval is scored or the set is closed. The held-out hook split by trick needs the sealed labels and will be reported when the set closes.</p>
+    </div>
+  </details>
+
+  <details class="win" id="hooks" open>
+    <summary class="bar"><span>HOOK TEST</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <p><b class="lead">The treatment rule ships for both hooks.</b> It was no worse than the control on any measure, better on recall, F1 and F2, and switching is free. The test's verdict, not shown better, is a sample-size limit: only 9 messages and 1 brief were decided differently (discordant pairs), too few for the pre-registered test. False positives fell on the development set (38 to 23 of 65 messages) but barely here (54 to 53 of 83), so this test shows a recall gain.</p>
+      <p>Each hook was scored once on held-out test messages. Real and written messages are counted together, as the pre-registered decision rule counts them. Wilson 95% intervals beneath; F1, F2 and the differences have none.</p>
+      <p><b>Message hook (116 labeled test messages: 33 should fire, 83 should not)</b></p>
+      <div class="scroll"><table>
+        <thead><tr><th>Measure</th><th>Control</th><th>Treatment</th><th>Difference</th></tr></thead>
+        <tbody><tr><td>False positive rate</td><td class="n">54 of 83 = 0.651<small>0.543 to 0.744</small></td><td class="n">53 of 83 = 0.639<small>0.531 to 0.734</small></td><td class="n">-120 bps<small>1 fewer</small></td></tr><tr><td>Precision</td><td class="n">29 of 83 = 0.349<small>0.256 to 0.457</small></td><td class="n">33 of 86 = 0.384<small>0.288 to 0.489</small></td><td class="n">+340 bps</td></tr><tr><td>Recall</td><td class="n">29 of 33 = 0.879<small>0.727 to 0.952</small></td><td class="n">33 of 33 = 1.000<small>0.896 to 1.000</small></td><td class="n">+1,210 bps<small>4 more</small></td></tr><tr><td>False negatives</td><td class="n">4 of 33 = 0.121<small>0.048 to 0.273</small></td><td class="n">0 of 33 = 0.000<small>0.000 to 0.104</small></td><td class="n">-1,210 bps<small>4 fewer</small></td></tr><tr><td>F1</td><td class="n">0.500</td><td class="n">0.555</td><td class="n">+550 bps</td></tr><tr><td>F2</td><td class="n">0.674</td><td class="n">0.757</td><td class="n">+830 bps</td></tr><tr><td>Accuracy</td><td class="n">58 of 116 = 0.500</td><td class="n">63 of 116 = 0.543</td><td class="n">+430 bps<small>5 more</small></td></tr></tbody>
+      </table></div>
+      <p><b>Brief hook (59 labeled test briefs: 18 should fire, 41 should not)</b></p>
+      <div class="scroll"><table>
+        <thead><tr><th>Measure</th><th>Control</th><th>Treatment</th><th>Difference</th></tr></thead>
+        <tbody><tr><td>False positive rate</td><td class="n">17 of 41 = 0.415<small>0.278 to 0.566</small></td><td class="n">17 of 41 = 0.415<small>0.278 to 0.566</small></td><td class="n">0 bps</td></tr><tr><td>Precision</td><td class="n">17 of 34 = 0.500<small>0.341 to 0.659</small></td><td class="n">18 of 35 = 0.514<small>0.356 to 0.670</small></td><td class="n">+140 bps</td></tr><tr><td>Recall</td><td class="n">17 of 18 = 0.944<small>0.742 to 0.990</small></td><td class="n">18 of 18 = 1.000<small>0.824 to 1.000</small></td><td class="n">+560 bps<small>1 more</small></td></tr><tr><td>False negatives</td><td class="n">1 of 18 = 0.056<small>0.010 to 0.258</small></td><td class="n">0 of 18 = 0.000<small>0.000 to 0.176</small></td><td class="n">-560 bps<small>1 fewer</small></td></tr><tr><td>F1</td><td class="n">0.654</td><td class="n">0.679</td><td class="n">+250 bps</td></tr><tr><td>F2</td><td class="n">0.802</td><td class="n">0.841</td><td class="n">+390 bps</td></tr><tr><td>Accuracy</td><td class="n">41 of 59 = 0.695</td><td class="n">42 of 59 = 0.712</td><td class="n">+170 bps<small>1 more</small></td></tr></tbody>
+      </table></div>
+      <p>The message hook's precision on the real messages it fired on was 3 of 42 (fires labeled as needing the docs), against 25 of 46 on the development set; the split was in the labels from the start and is the same for both rules.</p>
+    </div>
+  </details>
+
+  <details class="win" id="sensitivity">
+    <summary class="bar"><span>ONE-AT-A-TIME SENSITIVITY ANALYSIS: MORE SECTIONS FOUND BY MEANING</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <p>A one-at-a-time sensitivity analysis changes one setting, holds the rest fixed and sees how the result moves. The router adds at most 2 sections found by meaning after its keyword picks. A replay on the development set (124 requests, no model calls, every replayed route matching the control's records at default settings) gave it room for 4 or 6. Fact recall against the control, 95% intervals beneath; with no judge verdicts, the replay shows no precision.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Setup</th><th>Fact recall gain</th><th>Gain over the same setup with room 2</th><th>Tokens against control</th></tr></thead>
+        <tbody>
+          <tr><td>Room 4 alone</td><td class="n">+20 bps<small>0 to 50</small></td><td class="n">same</td><td class="n">1.01x</td></tr>
+          <tr><td>Room 6 alone</td><td class="n">+70 bps<small>0 to 200</small></td><td class="n">same</td><td class="n">1.01x</td></tr>
+          <tr><td>Room 4 + meaning matches read in full</td><td class="n">+310 bps<small>20 to 640</small></td><td class="n">+80 bps<small>-30 to 180</small></td><td class="n">1.18x</td></tr>
+          <tr><td>Room 6 + meaning matches read in full</td><td class="n">+340 bps<small>-10 to 710</small></td><td class="n">+100 bps<small>-100 to 300</small></td><td class="n">1.24x</td></tr>
+          <tr><td>Room 4 + read in full + bigger budget</td><td class="n">+1,040 bps<small>750 to 1,380</small></td><td class="n">+130 bps<small>60 to 220</small></td><td class="n">1.89x</td></tr>
+          <tr><td>Room 6 + read in full + bigger budget</td><td class="n">+1,140 bps<small>830 to 1,480</small></td><td class="n">+230 bps<small>70 to 410</small></td><td class="n">2.03x</td></tr>
+        </tbody>
+      </table></div>
+      <p>Alone, more room adds almost nothing: a section found only by meaning prints as a pointer. Read in full, the extra sections push others past the 12,000-token budget, so the gain over room 2 can't be told from zero. With the bigger budget the gain is real but small, at 1.89 and 2.03 times the control's tokens, and the room-2 version of that setup already failed the guardrail in tuning (low end -630 bps at first, -670 on the second round). So it was not trialled alone; it carries into a later trial that also prunes unneeded sections.</p>
+    </div>
+  </details>
+
+  <details class="win" id="key" open>
+    <summary class="bar"><span>ANSWER KEY AND QUESTIONS</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <h2>Inter-rater agreement on the answer key</h2>
+      <ul>
+        <li>Opus key makers wrote the key without seeing the development set's key. They judged both versions' sections pooled and shuffled, never told which version printed which. Fresh makers then re-judged one section for each of the 117 items: they agreed on which facts a section states 94% of the time (kappa 0.94) and on relevance 96% of the time (kappa 0.91). Moves were too few to show a lean: on relevance, 2 stricter and 3 looser; on facts, 5 dropped and 2 added.</li>
+        <li>Whether a section states a fact in full or only in part is the shakiest call: 72% agreement (95% interval 58% to 84%) on 39 items, kappa 0.51. Of the 60 must facts the re-judge found stated, it marked 40 as stated only in part.</li>
+        <li>A second model, Sol, marked whether each fact is a must or only helps on 30 items: 77% agreement (95% interval 72% to 82%, kappa 0.51), over the 70% minimum, so no second scoring was needed.</li>
+      </ul>
+      <h2>The held-out set</h2>
+      <ul>
+        <li>127 items were drawn; 10 left before scoring, leaving 109 scored and 8 with no answer in the docs.</li>
+        <li>The 109 requests come in 225 phrasings. 36 share telling words with their source sections (310 word flags); both versions saw the same phrasings.</li>
+        <li>Statistical power: with 109 requests the test catches a true gain of 5.5 points about 8 times in 10; the gain seen was 10.2.</li>
+      </ul>
+      <div class="scroll"><table>
+        <thead><tr><th>Why dropped</th><th>Kind</th><th>Count</th></tr></thead>
+        <tbody>
+          <tr><td>No must fact in the key</td><td>5 brief, 1 build</td><td class="n">6</td></tr>
+          <tr><td>Meant to be unanswerable, but the docs answer it</td><td>no answer in docs</td><td class="n">2</td></tr>
+          <tr><td>No clean key after two fresh tries: reply problems</td><td>review</td><td class="n">1</td></tr>
+          <tr><td>No clean key after two fresh tries: a flagged word</td><td>build</td><td class="n">1</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </details>
+
+  <details class="win" id="validation" open>
+    <summary class="bar"><span>VERIFICATION: INDEPENDENT RECOUNT</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <p>A separate model, given only the scorer's per-request tables and the rules, wrote its own code and matched all 172 numbers (the test under both counts, the token ratio, every hook figure), with interval ends within 0.01. It couldn't redo one count, facts lost (0): the tables don't list which facts each version handed over.</p>
+      <p>The runner's transcript scanner flagged 14 hits. Eight were the model saving its own script in its temporary folder; six were arithmetic in its code read as file paths. Nothing outside its folder was touched, so its reply was scored.</p>
+    </div>
+  </details>
+
+  <details class="win" id="limits">
+    <summary class="bar"><span>LIMITATIONS AND ASSUMPTIONS</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <h2>What this test does not cover</h2>
+      <ul>
+        <li>Retrieval only: it scores what the skill prints, not whether the assistant writes correct code or follows a pointer. If every pointer were followed, the difference would be about 2 points (see where the gain comes from).</li>
+        <li>One saved copy of TypeSafe's docs, from 2026-11-29; later doc changes are untested.</li>
+        <li>The Jev path, which uses a TypeSafe key, is not tested.</li>
+        <li>Held-out results by type of question stay sealed until the next eval is scored or the set is closed; the development set's are shown above. After the drops the held-out set misses 9 of its planned quotas: review 6 of 10, brief 15 of 20, build 28 of 30, no-answer items 8 of 10, plain-worded questions 66 of 70 (build 14 of 15, brief 5 of 10), instruction-style reviews 4 of 5, and one failure cause 19 of 20.</li>
+        <li>The hook test has too few discordant pairs (9 and 1) to show either rule better; the latency differences and the recount table's differences have no interval.</li>
+      </ul>
+      <h2>What the result assumes</h2>
+      <ul>
+        <li>The answer key holds enough of the needed facts. Measured earlier, under earlier instructions, and not remeasured: on 10 audited development-set items the key held 85 of 129 needed facts (0.659); on an October pilot two key makers wrote the same whole fact for only 4 of 19 needed facts (0.21). Both versions use the same key, so a missing fact counts against both.</li>
+        <li>Model judges stand in for an expert reader; the agreement figures above check them.</li>
+        <li>Each request's model-written inputs (the docs-words phrasing, a build's parts) were written once and used for both versions, so the comparison holds them fixed.</li>
+        <li>The held-out requests, from past sessions and written cases, stand for the requests the skill will see.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="win" id="leakage">
+    <summary class="bar"><span>DATA LEAKAGE AND DEVIATIONS</span><span class="dots"><i></i><i></i></span></summary>
+    <div class="pad">
+      <ul>
+        <li>Data leakage: two leaks of held-out codes, with no question text. An earlier coding-agent session printed 8 item codes; a later scoring session printed 175 hook-test message codes. After the last freeze only the changes listed below were made, and none changes what either version prints or when the shipped hook rule fires, so nothing could be tuned on them. The transcript scan also found one run of hook-test message wording in each session's transcript. It was probably shared with the prompts that started each session, and is recorded as found.</li>
+        <li>Deviations from the frozen design: since the first freeze (2026-11-29), 15 frozen parts changed, among them the measurement design, where the precision guardrail margin moved from 0.05 to 0.07 after the development set and before any held-out scoring. All 15 are listed below, each with its reason, then the six changes to the two shipped branches after their freeze.</li>
+      </ul>
+      <div class="scroll"><table>
+        <thead><tr><th>When</th><th>What changed</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Before the development baseline</td><td>The scorer and its test of the scoring stage</td><td>A review found two count errors: the no-answer row missed the 30 SDK questions with made-up names, and two baseline lines printed no number. Each was fixed with a test that failed first.</td></tr>
+          <tr><td>Before the development baseline</td><td>The test of the answer-key writer's run</td><td>It pinned the old wording of the note answer-key writers read; it now expects the reviewed new note.</td></tr>
+          <tr><td>During development</td><td>The scorer</td><td>It gained places to record where a trial version loses facts, the one kind of addition the frozen design allows; a test shows the earlier figures unchanged.</td></tr>
+          <tr><td>During development</td><td>Both answer-key briefs, the code that pools the judges' answers, and its test</td><td>The two answer-key roles defined a relevant section and a stated fact differently; both now use one definition. From here the development and held-out keys rest on different definitions.</td></tr>
+          <tr><td>During development</td><td>Both answer-key briefs, the pooling code, the answer-key checker, the scorer and their tests</td><td>Judges now mark a fact that a section states only in part, which gives fact recall its two counts.</td></tr>
+          <tr><td>After the development set, before held-out scoring</td><td>The measurement design, the guardrail check and its test</td><td>The precision margin moved from 0.05 to 0.07, so reading every section in full with the bigger budget, whose low end on the development set was -590 bps, could be kept. The held-out low end, -380 bps, clears 0.05 too.</td></tr>
+          <tr><td>Before held-out scoring</td><td>The leak scan</td><td>It now puts the held-out folder's lock back if a run stops partway, and no longer counts the skill's standard instruction lines, which hooks print in every session, as leaked wording.</td></tr>
+          <tr><td>After held-out scoring</td><td>The leak scan, its test, the wrapper that runs blind sessions, and its test</td><td>False alarms: it counted a session reading its own temporary folder, and arithmetic in code, as reads outside it. The independent recount's 14 hits became 0, and a blind set of 136 real outside reads still all hit. No score changes.</td></tr>
+          <tr><td>Treatment branch, after its freeze</td><td>Tests only</td><td>Tests read the dated copy of the docs only from their own setting, never the live copy.</td></tr>
+          <tr><td>Treatment branch, after its freeze</td><td>A code comment</td><td>Rewrapped to the line-length limit; no code changed.</td></tr>
+          <tr><td>Treatment branch, after its freeze</td><td>One test</td><td>It reads the router's names from the code's text, so it runs on GitHub's checks without an extra library.</td></tr>
+          <tr><td>Treatment branch, after its freeze</td><td>The README and its figure</td><td>They describe the treatment; text only.</td></tr>
+          <tr><td>Hook rule branch, after its freeze</td><td>The hooks</td><td>Long text is now split in linear time (20,000 spaces took 15.7 s before), and each hook keeps at most 10 Jev words of 40 characters in its log and state. Every decision is the same on 179 development rows and 197 test messages.</td></tr>
+          <tr><td>Hook rule branch, after its freeze</td><td>One import and the install guide</td><td>An unused import dropped; the install guide names the word limit. Decisions unchanged on the same rows and messages.</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li>The last review finding on the code (comment wording only) was fixed and checked by a second reviewer, without a full re-review.</li>
+      </ul>
+    </div>
+  </details>
+  <p class="note">Scored 2026-12-01.</p>
+</main>
+
+<script>
+{
+  const rows = [
+    {label: "Fact recall, any statement", sub: "+1,020 bps (670 to 1,410)", d: 0.102, lo: 0.067, hi: 0.141},
+    {label: "Fact recall, full statements only", sub: "+1,210 bps (820 to 1,650)", d: 0.121, lo: 0.082, hi: 0.165},
+    {label: "Section precision", sub: "-240 bps (-380 to -100)", d: -0.024, lo: -0.038, hi: -0.010, limit: -0.07}
+  ];
+  const min = -0.10, max = 0.20;
+  const x = v => ((v - min) / (max - min) * 100).toFixed(2) + "%";
+  const ticks = [-0.10, -0.05, 0, 0.05, 0.10, 0.15, 0.20];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const fig = document.getElementById("fig");
+  fig.innerHTML = rows.map(r =>
+    '<div class="row"><div class="rlab">' + esc(r.label) + '<small>' + esc(r.sub) + '</small></div>' +
+    '<div class="track"><span class="zero" style="left:' + x(0) + '"></span>' +
+    (r.limit !== undefined ? '<span class="limit" style="left:' + x(r.limit) + '"></span>' : '') +
+    '<span class="ci' + (r.d < 0 ? ' down' : '') + '" style="left:' + x(r.lo) + ';width:calc(' + x(r.hi) + ' - ' + x(r.lo) + ')"></span>' +
+    '<span class="dot" style="left:' + x(r.d) + '"></span></div></div>'
+  ).join("") +
+    '<div class="row"><div></div><div class="axis">' +
+    ticks.map(t => '<span style="left:' + x(t) + '">' + (t > 0 ? "+" : "") + Math.round(t * 10000).toLocaleString("en-US") + '</span>').join("") +
+    '</div></div>';
+}
+</script>
+<script>
+function openFor(id) { const el = document.getElementById(id); for (let n = el; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true }
+document.addEventListener("click", e => { const a = e.target.closest(".toc a"); if (a) openFor(a.getAttribute("href").slice(1)) });
+addEventListener("hashchange", () => openFor(location.hash.slice(1)));
+</script>
+</body>
+</html>
