@@ -300,7 +300,8 @@ def test_js_box_function_page_is_experimental(lib):
 def test_long_context_note_keeps_to_its_pages_words(lib):
     _, A, _ = lib
     e = A.lookup("docs/models.md", "Long context")
-    assert "not production-ready" not in e["note"] and "slower and less accurate" in e["note"]
+    assert "not production-ready" not in e["note"] and "may become less accurate as a request gets longer" in e["note"]
+    assert "slower and less accurate than" not in e["note"]  # TypeSafe dropped this wording on 2026-12-02
 
 
 def test_lookup_note_is_none_without_one(lib):
@@ -319,7 +320,7 @@ def test_long_context_line_does_not_say_not_production_ready(lib, tmp_path):
                    env=dict(os.environ, JEV_SOURCES_DATA=str(tmp_path)))
     out = _run_route(["long context header"], tmp_path).stdout
     line = [l for l in out.splitlines() if "models.md#Long context" in l][0]
-    assert "EXPERIMENTAL" in line and "not production-ready" not in line and "slower and less accurate" in line
+    assert "EXPERIMENTAL" in line and "not production-ready" not in line and "may become less accurate" in line
 
 
 def test_part_experimental_line_and_applies_line(lib, tmp_path):

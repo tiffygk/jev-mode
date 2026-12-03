@@ -33,11 +33,11 @@
    "status": "experimental",
    "source": "docs/models.md#Long context",
    "quote": "send the `TypeSafe-Danger-Zone-Long-Context: true` header",
-   "note": "off by default, needs the TypeSafe-Danger-Zone-Long-Context header, and TypeSafe says it is slower and less accurate than the default limits",
+   "note": "off by default and needs the TypeSafe-Danger-Zone-Long-Context header, which only raises the limits; TypeSafe says Jev gets slower and may become less accurate as a request gets longer",
    "also": [
     {
      "source": "docs/models.md#Long context",
-     "quote": "It is slower and less accurate than staying within the default limits"
+     "quote": "Jev gets slower and may become less accurate as a request gets longer"
     }
    ]
   },
