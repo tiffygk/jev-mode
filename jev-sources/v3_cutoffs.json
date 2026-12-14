@@ -53,5 +53,10 @@
     "free-trim": {
       "arms": []
     }
+  },
+  "freeze_hash": {
+    "rerank": "855aca890cb4dfa46626ea44bbb3c1a57ad3c6449c5b6d3c030c0d71525d3364",
+    "rerank-narrow": "7373f5996f2a7b39ad30ebbed7a033ec3055f5292b77918cfd1fe6eb048e5693",
+    "free-trim": "8c36fe0f5a66fe1310361bcdaacc90cd6bae1ecc83d870114aafe749f26b2ef4"
   }
 }
