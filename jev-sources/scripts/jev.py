@@ -203,6 +203,8 @@ def retrieval(group, model, today, log=True, routes=None, cut_ids=None):
         if inj is not None and inj >= cut["injection"]:  # layer 5: the free router's bundle, no further request
             jev_client.note(None, rids.get("_request"), "injected", False, inj, "fallback")
             jev_client.RUN["reason"] = "injected"
+            if log:  # as the bounds fallback below: one line saying why the free bundle printed
+                usage_log.write("jev_fallback", reason="injected")
             return None
         kept, dropped, why = rerank.order(list(cands.values()), sc, cut[SLOT[back]], forced)
     except jev_client.Unavailable as e:  # the client logged the one fallback line

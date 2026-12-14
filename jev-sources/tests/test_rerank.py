@@ -174,6 +174,23 @@ def test_injection_noul_over_cutoff_runs_free_router(J, monkeypatch, setup):
     assert on["path"] == "jev" and "docs/p#0" not in on["read_ids"]
 
 
+@pytest.mark.parametrize("setup", ["rerank", "rerank-narrow"])
+def test_injected_fallback_writes_one_log_line_only_when_logging_is_on(J, monkeypatch, setup):
+    """An injection Noul at its cutoff prints the free router's bundle and, with logging on, leaves one jev_fallback
+    line (reason injected) like the bounds fallback; log=False writes none."""
+    cands = [sec(f"docs/p#{k}") for k in range(4)]
+    cut = J.rerank.load(setup)[1]["injection"]
+    monkeypatch.setattr(J.R, "route", Router(cands))
+    monkeypatch.setattr(J.jev_client, "ask_many", Stub(values={"injected": cut, "needed_0": 0.0}))
+    monkeypatch.setenv("JEV_SOURCES_SETUP", setup)
+    lines = []
+    monkeypatch.setattr(J.usage_log, "write", lambda event, **kw: lines.append((event, kw)))
+    fallbacks = lambda: [l for l in lines if l[0] == "jev_fallback"]
+    assert J.bundle(["q"], log=False)["jev_reason"] == "injected" and fallbacks() == []
+    assert J.bundle(["q"], log=True)["jev_reason"] == "injected"
+    assert fallbacks() == [("jev_fallback", {"reason": "injected"})]
+
+
 # --- answers that cannot be used ---------------------------------------------------------------------------------
 class Server:
     """A local /v1/systemone answering every request with `reply(body)` -> (status, bytes)."""
