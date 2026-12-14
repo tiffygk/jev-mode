@@ -182,15 +182,39 @@ def test_slow_answer_stops_at_the_deadline(C, stub):
     assert e.value.reason == "timeout" and time.monotonic() - t < 1.6
 
 
-def test_trickled_answer_stops_at_the_deadline(C, stub):
-    """The deadline caps the whole reply, not each socket wait: a body sent a few bytes at a time, each piece well
-    inside the timeout, that finishes past a 0.6 s deadline is Unavailable("deadline"), not an answer."""
+def test_trickled_answer_stops_at_the_deadline(C, stub, monkeypatch):
+    """The deadline caps the whole call, not each socket wait: a body sent a few bytes at a time, each piece well
+    inside the timeout, that would finish past a 0.6 s deadline returns Unavailable("deadline") at the deadline (not
+    when the body ends, about 1.1 s), with one fallback line."""
+    lines = []
+    monkeypatch.setattr(C.usage_log, "write", lambda name, **f: lines.append((name, f)))
     stub.trickle = (0.1, 12)  # the default answer is about 130 bytes: 11 pieces, about 1.1 s in all
     t = time.monotonic()
     with pytest.raises(C.Unavailable) as e:
         C.ask("s", Q, deadline_s=0.6)
-    assert e.value.reason == "deadline" and time.monotonic() - t >= 0.6
+    assert time.monotonic() - t < 0.6 + 0.3
+    assert e.value.reason == "deadline"
     assert C.RUN["calls"][-1]["error"] == "deadline"
+    time.sleep(0.8)  # the cut-off reply finishes; it must write nothing more
+    assert lines == [("jev_fallback", {"reason": "deadline"})]
+
+
+def test_hung_before_first_byte_stops_at_the_deadline(C, stub, monkeypatch):
+    """A name lookup (which a socket timeout does not cover) that hangs holds the call no longer than the deadline."""
+    lines = []
+    monkeypatch.setattr(C.usage_log, "write", lambda name, **f: lines.append((name, f)))
+
+    def slow_lookup(*a, **k):
+        time.sleep(1.5)
+        raise OSError("lookup gave up")
+    monkeypatch.setattr(socket, "getaddrinfo", slow_lookup)
+    t = time.monotonic()
+    with pytest.raises(C.Unavailable) as e:
+        C.ask("s", Q, deadline_s=0.6)
+    assert time.monotonic() - t < 0.6 + 0.3
+    assert e.value.reason == "deadline" and len(stub.seen) == 0
+    time.sleep(1.2)  # the lookup fails late; it must write nothing more
+    assert lines == [("jev_fallback", {"reason": "deadline"})]
 
 
 @pytest.mark.parametrize("body", [[], {"answers": {"needed": 0.7}}, {"model": "jev-1.14.0", "answers": [0.7]}],
@@ -611,9 +635,11 @@ def test_rejected_reply_still_counts_its_billed_tokens(C, stub, monkeypatch, tmp
     assert C.RUN["calls"][-1]["usage"] == {"input_tokens": 500, "output_tokens": 3}
 
 
-def test_late_reply_still_counts_its_billed_tokens(C, stub):
-    """A reply that finishes past the deadline was still billed: its input tokens are on the record."""
-    stub.trickle = (0.1, 12)
+def test_late_reply_still_counts_its_billed_tokens(C, stub, monkeypatch):
+    """A reply whose body arrived before the cut but is read past the deadline was still billed: its input tokens are
+    on the record. (The clock jumps past the deadline once the stub has the request.)"""
+    real = time.monotonic
+    monkeypatch.setattr(C, "CLOCK", lambda: real() + (10 if stub.seen else 0))
     stub.script.append(_ok())
     with pytest.raises(C.Unavailable) as e:
         C.ask("s", Q, deadline_s=0.6)
