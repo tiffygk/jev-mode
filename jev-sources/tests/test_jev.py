@@ -730,7 +730,7 @@ def test_a_saved_plan_makes_every_missing_folder_owner_only(tmp_path, monkeypatc
         assert oct(os.stat(d).st_mode & 0o777) == "0o700", d
 
 
-# --- Task 2: the headings map and the one-batch path ---------------------------------------------------------------
+# --- The headings map and the one-batch path ---------------------------------------------------------------
 def two_topic_pages():
     body = "\n".join("Sentence number %d about this topic goes here and runs on." % i for i in range(20))
     pages = {}

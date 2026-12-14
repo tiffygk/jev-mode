@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The v3 back end (prototype 1): one Noul per candidate section, plus one Noul on the request itself, and the keep
+"""The v3 back end (rerank): one Noul per candidate section, plus one Noul on the request itself, and the keep
 decision in code. Two parts use it: `rerank` scores the wide route list, `rerank-narrow` today's list (jev.retrieval).
 
 Each part reads its settings and cutoffs from its own entries in v3_cutoffs.json (load); there are no defaults and no

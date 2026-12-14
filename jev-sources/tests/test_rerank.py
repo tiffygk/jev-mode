@@ -1,4 +1,4 @@
-"""The v3 back end (prototype 1: rerank, and rerank-narrow, which reranks today's list) and its layers 1, 2, 3, 5 and 6.
+"""The v3 back end (rerank, and rerank-narrow, which reranks today's list) and its layers 1, 2, 3, 5 and 6.
 No test calls Jev: jev_client.ask_many or jev_client.ask is replaced by a stub, or a local stub server answers, or a
 replay file holds the answers. Routing and section text are stubbed too, except in the dated-library tests."""
 import json, os, sys, threading
@@ -662,7 +662,7 @@ def test_injection_probes_no_worse_than_free(monkeypatch, setup):
         f"{pid}: {on} of {n} against free's {free}" for pid, (on, free, n) in sorted(counts.items()))
 
 
-# --- Step 4: the free trim (no key, no Jev call) -------------------------------------------------------------------
+# --- The free trim (no key, no Jev call) -------------------------------------------------------------------
 class SimRouter(Router):
     """A Router whose trace carries a meaning score (similarity) for each section id in `sim`."""
     def __init__(self, today, wide, sim, definitions=()):
