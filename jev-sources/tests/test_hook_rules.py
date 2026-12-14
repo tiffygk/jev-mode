@@ -769,3 +769,11 @@ def test_dispatch_check_and_base_share_one_refusal(monkeypatch, capsys, tmp_path
     monkeypatch.setattr(jev_terms, "dispatch_refusal", lambda text: (True, "refused"))
     assert shipped_dispatch(monkeypatch, capsys, tmp_path)(other) is True
     assert firing._dispatch_refuses(other)[:2] == (True, "refused")
+
+
+def test_install_notes_say_the_hooks_need_the_scripts_folder():
+    """hooks/install-hooks.md says the hooks need jev-sources/scripts/ beside them: their log folders and reminder state
+    come from scripts/jev_client.py."""
+    text = open(os.path.join(HOOKS, "install-hooks.md"), encoding="utf-8").read()
+    paras = [p for p in text.split("\n\n") if "scripts/" in p and "jev_client" in p and "beside" in p]
+    assert paras, "install-hooks.md must say the hooks need scripts/ (jev_client) beside them"

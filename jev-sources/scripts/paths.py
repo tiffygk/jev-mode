@@ -9,15 +9,8 @@ REFRESH = f"JEV_LIBRARY_TESTS=off bash {shlex.quote(os.path.join(CODE, 'refresh.
 
 
 def private_dirs(path):
-    """Make path and every missing folder above it owner-only (os.makedirs gives its mode to the last folder only)."""
-    missing = []
-    p = os.path.abspath(path)
-    while not os.path.isdir(p):
-        missing.append(p)
-        p = os.path.dirname(p)
-    for d in reversed(missing):
-        try:
-            os.mkdir(d, 0o700)
-        except FileExistsError:
-            pass
-    os.chmod(path, 0o700)
+    """Make path and every missing folder above it owner-only: the client's own code (jev_client._private_dirs), so
+    jev.py's folders and the client's log folder are made one way. Imported here, not at the top: jev_client imports
+    usage_log, which imports this module."""
+    import jev_client
+    jev_client._private_dirs(path)
