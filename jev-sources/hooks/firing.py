@@ -1,6 +1,6 @@
 """When the reminder fires. decide() is used by the hook, the scoring script and the tests, so the rule that was
 measured is the rule that runs. Candidate rules were fixed on 2026-10-14 before any labels existed."""
-import re
+import json, os, re
 from jev_terms import JEV, JEV_ID, HANDBACK, DESIGN, BUILD, topic_text, repo_chore, asks_request
 
 CONTINUATION = re.compile(r"^\s*This session is being continued from a previous conversation", re.I)
@@ -23,7 +23,12 @@ NOTE = re.compile(_LEAD + r"(?:(?:[^\n.:]{0,40}?\b(?:notes?|status|updates?|mess
 HOOK_TALK = re.compile(r"\b(?:(?:docs |jev )?reminder hooks?|dispatch (?:hooks?|checks?)|jev[- ]sources(?: \w+)? hooks?|"
                        r"jev-prompt-reminder|jev-dispatch-check)\b", re.I)
 MAKE_HOOK = re.compile(r"\b(?:write|add|build|create|make|implement|set up)\b[^.?!\n]{0,40}\bhooks?\b", re.I)
-RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined", "skip_mentions")
+HOOK_RULES = ()  # free rules applied after skip_mentions (builder H2 adds examples)
+INTENT_RULES = ("intent-docs", "intent-router")  # prototype 7: Jev questions over the message, behind a base rule
+RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined", "skip_mentions") + HOOK_RULES + INTENT_RULES
+DETAIL = {}  # what the last intent rule saw (values, and the area the router names); the reminder reads it
+# Cutoffs, settings and the base rule of every built rule; read at each decision, never from the environment.
+CUTOFFS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hook_cutoffs.json")
 WINDOW = 10  # prompts in one session within which the same Jev words don't fire again
 DEFAULT_RULE = "skip_mentions"  # kept in step 4.8 over skip_continuations on the firing set's development half
 
@@ -38,7 +43,7 @@ def jev_words(prompt, extra=True):
     return sorted(found)
 
 
-def decide(prompt, rule="current", recent=frozenset()):
+def decide(prompt, rule="current", recent=frozenset(), hook="prompt"):
     """(fire, reason, words). recent: Jev words that fired in this session within the last WINDOW prompts."""
     if rule not in RULES:
         raise ValueError(f"unknown rule {rule!r}")
@@ -46,6 +51,8 @@ def decide(prompt, rule="current", recent=frozenset()):
         return False, "handback", []
     if rule == "skip_mentions":
         return _skip_mentions(prompt)
+    if rule in INTENT_RULES:
+        return _intent_rule(prompt, rule, hook, recent)
     words = jev_words(prompt, extra=(rule != "current"))  # "current" stays exactly today's hook
     if not words:
         return False, "no_jev_word", []
@@ -59,6 +66,45 @@ def decide(prompt, rule="current", recent=frozenset()):
     if rule in ("once_per_topic", "combined") and set(words) <= set(recent):
         return False, "repeat", words
     return True, "jev_design" if design else "jev_word", words
+
+
+def _cutoffs_file():
+    with open(CUTOFFS_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _intent_rule(prompt, rule, hook, recent):
+    """Prototype 7. Runs only where the base rule (hook_cutoffs.json's intent_base) fires, then asks Jev about the
+    message with the rule's settings from that file: intent-docs fires when its one Noul clears its cutoff,
+    intent-router on its companion Noul alone (the Choice only names the area, and only when its top probability
+    clears router_top). Cutoffs are the rule's entries for this hook; a missing one raises KeyError before any
+    request. Any Jev failure keeps the base rule's answer. The values go in DETAIL."""
+    DETAIL.clear()
+    conf = _cutoffs_file()
+    base = conf["intent_base"]
+    if base not in RULES or base in INTENT_RULES:
+        raise ValueError(f"intent_base must name a rule that asks Jev nothing, not {base!r}")
+    fire, reason, words = decide(prompt, base, recent, hook)
+    if not fire:
+        return fire, reason, words
+    import hook_rules
+    settings, cuts = conf["settings"][rule], conf["cutoffs"][rule][hook]
+    if rule == "intent-docs":
+        cut = cuts["intent_docs"]
+        got = hook_rules.intent_docs(prompt, settings)
+        clears = got is not None and got["intent_docs"] >= cut
+        slot = "intent_docs"
+    else:
+        cut, top = cuts["router_companion"], cuts["router_top"]
+        got = hook_rules.intent_router(prompt, settings)
+        clears = got is not None and got["companion"] >= cut
+        slot = "router_companion"
+        if got is not None:
+            got = dict(got, area=got["area"] if got["top"] >= top else None)
+    if got is None:  # Jev gave no answer (logged by the client): the base rule stands
+        return fire, reason, words
+    DETAIL.update(got)
+    return (True, reason, words) if clears else (False, slot + "_below", words)
 
 
 def _skip_mentions(prompt):

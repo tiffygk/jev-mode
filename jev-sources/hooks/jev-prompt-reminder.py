@@ -28,7 +28,8 @@ def main():
             fire, reason = True, "build_line"
         reminder_state.save(sid, st)
         reminder_state.prune()
-        log_event("reminder", session=sid, cwd=p.get("cwd"), fire=fire, reason=reason, rule=rule, words=cap_words(words), build=build, chars=len(prompt), prompt=prompt[:120])
+        extra = {"jev": dict(firing.DETAIL)} if firing.DETAIL else {}  # what an intent rule's questions answered
+        log_event("reminder", session=sid, cwd=p.get("cwd"), fire=fire, reason=reason, rule=rule, words=cap_words(words), build=build, chars=len(prompt), prompt=prompt[:120], **extra)
     except Exception:
         return 0
     if not fire:
@@ -41,6 +42,8 @@ def main():
            "marked NEEDS or EXPERIMENTAL.")
     if build:
         ctx += BUILD_LINE
+    if firing.DETAIL.get("area"):  # the intent-router names the docs area when its Choice is sure
+        ctx += f" The docs area to start from is `{firing.DETAIL['area']}`."
     import refresh_trigger  # background docs check every JEV_CHECK_DAYS, and its notice (shown once)
     refresh_trigger.maybe_start()
     notice = refresh_trigger.notice()

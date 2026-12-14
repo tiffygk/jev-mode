@@ -35,6 +35,15 @@ def main():
     if repo_chore(prompt):  # a CI, version-control or file-move chore that only mentions Jev (step 4.8): allowed
         log_event("dispatch", session=sid, decision="chore", desc=desc)
         return 0
+    rule = os.environ.get("JEV_DISPATCH_RULE")  # a built rule filters the briefs this check would refuse
+    if rule:
+        try:
+            import firing
+            if rule in firing.HOOK_RULES + firing.INTENT_RULES and not firing.decide(prompt, rule, hook="dispatch")[0]:
+                log_event("dispatch", session=sid, decision="rule_quiet", rule=rule, desc=desc)
+                return 0
+        except Exception:
+            pass  # a fault in the rule keeps today's refusal
     log_event("dispatch", session=sid, decision="deny", desc=desc)
     log("jev-dispatch-check", f"DENY session={p.get('session_id')} desc={ti.get('description')!r}")
     reason = ("jev-dispatch-check: this agent brief is about Jev but has no source-reading block, so its findings "
