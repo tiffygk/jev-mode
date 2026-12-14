@@ -5,6 +5,7 @@ cap are never dropped: up to a third of the cap, they are listed with their read
 past that, they go to readers in a reading plan, so this session takes in at most about 1.33 times the cap.
   jev.py "<question>" [--docs-words "<question in the docs' words>"] [--model jev-1.13.0] [--cap 24000] [--json]
   jev.py "<q1>" --also "<q2>" [--also ...]   several questions, one shared cap, a COVERAGE block (at most 8 questions)
+  jev.py --stdin <<'Q'                         the same, read from lines `question: ...`, `docs-words: ...`, `also: ...` on standard input
   jev.py --map "<goal>"                        an outline of the pages and sections that may answer a broad goal; reads nothing"""
 import argparse, datetime, hashlib, json, os, shlex, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -240,16 +241,51 @@ def map_outline(goal, docs_words=None, budget=MAP_TOKENS, model=None):
     return text(kept)
 
 
+STDIN_PREFIXES = ("question", "docs-words", "also")
+
+
+def read_stdin(a, text):
+    """Fill a.question, a.docs_words and a.also from lines `question: ...`, `docs-words: ...` and `also: ...` (also repeats).
+    The value is the rest of the line after the colon and one space, kept as written. Returns an error text, or None."""
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        key, sep, value = line.partition(":")
+        if not sep or key not in STDIN_PREFIXES:
+            return f"--stdin: line with no known prefix (question:, docs-words:, also:): {line}"
+        value = value[1:] if value.startswith(" ") else value
+        if key == "also":
+            a.also.append(value)
+        elif getattr(a, key.replace("-", "_")) is not None:
+            return f"--stdin: more than one {key}: line"
+        else:
+            setattr(a, key.replace("-", "_"), value)
+    if not a.question:
+        return "--stdin: no question: line on standard input"
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("question", help="the question, or with --map the goal")
+    ap.add_argument("question", nargs="?", help="the question, or with --map the goal")
     ap.add_argument("--docs-words")
     ap.add_argument("--also", action="append", default=[], help="another question; repeat up to %d in all" % (MAX_QUESTIONS - 1))
     ap.add_argument("--map", action="store_true", help="print an outline of the pages that may answer the goal; read nothing")
     ap.add_argument("--model")
     ap.add_argument("--cap", type=int, default=CAP, help="the bundle cap (default %(default)s); leftovers over a third of it go to readers")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--stdin", action="store_true", help="read question:, docs-words: and also: lines from standard input")
     a = ap.parse_args()
+    if a.stdin:
+        if a.question or a.docs_words or a.also:
+            print("--stdin takes the question, docs-words and also lines from standard input; drop the positional question, --docs-words and --also", file=sys.stderr)
+            return 2
+        err = read_stdin(a, sys.stdin.read())
+        if err:
+            print(err, file=sys.stderr)
+            return 2
+    elif not a.question:
+        ap.error("the question is required (or pass --stdin)")
     model = applicability.checked(a.model)
     if a.map and a.also:
         print("--map takes one goal; run --also without --map", file=sys.stderr)
