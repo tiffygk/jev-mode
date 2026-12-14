@@ -676,6 +676,16 @@ def test_free_trim_cuts_below_floor_keeps_forced(J, monkeypatch):
     assert "path" not in on and "jev_reason" not in on  # free: no Jev keys
 
 
+def test_free_trim_trace_shows_the_wide_route_calls_as_rerank_does(J, monkeypatch):
+    """Under free-trim, trace["jev_routes"] holds each wide route call the trim cut by (question, semantic state,
+    route trace), the same record rerank writes; without trace=True the bundle has no trace."""
+    on, _ = run(J, monkeypatch, _trim_router(), setup="free-trim")
+    routes = on["trace"]["jev_routes"]
+    assert [c["question"] for c in routes] == ["how do I retry a 429"] and routes[0]["semantic"] == "on"
+    assert {"docs/a#0", "docs/c#0"} <= {e["id"] for e in routes[0]["trace"]}
+    assert "trace" not in run(J, monkeypatch, _trim_router(), setup="free-trim", trace=False)[0]
+
+
 def test_free_trim_needs_no_key(J, monkeypatch):
     """No key, no request, no run record, no fallback line: the free trim never touches the client."""
     monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)

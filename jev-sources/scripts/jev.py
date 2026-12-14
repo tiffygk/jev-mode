@@ -131,9 +131,10 @@ def _merge(results):
     return cands, forced
 
 
-def _free_trim(group, model, log, cut_ids):
+def _free_trim(group, model, log, cut_ids, routes=None):
     """The free trim's sections (forced picks first, then the wide list cut at the free_trim cutoff, best meaning
-    score first), or None for today's list: no cutoffs entry, or no meaning scores. It asks Jev nothing."""
+    score first), or None for today's list: no cutoffs entry, or no meaning scores. It asks Jev nothing. routes, when
+    a list, gets each wide route call, as rerank's does."""
     try:
         cut = rerank.load("free-trim")[1]["free_trim"]
     except (OSError, ValueError, KeyError):
@@ -141,6 +142,9 @@ def _free_trim(group, model, log, cut_ids):
             usage_log.write("jev_fallback", reason="cutoffs file")
         return None
     results = [R.route(p, model=model, wide=True, trace=True) for p in group]
+    if routes is not None:
+        routes.extend({"question": p, "semantic": res["semantic"], "trace": res["trace"]}
+                      for p, res in zip(group, results))
     cands, forced = _merge(results)
     sem = {}
     for res in results:
@@ -171,7 +175,7 @@ def retrieval(group, model, today, log=True, routes=None, cut_ids=None):
     cut_ids, when a list, gets the ids of the candidates Jev cut, in routing order."""
     back = arm()
     if back is None and setups.on("free-trim"):
-        return _free_trim(group, model, log, cut_ids)
+        return _free_trim(group, model, log, cut_ids, routes)
     q, dw = group[0], (group[1] if len(group) > 1 else None)
     start = time.monotonic()
     try:
@@ -227,7 +231,7 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
     result also gets December's bundle keys, path ("jev" when any Jev answer was used, else "no-jev"), jev_reason (why
     not, else None), jev_input_tokens and jev_unsure; with trace=True also trace["jev"] (one entry per answer a part
     acted on), trace["jev_calls"] (one record per request) and trace["jev_routes"] (each wide route call rerank
-    scored, as in trace["calls"]). When the back end's picks print, coverage is built from what it kept for each
+    scored, or the free trim cut by, as in trace["calls"]). When the back end's picks print, coverage is built from what it kept for each
     question, and each coverage entry also has "cut": the candidates Jev cut for that question."""
     jev_on = setups.jev_on()
     if jev_on:
@@ -324,8 +328,8 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
         where.update({s["id"]: "not_read" for s in not_read})
         where.update({s["id"]: "extract" for s in extract})
         out["trace"] = {"calls": calls, "cap": where}
-        if jev_on:
-            out["trace"]["jev_routes"] = jev_routes  # the wide route calls rerank scored; none for rerank-narrow
+        if jev_on or setups.on("free-trim"):
+            out["trace"]["jev_routes"] = jev_routes  # the wide route calls rerank scored or the free trim cut by; none for rerank-narrow
     if jev_on:
         run = jev_client.RUN
         used = any(e["outcome"] != "fallback" for e in run["jev"])
