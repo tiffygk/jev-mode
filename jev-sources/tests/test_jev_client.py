@@ -584,3 +584,59 @@ def test_paths_private_dirs_is_the_clients_code(monkeypatch, tmp_path):
     monkeypatch.setattr(jev_client, "_private_dirs", lambda p: calls.append(p))
     paths.private_dirs(str(tmp_path / "x"))
     assert calls == [str(tmp_path / "x")]
+
+
+# --- Task 12 Step 0: plumbing fixes ---------------------------------------------------------------------------------
+@pytest.mark.parametrize("bad", ["-1", "nan", "inf", "-inf"])
+def test_negative_or_non_finite_retry_after_uses_own_backoff(C, stub, bad, monkeypatch):
+    """docs/models.md#Rate limits: follow retry-after when sent. A value that is negative or not a finite number is no
+    wait at all: the 429 branch keeps its own backoff and the request goes through, with no ValueError from SLEEP."""
+    waits = []
+    C.SLEEP = lambda s: waits.append(s) if s >= 0 and s == s and s != float("inf") else (_ for _ in ()).throw(ValueError("bad sleep"))
+    monkeypatch.setattr(C.random, "uniform", lambda a, b: 0.0)
+    stub.script += [(429, {"retry-after": bad}, {"detail": "slow down"}), _ok()]
+    out = C.ask("s", Q, 5)
+    assert out["attempts"] == 2 and out["answers"]["needed"]["noul"] == 0.9
+    assert waits == [0.25]
+
+
+def test_rejected_reply_still_counts_its_billed_tokens(C, stub, monkeypatch, tmp_path):
+    """docs/models.md#Current models: you pay per input token. A 200 reply that is then refused (one answer missing)
+    was billed: the call record and the bundle's jev_input_tokens hold its input tokens."""
+    stub.script.append((200, {}, {"model": "jev-1.14.0", "answers": {"a": {"type": "noul", "noul": 0.5}},
+                                  "usage": {"input_tokens": 500, "output_tokens": 3}}))
+    qs = {"a": Q["needed"], "b": Q["needed"]}
+    with pytest.raises(C.Unavailable) as e:
+        C.ask("s", qs, 5, log=False)
+    assert e.value.reason == "answers missing"
+    assert C.RUN["calls"][-1]["usage"] == {"input_tokens": 500, "output_tokens": 3}
+    # the bundle sums the same records
+    for m in ("jev", "rerank"):  # import them fresh, so they hold this test's jev_client
+        sys.modules.pop(m, None)
+    import jev
+    monkeypatch.setattr(jev.paths, "DATA", str(tmp_path / "plandata"))
+    C.start_run()
+    stub.script.append((200, {}, {"model": "jev-1.14.0", "answers": {}, "usage": {"input_tokens": 500, "output_tokens": 3}}))
+    sec = dict(id="docs/p#0", path="docs/p.md", heading="H", kind="reference", tokens=10, depth="READ FULL",
+               by="keyword", needs=None, status=None, note=None)
+    monkeypatch.setattr(jev.R, "route", lambda q, model=None, limit=None, per_page=None, trace=False, wide=None:
+                        dict(question=q, model=model, sections=[dict(sec)], definitions=[], semantic="on"))
+    monkeypatch.setattr(jev.RD, "render", lambda sid, extract_terms=None: f"CITE AS: {sid}\nlibrary text")
+    monkeypatch.setattr(jev.rerank, "section_text", lambda s: {"heading": s["heading"], "text": "t"})
+    monkeypatch.setenv("JEV_SOURCES_SETUP", "rerank")
+    try:
+        out = jev.bundle(["q"], log=False)
+    finally:
+        for m in ("jev", "rerank"):
+            sys.modules.pop(m, None)
+    assert out["path"] == "no-jev" and out["jev_input_tokens"] == 500
+
+
+def test_late_reply_still_counts_its_billed_tokens(C, stub):
+    """A reply that finishes past the deadline was still billed: its input tokens are on the record."""
+    stub.trickle = (0.1, 12)
+    stub.script.append(_ok())
+    with pytest.raises(C.Unavailable) as e:
+        C.ask("s", Q, deadline_s=0.6)
+    assert e.value.reason == "deadline"
+    assert C.RUN["calls"][-1]["usage"] == {"input_tokens": 40, "output_tokens": 2}

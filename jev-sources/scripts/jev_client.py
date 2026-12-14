@@ -8,7 +8,7 @@ nothing is called: parts read recorded values with replay_value, and a missing r
 an error that stops the run, never a fallback. Cutoffs come from the cutoffs file only (no environment variable)."""
 from __future__ import annotations
 
-import hashlib, importlib, importlib.util, json, os, random, re, subprocess, sys, time, urllib.error, urllib.request, uuid
+import hashlib, importlib, math, importlib.util, json, os, random, re, subprocess, sys, time, urllib.error, urllib.request, uuid
 import socket
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -276,12 +276,20 @@ def _send(state, questions, deadline_s, start, rec, log=True, session=_NO_ARG):
             raise fail("network")
         if rid:
             rec["request_id"] = rid
-        # timeout=left caps each socket wait, not the whole reply: a reply trickled in past the deadline is too late.
-        if CLOCK() - start > deadline_s:
-            raise fail("deadline")
         try:
             data = json.loads(raw)
         except ValueError:
+            data = None
+        # docs/models.md#Current models: input tokens are billed, so a reply refused below, late ones included, still
+        # counts them.
+        u = data.get("usage") if isinstance(data, dict) else None
+        if isinstance(u, dict):
+            rec["usage"] = {k: u[k] if isinstance(u.get(k), (int, float)) and not isinstance(u.get(k), bool) else 0
+                            for k in ("input_tokens", "output_tokens")}
+        # timeout=left caps each socket wait, not the whole reply: a reply trickled in past the deadline is too late.
+        if CLOCK() - start > deadline_s:
+            raise fail("deadline")
+        if data is None:
             raise fail("malformed answer")
         got = data.get("answers") if isinstance(data, dict) else None
         if not isinstance(data, dict) or not isinstance(got or {}, dict) or \
@@ -301,9 +309,11 @@ def _send(state, questions, deadline_s, start, rec, log=True, session=_NO_ARG):
 def _retry_after(headers):
     try:
         v = headers.get("retry-after") if headers else None
-        return float(v) if v is not None else None
+        w = float(v) if v is not None else None
     except ValueError:
         return None
+    # a negative or non-finite wait is no wait: the caller's own backoff applies
+    return w if w is None or (math.isfinite(w) and w >= 0) else None
 
 
 def ask_many(state, questions: dict, deadline_s: float, per_request: int | None = None, *,
