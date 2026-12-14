@@ -9,7 +9,7 @@ an error that stops the run, never a fallback. Cutoffs come from the cutoffs fil
 from __future__ import annotations
 
 import hashlib, importlib, math, importlib.util, json, os, random, re, subprocess, sys, time, urllib.error, urllib.request, uuid
-import socket, threading
+import http.client, socket, threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import setups
@@ -24,7 +24,7 @@ MODEL = "jev-1.14.0"
 DEFAULT_BASE = "https://api.typesafe.ai"
 PATH = "/v1/systemone"
 # docs/models.md#Current models and #Context length: 64k per request (state plus all questions), 32k per question
-# (state plus any one question). Sizes are estimated at CHARS_PER_TOKEN characters per token: measured live on PROTO
+# (state plus any one question). Sizes are estimated at CHARS_PER_TOKEN characters per token: measured live
 # on a front request (2.98 to 3.04 bytes per token; characters / 4 called a 73k-token request 55k and the API refused
 # it with 400 max_tokens_exceeded), rounded down to 2.9 for margin. Measured on one request shape (front option
 # lists); recheck it on the first other request shape.
@@ -32,7 +32,7 @@ CHARS_PER_TOKEN = 2.9
 PER_REQUEST_TOKENS = 64000
 PER_QUESTION_TOKENS = 32000
 # docs/api__errors.md#Handling rate limits: retry 429 and 529 with exponential backoff; docs/models.md#Rate limits:
-# follow retry-after when sent. Other statuses (docs/api__errors.md#Errors) are not retried. Session call 4: 0.25 s
+# follow retry-after when sent. Other statuses (docs/api__errors.md#Errors) are not retried. Backoff is 0.25 s
 # doubling with jitter, inside the caller's deadline (8 s for a lookup, 1.2 s for a hook check).
 RETRY_STATUSES = (429, 529)
 BACKOFF_S = 0.25
@@ -91,6 +91,7 @@ class ReplayMissing(RuntimeError):
 
 
 def start_run():
+    _commit()  # resolved here, so a lookup's git call is not counted against its Jev deadline
     RUN["jev"], RUN["calls"], RUN["unsure"] = [], [], []
 
 
@@ -192,7 +193,10 @@ def ask(state, questions: dict, deadline_s: float, *, cutoff: dict | None = None
     and adds one record to RUN["calls"] either way: "model" is the response's model field (None when nothing came
     back), "requested_model" the pinned one, "outcome" "answered" or "unavailable". During a replay it raises
     ReplayMissing and records nothing. log=False writes no fallback line; session=None (a hook with no session id)
-    writes none either."""
+    writes none either. A request abandoned at the deadline may still run to its end and be billed: if its reply lands
+    later, its usage goes on the record then (too late for a bundle that already summed the records), and a request that
+    never replies is never counted, so jev_input_tokens can under-count on a deadline hit. The deadline is nominal: a call can end up to
+    0.05 s after it (the grace in _send), and the 8 s and 1.2 s budgets allow for that."""
     if replaying():
         raise ReplayMissing("JEV_SOURCES_JEV_REPLAY is set: a part asked Jev instead of reading the replay file")
     rec = {"commit": _commit(), "switches": sorted(setups.active()), "cutoff": cutoff, "requested_model": MODEL,
@@ -224,14 +228,39 @@ def _error_type(raw):
     return "max_tokens_exceeded" if kind == "max_tokens_exceeded" else None
 
 
-def _fetch(req, timeout, out):
+def _usage_of(raw):
+    """The billed usage in a reply body (bytes): {"input_tokens", "output_tokens"}, a field that is not a number
+    counted as 0, or None when the body is not a JSON object with a usage object."""
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return None
+    u = data.get("usage") if isinstance(data, dict) else None
+    if not isinstance(u, dict):
+        return None
+    return {k: u[k] if isinstance(u.get(k), (int, float)) and not isinstance(u.get(k), bool) else 0
+            for k in ("input_tokens", "output_tokens")}
+
+
+def _land_late(out, rec):
+    """The caller stopped waiting (out["abandoned"]) and the reply landed anyway. Its input tokens were charged, so
+    its usage is set in that request's record.
+    Nothing else changes and nothing is logged; running it twice gives the same record."""
+    u = _usage_of(out["ok"][0])
+    if u is not None:
+        rec["usage"] = u
+
+
+def _fetch(req, timeout, out, rec):
     """Runs in a daemon thread: the whole request, name lookup and body read included, so the caller can stop waiting
-    at the deadline. It only fills `out` (an exception it hit, or the reply); it logs and records nothing, so a reply
-    that lands after the caller gave up changes nothing."""
+    at the deadline. It fills `out` (an exception it hit, or the reply); it logs nothing. A reply that lands after the
+    caller gave up (out["abandoned"]) changes only the call record's usage, which _land_late sets."""
     try:
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 out["ok"] = (r.read(), r.headers.get("request-id") or r.headers.get("x-request-id"))
+            if out.get("abandoned"):
+                _land_late(out, rec)
         except urllib.error.HTTPError as e:
             try:
                 out["body"] = e.read()
@@ -264,10 +293,13 @@ def _send(state, questions, deadline_s, start, rec, log=True, session=_NO_ARG):
         # timeout=left caps each socket wait, and not the name lookup, so the call runs in a daemon thread and is
         # abandoned at the deadline. The small grace lets a socket timeout at the deadline say "timeout" first.
         out = {}
-        worker = threading.Thread(target=_fetch, args=(req, left, out), daemon=True)
+        worker = threading.Thread(target=_fetch, args=(req, left, out, rec), daemon=True)
         worker.start()
         worker.join(left + 0.05)
         if worker.is_alive():
+            out["abandoned"] = True
+            if "ok" in out:  # it landed between the join and the flag
+                _land_late(out, rec)
             raise fail("deadline")
         err_body = out.get("body", b"")
         try:
@@ -298,7 +330,7 @@ def _send(state, questions, deadline_s, start, rec, log=True, session=_NO_ARG):
             if isinstance(e.reason, (socket.timeout, TimeoutError)):
                 raise fail("timeout")
             raise fail("network")
-        except (ValueError, OSError):
+        except (ValueError, OSError, http.client.HTTPException):  # IncompleteRead, BadStatusLine and the like
             raise fail("network")
         if rid:
             rec["request_id"] = rid
@@ -308,10 +340,9 @@ def _send(state, questions, deadline_s, start, rec, log=True, session=_NO_ARG):
             data = None
         # docs/models.md#Current models: input tokens are billed, so a reply refused below, late ones included, still
         # counts them.
-        u = data.get("usage") if isinstance(data, dict) else None
-        if isinstance(u, dict):
-            rec["usage"] = {k: u[k] if isinstance(u.get(k), (int, float)) and not isinstance(u.get(k), bool) else 0
-                            for k in ("input_tokens", "output_tokens")}
+        u = _usage_of(raw)
+        if u is not None:
+            rec["usage"] = u
         # A reply that finished just past the deadline is too late too.
         if CLOCK() - start > deadline_s:
             raise fail("deadline")
@@ -325,9 +356,7 @@ def _send(state, questions, deadline_s, start, rec, log=True, session=_NO_ARG):
         if set(answers) != set(questions):
             raise fail("answers missing")
         rec["model"] = data.get("model")
-        usage = data.get("usage") or {}
-        return {"answers": answers,
-                "usage": {"input_tokens": usage.get("input_tokens", 0), "output_tokens": usage.get("output_tokens", 0)},
+        return {"answers": answers, "usage": dict(rec["usage"]),
                 "request_id": rid or "local:" + str(uuid.uuid4()),
                 "ms": int((CLOCK() - start) * 1000), "attempts": attempt}
 
@@ -360,6 +389,7 @@ def ask_many(state, questions: dict, deadline_s: float, per_request: int | None 
             cur = trial
     if cur:
         batches.append(cur)
+    _commit()  # the git call sits outside this deadline
     start = CLOCK()
     out = {"answers": {}, "usage": {"input_tokens": 0, "output_tokens": 0}, "request_id": "", "ms": 0,
            "attempts": 0, "calls": []}
@@ -382,7 +412,7 @@ def ask_many(state, questions: dict, deadline_s: float, per_request: int | None 
     return out
 
 
-# --- redaction (Session call 7) --------------------------------------------------------------------------------
+# --- redaction --------------------------------------------------------------------------------
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 KEYISH = re.compile(r"\b(?:sk|pk|rk|ts|key|api)[-_][A-Za-z0-9_-]{16,}|\bBearer\s+\S+|\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}\b")
 
@@ -425,7 +455,8 @@ def replay_value(request_text: str, section, question: str):
 
 def write_record(request_text: str, section, question: str, *, noul=None, probabilities=None):
     """Appends one answer to the file JEV_SOURCES_JEV_RECORDS names (nothing when unset); the request is the sha256
-    of the routed question text before redaction."""
+    of the routed question text before redaction. A write failure (a missing folder, a full disk) raises into the
+    lookup on purpose: a run that cannot record its answers should stop, as a missing replay record does."""
     path = os.environ.get("JEV_SOURCES_JEV_RECORDS")
     if not path:
         return
