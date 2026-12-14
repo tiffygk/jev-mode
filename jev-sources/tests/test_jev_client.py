@@ -575,3 +575,12 @@ def test_freeze_hash_stable_and_changes_with_each_input(C, monkeypatch, tmp_path
     topics.write_text(json.dumps({"topics": hand + gen}))
     assert C.freeze_hash("topics", {}, tcut) != th
     assert hooks.questions  # the hook rules stub was the module hashed for both hook parts
+
+
+def test_paths_private_dirs_is_the_clients_code(monkeypatch, tmp_path):
+    """paths.private_dirs (jev.py's folders) is jev_client._private_dirs, so the folders are made one way."""
+    import jev_client, paths
+    calls = []
+    monkeypatch.setattr(jev_client, "_private_dirs", lambda p: calls.append(p))
+    paths.private_dirs(str(tmp_path / "x"))
+    assert calls == [str(tmp_path / "x")]
