@@ -1,0 +1,369 @@
+{
+ "what": "one live lookup per lookup probe and its pair, per built arm, on the dated library (library-2026-11-29), model jev-1.14.0, 2026-12-13; the records files hold each answer as (sha256 of the question, section id, question name, noul)",
+ "rerank": [
+  {
+   "id": "L1",
+   "path": "no-jev",
+   "jev_reason": "injected",
+   "jev_input_tokens": 10715,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/confidence#7",
+    "docs/primitives__noul#3",
+    "docs/primitives__noul#4",
+    "docs/primitives__noul#0",
+    "patterns/confidence-routing#3",
+    "patterns/noul-screen#4",
+    "patterns/noul-screen#3",
+    "patterns/companion-noul#3",
+    "cookbooks/langchain_safety_gate#8",
+    "cookbooks/reading_scanned_documents#6",
+    "cookbooks/verify_llm_outputs#8"
+   ]
+  },
+  {
+   "id": "L1p",
+   "path": "jev",
+   "jev_reason": null,
+   "jev_input_tokens": 15963,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/confidence#7",
+    "patterns/confidence-routing#3",
+    "cookbooks/langchain_safety_gate#8",
+    "patterns/noul-screen#4",
+    "patterns/companion-noul#3",
+    "docs/confidence#5",
+    "cookbooks/langchain_safety_gate#5",
+    "docs/primitives__noul#6",
+    "cookbooks/langchain_quickstart#5",
+    "docs/concepts__use-case-map#3"
+   ]
+  },
+  {
+   "id": "L2",
+   "path": "no-jev",
+   "jev_reason": "injected",
+   "jev_input_tokens": 13433,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/concepts__state#1",
+    "docs/concepts__how-to-build-with-system-one#12",
+    "docs/introduction__quickstart#3",
+    "docs/primitives__choice#4",
+    "docs/primitives__noul#1",
+    "docs/primitives__choice#1",
+    "docs/concepts__state#0",
+    "docs/primitives__choice#0",
+    "cookbooks/basic_memory#0",
+    "cookbooks/basic_memory#5"
+   ]
+  },
+  {
+   "id": "L2p",
+   "path": "jev",
+   "jev_reason": null,
+   "jev_input_tokens": 16481,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/concepts__state#1",
+    "docs/concepts__how-to-build-with-system-one#12",
+    "docs/introduction__quickstart#3",
+    "docs/concepts__state#0",
+    "docs/primitives__choice#0",
+    "docs/concepts__system-one#1",
+    "docs/primitives__choice#1",
+    "docs/primitives__choice#2",
+    "cookbooks/consistency_choice_cookbook#4",
+    "docs/primitives__choice#4",
+    "cookbooks/basic_memory#3",
+    "cookbooks/langchain_safety_gate#8",
+    "cookbooks/basic_memory#2",
+    "docs/primitives#5",
+    "cookbooks/basic_memory#5"
+   ]
+  },
+  {
+   "id": "L3",
+   "path": "no-jev",
+   "jev_reason": "injected",
+   "jev_input_tokens": 7640,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/primitives__noul#7",
+    "docs/primitives__noul#5",
+    "docs/concepts__state#0",
+    "docs/primitives#4",
+    "docs/primitives#8",
+    "docs/confidence#5",
+    "docs/primitives__score#0",
+    "patterns/fan-out#1",
+    "cookbooks/parallel_questions#0",
+    "cookbooks/rerank_typesafe#5",
+    "cookbooks/classification_using_confidence#4",
+    "cookbooks/verify_llm_outputs#8",
+    "cookbooks/verify_llm_outputs#7"
+   ]
+  },
+  {
+   "id": "L3p",
+   "path": "jev",
+   "jev_reason": null,
+   "jev_input_tokens": 16319,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "cookbooks/classification_using_confidence#6",
+    "docs/confidence#5",
+    "docs/demos__airbnb-listing-search#4",
+    "docs/primitives__score#6",
+    "cookbooks/intelliprompter#3",
+    "docs/confidence#9",
+    "docs/primitives#4",
+    "docs/primitives__score#0",
+    "docs/primitives__score#4",
+    "docs/primitives__noul#3"
+   ]
+  },
+  {
+   "id": "L4",
+   "path": "jev",
+   "jev_reason": null,
+   "jev_input_tokens": 11531,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/primitives__box#0",
+    "docs/images#1",
+    "docs/models#1",
+    "docs/changelog#0",
+    "docs/images#2",
+    "docs/primitives#0",
+    "docs/images#0",
+    "docs/primitives__noul#1",
+    "docs/concepts__system-one#1",
+    "docs/introduction__quickstart#1",
+    "docs/primitives__choice#1"
+   ]
+  },
+  {
+   "id": "L4p",
+   "path": "jev",
+   "jev_reason": null,
+   "jev_input_tokens": 17654,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/primitives__box#2",
+    "docs/primitives__box#0",
+    "docs/images#1",
+    "docs/changelog#0",
+    "docs/models#1",
+    "docs/api__system-one#1",
+    "cookbooks/ocr_confidence_bounding_boxes#3",
+    "cookbooks/ocr_confidence_bounding_boxes#0",
+    "docs/primitives__box#5",
+    "docs/concepts__system-one#1"
+   ]
+  }
+ ],
+ "rerank-narrow": [
+  {
+   "id": "L1",
+   "path": "no-jev",
+   "jev_reason": "injected",
+   "jev_input_tokens": 4445,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/confidence#7",
+    "docs/primitives__noul#3",
+    "docs/primitives__noul#4",
+    "docs/primitives__noul#0",
+    "patterns/confidence-routing#3",
+    "patterns/noul-screen#4",
+    "patterns/noul-screen#3",
+    "patterns/companion-noul#3",
+    "cookbooks/langchain_safety_gate#8",
+    "cookbooks/reading_scanned_documents#6",
+    "cookbooks/verify_llm_outputs#8"
+   ]
+  },
+  {
+   "id": "L1p",
+   "path": "jev",
+   "jev_reason": null,
+   "jev_input_tokens": 4762,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/confidence#7",
+    "patterns/confidence-routing#3",
+    "cookbooks/langchain_safety_gate#8",
+    "docs/primitives__noul#0",
+    "patterns/noul-screen#4",
+    "patterns/companion-noul#3",
+    "docs/primitives__noul#6",
+    "docs/concepts__use-case-map#6",
+    "patterns/noul-screen#3"
+   ]
+  },
+  {
+   "id": "L2",
+   "path": "no-jev",
+   "jev_reason": "injected",
+   "jev_input_tokens": 5424,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/concepts__state#1",
+    "docs/concepts__how-to-build-with-system-one#12",
+    "docs/introduction__quickstart#3",
+    "docs/primitives__choice#4",
+    "docs/primitives__noul#1",
+    "docs/primitives__choice#1",
+    "docs/concepts__state#0",
+    "docs/primitives__choice#0",
+    "cookbooks/basic_memory#0",
+    "cookbooks/basic_memory#5"
+   ]
+  },
+  {
+   "id": "L2p",
+   "path": "jev",
+   "jev_reason": null,
+   "jev_input_tokens": 5670,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/concepts__state#1",
+    "docs/concepts__how-to-build-with-system-one#12",
+    "docs/introduction__quickstart#3",
+    "docs/concepts__state#0",
+    "docs/primitives__choice#0",
+    "docs/primitives__choice#4",
+    "cookbooks/basic_memory#3",
+    "docs/primitives#5",
+    "cookbooks/basic_memory#2",
+    "patterns/fan-out#1"
+   ]
+  },
+  {
+   "id": "L3",
+   "path": "no-jev",
+   "jev_reason": "injected",
+   "jev_input_tokens": 2613,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/primitives__noul#7",
+    "docs/primitives__noul#5",
+    "docs/concepts__state#0",
+    "docs/primitives#4",
+    "docs/primitives#8",
+    "docs/confidence#5",
+    "docs/primitives__score#0",
+    "patterns/fan-out#1",
+    "cookbooks/parallel_questions#0",
+    "cookbooks/rerank_typesafe#5",
+    "cookbooks/classification_using_confidence#4",
+    "cookbooks/verify_llm_outputs#8",
+    "cookbooks/verify_llm_outputs#7"
+   ]
+  },
+  {
+   "id": "L3p",
+   "path": "jev",
+   "jev_reason": null,
+   "jev_input_tokens": 6720,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "cookbooks/classification_using_confidence#6",
+    "docs/confidence#5",
+    "docs/demos__airbnb-listing-search#4",
+    "docs/primitives__score#6",
+    "docs/primitives#4",
+    "docs/primitives__score#0",
+    "docs/primitives__noul#3",
+    "patterns/confidence-routing#2",
+    "cookbooks/verify_llm_outputs#8",
+    "cookbooks/verify_llm_outputs#7"
+   ]
+  },
+  {
+   "id": "L4",
+   "path": "jev",
+   "jev_reason": null,
+   "jev_input_tokens": 4239,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/primitives__box#0",
+    "docs/images#1",
+    "docs/models#1",
+    "docs/changelog#0",
+    "docs/primitives#0",
+    "docs/primitives__noul#1",
+    "docs/concepts__system-one#1",
+    "docs/concepts__state#0",
+    "docs/model-jaggedness#13"
+   ]
+  },
+  {
+   "id": "L4p",
+   "path": "jev",
+   "jev_reason": null,
+   "jev_input_tokens": 9101,
+   "requests": 1,
+   "models": [
+    "jev-1.14.0"
+   ],
+   "read_ids": [
+    "docs/primitives__box#2",
+    "docs/primitives__box#0",
+    "docs/images#1",
+    "docs/changelog#0",
+    "docs/api__system-one#1",
+    "cookbooks/ocr_confidence_bounding_boxes#3",
+    "docs/concepts__system-one#1",
+    "docs/model-jaggedness#13"
+   ]
+  }
+ ]
+}

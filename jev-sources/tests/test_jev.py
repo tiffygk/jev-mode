@@ -16,6 +16,14 @@ def sec(sid, kind="reference", depth="READ FULL", tokens=100, **kw):
     return d
 
 
+@pytest.fixture(autouse=True)
+def todays_bundle(monkeypatch):
+    """These tests check today's bundle with stand-in routers and invented section ids, so they run with no v3 switch
+    even when the suite runs with one on (an end-to-end run): a back end would re-route wide and read
+    section text the stand-ins don't have. The switched bundle is tested in test_rerank.py."""
+    monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
+
+
 @pytest.fixture
 def J(monkeypatch, tmp_path):
     import jev
@@ -722,7 +730,7 @@ def test_a_saved_plan_makes_every_missing_folder_owner_only(tmp_path, monkeypatc
         assert oct(os.stat(d).st_mode & 0o777) == "0o700", d
 
 
-# --- Task 2: the headings map and the one-batch path ---------------------------------------------------------------
+# --- The headings map and the one-batch path ---------------------------------------------------------------
 def two_topic_pages():
     body = "\n".join("Sentence number %d about this topic goes here and runs on." % i for i in range(20))
     pages = {}

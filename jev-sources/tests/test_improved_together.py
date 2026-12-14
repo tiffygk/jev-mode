@@ -1,5 +1,5 @@
 """The four changes that make the default path (the larger page budget, the code-name lookup, the topic map for every
-page, every listed section read in full) work in one bundle, and the retired trial switch changes nothing. The cases
+page, every listed section read in full) work in one bundle, and an unknown or retired setup name stops routing. The cases
 use invented libraries, so they run anywhere."""
 import json, os, re, sys
 
@@ -95,30 +95,41 @@ def test_the_four_compose(tmp_path, monkeypatch):
     assert t["read_ids"] == b["read_ids"] and t["not_read"] == b["not_read"]
 
 
-@pytest.mark.parametrize("value", ["fused", "nonsense", "cap-24k+symbols", ""])
-def test_setup_variable_ignored(tmp_path, monkeypatch, value):
-    """JEV_SOURCES_SETUP, the retired trial switch, is read by nothing: any value gives what the unset variable gives."""
+def test_setup_variable_empty_is_unset(tmp_path, monkeypatch):
+    """JEV_SOURCES_SETUP (the v3 switch, setups.py) set empty gives what the unset variable gives."""
     data, rows, code = _four(tmp_path)
     monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
     R, J = _fresh(monkeypatch, data, code)
     unset = (json.dumps(R.route(Q)), json.dumps(J.bundle([Q], log=False)))
-    monkeypatch.setenv("JEV_SOURCES_SETUP", value)
+    monkeypatch.setenv("JEV_SOURCES_SETUP", "")
     R, J = _fresh(monkeypatch, data, code)
     assert (json.dumps(R.route(Q)), json.dumps(J.bundle([Q], log=False))) == unset
 
 
-def test_no_setup_switch_left_in_the_skill():
-    """Nothing under jev-sources/ outside tests/ names a setup switch or its variable, and its module is gone."""
-    assert not os.path.exists(os.path.join(SCRIPTS, "setups.py"))
+@pytest.mark.parametrize("value", ["fused", "nonsense", "cap-24k+symbols"])
+def test_retired_or_unknown_setup_stops(tmp_path, monkeypatch, value):
+    """December's trial names and typos are not v3 switches: routing stops and names them, never runs unnoticed."""
+    data, rows, code = _four(tmp_path)
+    monkeypatch.setenv("JEV_SOURCES_SETUP", value)
+    R, J = _fresh(monkeypatch, data, code)
+    with pytest.raises(SystemExit) as e:
+        R.route(Q)
+    assert value.split("+")[0] in str(e.value.code)
+
+
+def test_setup_switch_read_by_setups_only():
+    """Under jev-sources/ outside tests/, only setups.py names the variable; the scripts that turn switches into
+    behavior import setups."""
+    assert os.path.exists(os.path.join(SCRIPTS, "setups.py"))
     bad = []
     for root, dirs, files in os.walk(CODE):
         dirs[:] = [d for d in dirs if d not in ("tests", "docs", "cookbooks", "__pycache__", ".git")]
         for f in files:
-            if not f.endswith((".py", ".md", ".sh", ".json", ".txt")):
+            if not f.endswith((".py", ".md", ".sh", ".json", ".txt")) or f == "setups.py":
                 continue
             rel = os.path.relpath(os.path.join(root, f), CODE)
             for n, line in enumerate(open(os.path.join(root, f), encoding="utf-8"), 1):
-                if "JEV_SOURCES_SETUP" in line or "setups" in line:
+                if "JEV_SOURCES_SETUP" in line:
                     bad.append(f"{rel}:{n}: {line.strip()[:100]}")
     assert not bad, "\n".join(bad)
 
@@ -183,8 +194,8 @@ def test_route_docstring_states_the_counts_the_code_uses(monkeypatch):
         sys.modules.pop(m, None)
     import route, jev
     doc = " ".join(route.__doc__.split())
-    sig = inspect.signature(route.route).parameters
-    limit, per_page = sig["limit"].default, sig["per_page"].default
+    monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
+    limit, per_page, _ = route.limits()  # the defaults with no switch on
     add = inspect.signature(route.ident_lookup).parameters["add"].default
     for want in (f"holds at most {limit} sections",
                  "topics.json (every library page)",

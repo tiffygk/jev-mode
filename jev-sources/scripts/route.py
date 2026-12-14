@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import CODE as CODE_DIR, DATA, SCRIPTS, REFRESH
 import usage_log
 import applicability
+import setups
 try:
     import semantic
 except ImportError:  # numpy missing: BM25 alone
@@ -166,10 +167,26 @@ def topic_section(rows, ref):
     return fam[0] if len(fam) == 1 else None
 
 
-def route(q, model=None, limit=10, per_page=2, trace=False):
+def limits(limit=None, per_page=None, wide=None):
+    """(limit, per_page, meaning adds) for one route call. The `wide` switch (setups.py) moves the defaults only, never
+    a value the caller passes: limit 16 (December's picks-12), per_page 99, and 6 sections added by meaning. wide=True
+    or False overrides the switch (the v3 retrieval arms route wide and today's way in the same lookup)."""
+    wide = setups.on("wide") if wide is None else wide
+    if limit is None:
+        limit = 16 if wide else 10
+    if per_page is None:
+        per_page = 99 if wide else 2
+    return limit, per_page, 6 if wide else SEM_ADD
+
+
+def route(q, model=None, limit=None, per_page=None, trace=False, wide=None):
     """limit caps the keyword-and-topic sections (10 today) and per_page the sections a page may add (2 today);
-    map mode widens both. The defaults are the routing every other caller gets. trace=True adds a "trace" key, one
-    entry per library section saying how far it got (trace_entries); nothing else in the result changes."""
+    map mode widens both, and so does the `wide` switch, or wide=True (limits). The defaults are the routing every
+    other caller gets. trace=True adds a "trace" key, one entry per library section saying how far it got
+    (trace_entries); nothing else in the result changes. While a retrieval part is on (setups.JEV or free-trim), a
+    section a matched topic named also gets topic_pick: True, so the v3 back end treats it as a forced pick; its
+    `by` stays as today."""
+    limit, per_page, sem_add = limits(limit, per_page, wide)  # an unknown switch name stops here, before any routing
     model = model or applicability.find_model(q)
     rows, texts = load()
     base, extra = expand(q)
@@ -234,7 +251,7 @@ def route(q, model=None, limit=10, per_page=2, trace=False):
         have, per_file = {r["id"] for r in picked}, Counter(r["path"] for r in picked)
         added, sem_blocked = [], {}
         for r in sorted(rows, key=lambda r: (-sem[r["id"]], r["id"])):
-            if len(added) == SEM_ADD or sem[r["id"]] < SEM_FLOOR:
+            if len(added) == sem_add or sem[r["id"]] < SEM_FLOOR:
                 break
             if r["id"] not in have and per_file[r["path"]] < per_page and (r["kind"] != "sdk" or code):
                 added.append(r); per_file[r["path"]] += 1
@@ -243,10 +260,14 @@ def route(q, model=None, limit=10, per_page=2, trace=False):
         picked += added
     n_keyword = len(picked) - (len(added) if sem else 0)
     constraint = bool(CONSTRAINT.search(q))
+    topic_ids = {r["id"] for r in mapped} if (setups.jev_on() or setups.on("free-trim")) else set()
     secs = [dict(id=r["id"], path=r["path"], heading=r["heading"], kind=r["kind"], tokens=r["tokens"],
                  depth="READ FULL",  # every listed section is read in full, whatever its size or how it matched
                  by="keyword" if k < n_keyword else "meaning")
             for k, r in enumerate(picked)]
+    for x in secs[:n_keyword]:
+        if x["id"] in topic_ids:
+            x["topic_pick"] = True
     named = {p for w, p in DEFS.items() if re.search(rf"\b{w}s?\b", q, re.I)}
     defs = []
     for p in sorted(named):
@@ -414,7 +435,7 @@ def main():
         model = args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else None
         args = args[:i] + args[i + (2 if model else 1):]
         if model is None:
-            print("warning: --model needs a value such as jev-1.13.0; routing with no model", file=sys.stderr)
+            print("warning: --model needs a value such as jev-1.14.0; routing with no model", file=sys.stderr)
         else:
             model = applicability.checked(model)
     if not args:
