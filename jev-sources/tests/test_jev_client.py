@@ -13,9 +13,10 @@ class Stub:
     """A scripted /v1/systemone: each request takes the next (status, headers, body) from `script`; when the script
     runs out, it answers every question with noul 0.5, or keeps sending `always` when that is set. A body given as
     bytes is sent as it is (not JSON-encoded); `trickle` = (seconds, bytes) sends the body that many bytes at a time
-    with that wait after each piece. Each request's headers and body are kept in `seen`."""
+    with that wait after each piece; `short` = n announces n bytes more than it sends, then closes. Each request's headers and body are kept in `seen`."""
     def __init__(self):
         self.script, self.seen, self.delay, self.always, self.trickle = [], [], 0.0, None, None
+        self.short = 0  # bytes the Content-Length announces beyond what is sent: a reply cut short
         stub = self
 
         class H(BaseHTTPRequestHandler):
@@ -37,7 +38,7 @@ class Stub:
                     self.send_response(status)
                     for k, v in headers.items():
                         self.send_header(k, v)
-                    self.send_header("Content-Length", str(len(data)))
+                    self.send_header("Content-Length", str(len(data) + stub.short))
                     self.end_headers()
                     if stub.trickle:  # (seconds, bytes): one small piece of the body at a time
                         wait, size = stub.trickle
@@ -141,7 +142,7 @@ def test_no_key_raises_unavailable_without_network(C, monkeypatch):
 
 @pytest.mark.parametrize("status", [429, 529])
 def test_retries_429_and_529_then_succeeds(C, stub, status, monkeypatch):
-    """docs/api__errors.md#Handling rate limits: retry 429 and 529 with exponential backoff; Session call 4: 0.25 s
+    """docs/api__errors.md#Handling rate limits: retry 429 and 529 with exponential backoff; backoff is 0.25 s
     doubling with jitter, retry-after honored when sent."""
     waits = []
     C.SLEEP = waits.append
@@ -158,7 +159,7 @@ def test_retries_429_and_529_then_succeeds(C, stub, status, monkeypatch):
 
 @pytest.mark.parametrize("deadline", [8.0, 1.2])
 def test_gives_up_at_deadline(C, stub, deadline, monkeypatch):
-    """Session call 4: a lookup spends at most 8 s on Jev across retries, a hook check 1.2 s. Waits run on a clock the
+    """A lookup spends at most 8 s on Jev across retries, a hook check 1.2 s. Waits run on a clock the
     test moves, so the 8 s case takes no real 8 s; every attempt and wait together fit inside the deadline."""
     now = [0.0]
     real = time.monotonic
@@ -366,7 +367,7 @@ def test_key_read_once(C, stub, monkeypatch):
 
 
 # --- size and packing ------------------------------------------------------------------------------------------
-# Measured live 2026-12-13 on PROTO (one front request, option lists of section text): 2.98 to 3.04 bytes per token;
+# Measured live 2026-12-13 (one front request, option lists of section text): 2.98 to 3.04 bytes per token;
 # a 219,971-byte request was refused with 400 max_tokens_exceeded while characters / 4 called it 55k tokens.
 MEASURED_BYTES_PER_TOKEN = 2.98
 
@@ -398,7 +399,7 @@ def test_one_request_when_everything_fits(C, stub):
 
 
 def test_ask_many_per_request_cap(C, stub):
-    """Session call 31 (packing check): per_request caps the questions in each request."""
+    """per_request caps the questions in each request."""
     qs = {f"q{i}": {"type": "noul", "instructions": "x"} for i in range(5)}
     out = C.ask_many("s", qs, 5, per_request=2)
     assert [len(r["body"]["questions"]) for r in stub.seen] == [2, 2, 1] and set(out["answers"]) == set(qs)
@@ -610,7 +611,7 @@ def test_paths_private_dirs_is_the_clients_code(monkeypatch, tmp_path):
     assert calls == [str(tmp_path / "x")]
 
 
-# --- Task 12 Step 0: plumbing fixes ---------------------------------------------------------------------------------
+# --- plumbing fixes ---------------------------------------------------------------------------------
 @pytest.mark.parametrize("bad", ["-1", "nan", "inf", "-inf"])
 def test_negative_or_non_finite_retry_after_uses_own_backoff(C, stub, bad, monkeypatch):
     """docs/models.md#Rate limits: follow retry-after when sent. A value that is negative or not a finite number is no
@@ -666,3 +667,93 @@ def test_late_reply_still_counts_its_billed_tokens(C, stub, monkeypatch):
         C.ask("s", Q, deadline_s=0.6)
     assert e.value.reason == "deadline"
     assert C.RUN["calls"][-1]["usage"] == {"input_tokens": 40, "output_tokens": 2}
+
+
+# --- the gate round after the first review ----------------------------------------------------------------------
+def test_reply_cut_short_is_unavailable_with_one_line(C, stub, monkeypatch):
+    """A server or proxy that closes the connection mid-body raises http.client.IncompleteRead, which is neither
+    OSError nor ValueError: the lookup falls back with one line and does not raise into the caller."""
+    lines = []
+    monkeypatch.setattr(C.usage_log, "write", lambda name, **f: lines.append((name, f)))
+    stub.short = 50
+    stub.script.append(_ok())
+    with pytest.raises(C.Unavailable) as e:
+        C.ask("s", Q, 5)
+    assert e.value.reason == "network"
+    assert lines == [("jev_fallback", {"reason": "network"})]
+
+
+def test_reply_with_no_http_status_line_is_unavailable(C, stub, monkeypatch):
+    """BadStatusLine is an http.client.HTTPException too."""
+    import http.client
+    def boom(req, timeout=None):
+        raise http.client.BadStatusLine("garbage")
+    monkeypatch.setattr(C.urllib.request, "urlopen", boom)
+    with pytest.raises(C.Unavailable) as e:
+        C.ask("s", Q, 5, log=False)
+    assert e.value.reason == "network"
+
+
+@pytest.mark.parametrize("usage", ["n/a", {"input_tokens": None, "output_tokens": 1}, {"input_tokens": "9"}, [1]])
+def test_accepted_reply_with_odd_usage_counts_zero_not_a_crash(C, stub, usage):
+    """The documented reply has integer usage; a 200 whose usage is not that gives 0 for the field instead of an
+    AttributeError, or a None that jev_input_tokens later adds."""
+    stub.script.append((200, {}, {"model": "jev-1.14.0", "answers": {"needed": {"type": "noul", "noul": 0.9}},
+                                  "usage": usage}))
+    out = C.ask("s", Q, 5, log=False)
+    assert all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in out["usage"].values())
+    assert out["usage"]["input_tokens"] == 0
+
+
+def test_ask_many_deadline_spans_batches_and_keeps_earlier_usage(C, stub, monkeypatch):
+    """One deadline for all requests: three 0.5 s requests under 1.2 s end in Unavailable (one line) before the third
+    returns; the answers of the first two are dropped but their billed tokens stay in RUN["calls"]."""
+    lines = []
+    monkeypatch.setattr(C.usage_log, "write", lambda name, **f: lines.append((name, f)))
+    stub.delay = 0.5
+    qs = {f"q{i}": Q["needed"] for i in range(3)}
+    C.start_run()
+    t = time.monotonic()
+    with pytest.raises(C.Unavailable):
+        C.ask_many("s", qs, 1.2, per_request=1)
+    assert time.monotonic() - t < 1.2 + 0.3
+    assert len(lines) == 1 and lines[0][0] == "jev_fallback"
+    answered = [c for c in C.RUN["calls"] if c["outcome"] == "answered"]
+    assert len(answered) == 2 and all(c["usage"] == {"input_tokens": 10, "output_tokens": 1} for c in answered)
+    assert C.RUN["calls"][-1]["outcome"] == "unavailable"
+
+
+def test_commit_is_resolved_before_the_callers_clock_starts(C, stub, monkeypatch):
+    """The git call for the record's commit sits outside every deadline: start_run resolves it, and ask_many does
+    before it reads its clock."""
+    seen = []
+    real_run = C.subprocess.run
+    monkeypatch.setattr(C, "_COMMIT", None)
+    reads = []
+    monkeypatch.setattr(C, "CLOCK", lambda: reads.append(1) or time.monotonic())
+    def spy(*a, **k):
+        seen.append(len(reads))
+        return real_run(*a, **k)
+    monkeypatch.setattr(C.subprocess, "run", spy)
+    C.ask_many("s", Q, 5, log=False)
+    assert seen == [0]  # the one git call came before any clock read
+    monkeypatch.setattr(C, "_COMMIT", None)
+    del seen[:]
+    C.start_run()
+    assert len(seen) == 1 and C._COMMIT is not None
+
+
+def test_reply_landing_after_the_deadline_still_counts_its_billed_tokens(C, stub):
+    """The request was sent and billed; the caller gave up at the deadline and the reply lands afterwards. The worker
+    hands the reply's usage to the call record when it lands (the record already says "deadline")."""
+    stub.trickle = (0.1, 20)  # each wait is under the socket timeout; the whole body takes about a second
+    stub.script.append(_ok())
+    with pytest.raises(C.Unavailable) as e:
+        C.ask("s", Q, deadline_s=0.3, log=False)
+    assert e.value.reason == "deadline"
+    rec = C.RUN["calls"][-1]
+    assert rec["outcome"] == "unavailable" and rec["usage"] == {"input_tokens": 0, "output_tokens": 0}
+    end = time.monotonic() + 5
+    while rec["usage"]["input_tokens"] == 0 and time.monotonic() < end:
+        time.sleep(0.02)
+    assert rec["usage"] == {"input_tokens": 40, "output_tokens": 2}
