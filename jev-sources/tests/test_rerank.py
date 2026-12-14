@@ -589,6 +589,12 @@ def test_order_bound_needs_twenty_sections(RR):
 
 
 # --- the topic mark on routing ---------------------------------------------------------------------------------
+DATA = os.path.expanduser(os.environ.get("JEV_SOURCES_DATA") or "~/.claude/jev-sources-data")
+needs_lib = pytest.mark.skipif(not os.path.exists(os.path.join(DATA, "sections.jsonl")),
+                               reason="no fetched library (sections.jsonl) in JEV_SOURCES_DATA")
+
+
+@needs_lib
 def test_route_marks_topic_picks_only_while_a_part_is_on(monkeypatch):
     """A section a matched topic named gets topic_pick (a forced pick) while rerank, rerank-narrow or free-trim is on,
     and keeps today's `by` (the usage log's how-it-was-found field); with no switch, no section has the key."""
