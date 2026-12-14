@@ -27,6 +27,8 @@ MAKE_HOOK = re.compile(r"\b(?:write|add|build|create|make|implement|set up)\b[^.
 HOOK_RULES = ("examples",)  # the free rule, applied behind the hook's base (see _base): it asks Jev nothing
 INTENT_RULES = ("intent-docs", "intent-router")  # prototype 7: Jev questions over the message, behind a base rule
 RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined", "skip_mentions") + HOOK_RULES + INTENT_RULES
+ROUTER_PLAIN = 0.7  # companion Noul from which the reminder states the router's area plainly; below it (and at or over
+# the prompt cutoff) the area is worded as a suggestion. Wording only: not a hook_cutoffs.json slot, never changes a fire.
 DETAIL = {}  # what the last intent rule saw (values, and the area the router names); the reminder reads it
 # Cutoffs, settings and the base rule of every built rule; read at each decision, never from the environment.
 CUTOFFS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hook_cutoffs.json")

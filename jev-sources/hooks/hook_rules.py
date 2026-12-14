@@ -151,7 +151,18 @@ def _ask(part, text, deadline_s, settings):
 
 
 def _noul(answers, name):
-    return float(answers[name]["noul"])
+    """The Noul's probability; ValueError unless it is a finite number from 0 to 1 (a NaN would compare below every
+    cutoff and silence the hook with no log line)."""
+    v = float(answers[name]["noul"])
+    if not 0.0 <= v <= 1.0:  # False for NaN too
+        raise ValueError(f"{name}: Noul {v!r} is not within 0 to 1")
+    return v
+
+
+def _malformed():
+    """One jev_fallback line for a received answer the rule could not read; the rule then returns None."""
+    jc = _client()
+    jc._fail("malformed answer", **_session())
 
 
 def intent_docs(text, settings, deadline_s=DEADLINE_S):
@@ -160,6 +171,7 @@ def intent_docs(text, settings, deadline_s=DEADLINE_S):
     try:
         return None if a is None else {"intent_docs": _noul(a, "intent_docs")}
     except (KeyError, TypeError, ValueError):
+        _malformed()
         return None
 
 
@@ -174,6 +186,7 @@ def intent_router(text, settings, deadline_s=DEADLINE_S):
         return {"companion": _noul(a, "docs_needed"), "area": area, "top": float(a["area"]["probabilities"][area]),
                 "intent_build": _noul(a, "intent_build"), "intent_how": _noul(a, "intent_how")}
     except (KeyError, TypeError, ValueError):
+        _malformed()
         return None
 
 

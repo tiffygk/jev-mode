@@ -600,7 +600,8 @@ def test_negative_or_non_finite_retry_after_uses_own_backoff(C, stub, bad, monke
 
 def test_rejected_reply_still_counts_its_billed_tokens(C, stub, monkeypatch, tmp_path):
     """docs/models.md#Current models: you pay per input token. A 200 reply that is then refused (one answer missing)
-    was billed: the call record and the bundle's jev_input_tokens hold its input tokens."""
+    was billed: the call record holds its input tokens. (This branch's jev.py has no rerank bundle, so the bundle's
+    jev_input_tokens sum is checked on the branch that has it.)"""
     stub.script.append((200, {}, {"model": "jev-1.14.0", "answers": {"a": {"type": "noul", "noul": 0.5}},
                                   "usage": {"input_tokens": 500, "output_tokens": 3}}))
     qs = {"a": Q["needed"], "b": Q["needed"]}
@@ -608,26 +609,6 @@ def test_rejected_reply_still_counts_its_billed_tokens(C, stub, monkeypatch, tmp
         C.ask("s", qs, 5, log=False)
     assert e.value.reason == "answers missing"
     assert C.RUN["calls"][-1]["usage"] == {"input_tokens": 500, "output_tokens": 3}
-    # the bundle sums the same records
-    for m in ("jev", "rerank"):  # import them fresh, so they hold this test's jev_client
-        sys.modules.pop(m, None)
-    import jev
-    monkeypatch.setattr(jev.paths, "DATA", str(tmp_path / "plandata"))
-    C.start_run()
-    stub.script.append((200, {}, {"model": "jev-1.14.0", "answers": {}, "usage": {"input_tokens": 500, "output_tokens": 3}}))
-    sec = dict(id="docs/p#0", path="docs/p.md", heading="H", kind="reference", tokens=10, depth="READ FULL",
-               by="keyword", needs=None, status=None, note=None)
-    monkeypatch.setattr(jev.R, "route", lambda q, model=None, limit=None, per_page=None, trace=False, wide=None:
-                        dict(question=q, model=model, sections=[dict(sec)], definitions=[], semantic="on"))
-    monkeypatch.setattr(jev.RD, "render", lambda sid, extract_terms=None: f"CITE AS: {sid}\nlibrary text")
-    monkeypatch.setattr(jev.rerank, "section_text", lambda s: {"heading": s["heading"], "text": "t"})
-    monkeypatch.setenv("JEV_SOURCES_SETUP", "rerank")
-    try:
-        out = jev.bundle(["q"], log=False)
-    finally:
-        for m in ("jev", "rerank"):
-            sys.modules.pop(m, None)
-    assert out["path"] == "no-jev" and out["jev_input_tokens"] == 500
 
 
 def test_late_reply_still_counts_its_billed_tokens(C, stub):

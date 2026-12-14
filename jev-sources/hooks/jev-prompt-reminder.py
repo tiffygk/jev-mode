@@ -60,7 +60,10 @@ def main():
     if build:
         ctx += BUILD_LINE
     if firing.DETAIL.get("area"):  # the intent-router names the docs area when its Choice is sure
-        ctx += f" The docs area to start from is `{firing.DETAIL['area']}`."
+        if firing.DETAIL.get("companion", 1.0) < firing.ROUTER_PLAIN:  # companion only just cleared its cutoff
+            ctx += f" A suggested docs area to start from is `{firing.DETAIL['area']}`; check it against the question."
+        else:
+            ctx += f" The docs area to start from is `{firing.DETAIL['area']}`."
     import refresh_trigger  # background docs check every JEV_CHECK_DAYS, and its notice (shown once)
     refresh_trigger.maybe_start()
     notice = refresh_trigger.notice()

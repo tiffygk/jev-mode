@@ -777,3 +777,68 @@ def test_install_notes_say_the_hooks_need_the_scripts_folder():
     text = open(os.path.join(HOOKS, "install-hooks.md"), encoding="utf-8").read()
     paras = [p for p in text.split("\n\n") if "scripts/" in p and "jev_client" in p and "beside" in p]
     assert paras, "install-hooks.md must say the hooks need scripts/ (jev_client) beside them"
+
+
+# --- Task 12 step 0: plumbing fixes ------------------------------------------------------------------------------
+def fake_ask(monkeypatch, answers):
+    """jev_client.ask returns these answers; the usage log writes to a list. Returns the (name, fields) lines."""
+    lines = []
+    client = jc()
+    monkeypatch.setattr(client, "ask", lambda *a, **k: {"answers": answers})
+    monkeypatch.setattr(client.usage_log, "write", lambda name, **f: lines.append((name, f)))
+    return lines
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), 1.7, -0.1])
+def test_intent_docs_value_out_of_range_is_none_and_logged(monkeypatch, bad):
+    lines = fake_ask(monkeypatch, {"intent_docs": {"type": "noul", "noul": bad}})
+    assert H().intent_docs(BUILD, {}) is None
+    assert [(n, f["reason"]) for n, f in lines] == [("jev_fallback", "malformed answer")]
+
+
+@pytest.mark.parametrize("bad", [float("nan"), 1.7])
+def test_intent_router_value_out_of_range_is_none_and_logged(monkeypatch, bad):
+    first = area_ids()[0]
+    lines = fake_ask(monkeypatch, {
+        "area": {"type": "choice", "choice": first, "probabilities": {first: 0.9}},
+        "docs_needed": {"type": "noul", "noul": bad}, "intent_build": {"type": "noul", "noul": 0.5},
+        "intent_how": {"type": "noul", "noul": 0.5}})
+    assert H().intent_router(BUILD, {}) is None
+    assert [(n, f["reason"]) for n, f in lines] == [("jev_fallback", "malformed answer")]
+
+
+@pytest.mark.parametrize("edge", [0.0, 1.0])
+def test_intent_docs_accepts_zero_and_one(monkeypatch, edge):
+    lines = fake_ask(monkeypatch, {"intent_docs": {"type": "noul", "noul": edge}})
+    assert H().intent_docs(BUILD, {}) == {"intent_docs": edge}
+    assert lines == []
+
+
+def router_reminder(stub, companion, sid):
+    """The reminder text for an intent-router run whose companion Noul is `companion` and whose top is 0.9."""
+    stub.script.append(reply(area={"choice": "primitives", "probabilities": {"primitives": 0.9, "api": 0.1}},
+                             docs_needed=companion, intent_build=0.9, intent_how=0.1))
+    out = run_raw("jev-prompt-reminder.py", prompt(BUILD, sid), JEV_FIRE_RULE="intent-router")[0]
+    return json.loads(out)["hookSpecificOutput"]["additionalContext"]
+
+
+def test_router_band_words_area_as_suggestion(stub):
+    cut = load()["cutoffs"]["intent-router"]["prompt"]["router_companion"]
+    assert cut <= 0.5 < firing.ROUTER_PLAIN <= 0.8
+    mid, high = router_reminder(stub, 0.5, "b1"), router_reminder(stub, 0.8, "b2")
+    assert "suggested" in mid and "`primitives`" in mid
+    assert "suggested" not in high and "The docs area to start from is `primitives`." in high
+
+
+def test_router_band_leaves_fire_decision_and_request_unchanged(stub):
+    first = area_ids()[0]
+    decisions = []
+    for companion in (0.5, 0.8):
+        stub.script.append(reply(area={"choice": first, "probabilities": {first: 0.9}}, docs_needed=companion,
+                                 intent_build=0.0, intent_how=0.0))
+        decisions.append(firing.decide(HOW, "intent-router"))
+    assert decisions[0] == decisions[1] and decisions[0][0] is True
+    assert stub.seen[0] == stub.seen[1]
+    assert firing.ROUTER_PLAIN == 0.7
+    assert not [k for k in load()["cutoffs"]["intent-router"]["prompt"] if "plain" in k.lower()]
+    assert "ROUTER_PLAIN" not in jc().CUTOFF_SLOTS["intent-router"]
