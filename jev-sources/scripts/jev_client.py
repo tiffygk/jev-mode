@@ -9,7 +9,7 @@ an error that stops the run, never a fallback. Cutoffs come from the cutoffs fil
 from __future__ import annotations
 
 import hashlib, importlib, math, importlib.util, json, os, random, re, subprocess, sys, time, urllib.error, urllib.request, uuid
-import socket
+import socket, threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import setups
@@ -214,15 +214,33 @@ def ask(state, questions: dict, deadline_s: float, *, cutoff: dict | None = None
     return out
 
 
-def _error_type(e):
-    """The error type a 4xx body names (only max_tokens_exceeded is kept); the body itself is never kept."""
+def _error_type(raw):
+    """The error type a 4xx body (bytes) names (only max_tokens_exceeded is kept); the body itself is never kept."""
     try:
-        body = json.loads(e.read() or b"{}")
-    except (ValueError, OSError):
+        body = json.loads(raw or b"{}")
+    except ValueError:
         return None
     err = body.get("error") if isinstance(body, dict) else None
     kind = err.get("type") if isinstance(err, dict) else (body.get("type") if isinstance(body, dict) else None)
     return "max_tokens_exceeded" if kind == "max_tokens_exceeded" else None
+
+
+def _fetch(req, timeout, out):
+    """Runs in a daemon thread: the whole request, name lookup and body read included, so the caller can stop waiting
+    at the deadline. It only fills `out` (an exception it hit, or the reply); it logs and records nothing, so a reply
+    that lands after the caller gave up changes nothing."""
+    try:
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                out["ok"] = (r.read(), r.headers.get("request-id") or r.headers.get("x-request-id"))
+        except urllib.error.HTTPError as e:
+            try:
+                out["body"] = e.read()
+            except OSError:
+                out["body"] = b""
+            raise
+    except BaseException as e:  # handed to the caller to raise, whatever it is
+        out["exc"] = e
 
 
 def _send(state, questions, deadline_s, start, rec, log=True, session=_NO_ARG):
@@ -244,10 +262,19 @@ def _send(state, questions, deadline_s, start, rec, log=True, session=_NO_ARG):
             raise fail("deadline")
         req = urllib.request.Request(url, data=body, method="POST", headers={
             "Authorization": "Bearer " + key, "Content-Type": "application/json"})
+        # timeout=left caps each socket wait, and not the name lookup, so the call runs in a daemon thread and is
+        # abandoned at the deadline. The small grace lets a socket timeout at the deadline say "timeout" first.
+        out = {}
+        worker = threading.Thread(target=_fetch, args=(req, left, out), daemon=True)
+        worker.start()
+        worker.join(left + 0.05)
+        if worker.is_alive():
+            raise fail("deadline")
+        err_body = out.get("body", b"")
         try:
-            with urllib.request.urlopen(req, timeout=left) as r:
-                raw = r.read()
-                rid = r.headers.get("request-id") or r.headers.get("x-request-id")
+            if "exc" in out:
+                raise out["exc"]
+            raw, rid = out["ok"]
         except urllib.error.HTTPError as e:
             rid = (e.headers.get("request-id") or e.headers.get("x-request-id")) if e.headers else None
             if rid:
@@ -263,7 +290,7 @@ def _send(state, questions, deadline_s, start, rec, log=True, session=_NO_ARG):
                 continue
             if e.code == 401:
                 raise fail("401")
-            if e.code == 400 and _error_type(e) == "max_tokens_exceeded":
+            if e.code == 400 and _error_type(err_body) == "max_tokens_exceeded":
                 raise fail("http 400 max_tokens_exceeded")
             raise fail(f"http {e.code}")
         except (socket.timeout, TimeoutError):
@@ -286,7 +313,7 @@ def _send(state, questions, deadline_s, start, rec, log=True, session=_NO_ARG):
         if isinstance(u, dict):
             rec["usage"] = {k: u[k] if isinstance(u.get(k), (int, float)) and not isinstance(u.get(k), bool) else 0
                             for k in ("input_tokens", "output_tokens")}
-        # timeout=left caps each socket wait, not the whole reply: a reply trickled in past the deadline is too late.
+        # A reply that finished just past the deadline is too late too.
         if CLOCK() - start > deadline_s:
             raise fail("deadline")
         if data is None:
