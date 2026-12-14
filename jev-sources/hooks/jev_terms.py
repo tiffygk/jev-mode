@@ -53,14 +53,15 @@ def strip_code(text):
     return re.sub(r"```.*?```|`[^`\n]*`", " ", text, flags=re.S)
 MARKER = "JEV-SOURCES:"
 BRIEF = ("JEV-SOURCES: before any finding, run "
-         f"`python3 {ROOT}/scripts/jev.py \"<the question, in your words>\" --docs-words \"<the same question in the docs' words>\"` "
+         f"`python3 {ROOT}/scripts/jev.py --stdin <<'Q'` then the lines `question: <the question, in your words>` and "
+         "`docs-words: <the same question in the docs' words>` and a last line `Q` "
          "(it routes the question twice) and read what it prints; quote verbatim, give path#heading, label reference rule, pattern, cookbook example, "
          "sdk reference or vendor claim; quotation marks only for the docs' words; your own text and the user's go in backticks; "
          "findings without this are unverified.")
 
 # Words that start a build or a plan ("plan" only as a verb), and the reminder line they add beside a Jev word.
 BUILD = re.compile(r"\b(build|building|implement\w*|set up|migrat\w*|planning|plan (?:it|this|that|the|out|for))\b", re.I)
-BUILD_LINE = (" If this starts a build or plan: run jev.py with one --also per part the build needs, and give each builder "
+BUILD_LINE = (" If this starts a build or plan: run jev.py --stdin with one `also:` line per part the build needs, and give each builder "
               "subagent the JEV-SOURCES line with questions for its own part and the path#heading sections already found for it "
               "(SKILL.md, \"Building\").")
 

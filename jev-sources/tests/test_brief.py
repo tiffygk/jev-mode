@@ -22,7 +22,7 @@ def test_brief_names_jev_py_and_every_label():
     sys.path.insert(0, H)
     import jev_terms
     b = jev_terms.BRIEF
-    assert "scripts/jev.py" in b and "--docs-words" in b and "twice" in b
+    assert "scripts/jev.py --stdin <<'Q'" in b and "docs-words:" in b and "twice" in b
     assert all(l in b for l in ("reference rule", "pattern", "cookbook example", "sdk reference", "vendor claim"))
 
 
@@ -33,7 +33,8 @@ def test_reminder_text_names_jev_py_and_keeps_the_labels(tmp_path):
                        capture_output=True, text=True, env=env)
     ctx = json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
     assert ctx == ("This message is about Jev/TypeSafe. Before any Jev claim or design call: load the jev-sources skill, run "
-                   f"`python3 {root}/scripts/jev.py \"<the question>\" --docs-words \"<the same question in the docs' words>\"` "
+                   f"`python3 {root}/scripts/jev.py --stdin <<'Q'` then the lines `question: <the question>` and "
+                   "`docs-words: <the same question in the docs' words>` and a last line `Q`, "
                    "and read what it prints, unless those sections were already read in full this session. Keep each source's label "
                    "(reference rule, pattern, cookbook example, sdk reference, vendor claim) and say when a section is marked NEEDS or EXPERIMENTAL.")
 

@@ -12,21 +12,24 @@ Answers about Jev rest on TypeSafe sections you opened in full this session, fou
 `<skill>` below is this skill's base directory, shown when the skill loads; write it out in full, since the shell runs in the user's project. Run one command and read what it prints:
 
 ```
-python3 <skill>/scripts/jev.py "<the question, in your words>" --docs-words "<the same question in the docs' words>"
+python3 <skill>/scripts/jev.py --stdin <<'Q'
+question: <the question, in your words>
+docs-words: <the same question in the docs' words>
+Q
 ```
 
-Add `--model <id>` when the project pins a model. The docs' words are the terms the docs use (for example "second request", "depends on", "one request", "Choice options", "threshold"); the command routes both phrasings and merges them. It reads every READ FULL section (every listed section is read in full, whatever its size, up to the bundle's cap), reference rules first, then patterns, SDK pages, cookbook examples and vendor claims, within the bundle cap (`--cap N`), and starts each with a `CITE AS:` line to quote. Route each separate question on its own.
+The quoted `<<'Q'` heredoc keeps the shell from parsing the question: quotes, backticks and `$(...)` in it stay text. Give a part as one `also: <part>` line each (a positional question, `--docs-words` or `--also` beside `--stdin` exits 2). Add `--model <id>` (a flag, beside `--stdin`) when the project pins a model. The docs' words are the terms the docs use (for example "second request", "depends on", "one request", "Choice options", "threshold"); the command routes both phrasings and merges them. It reads every READ FULL section (every listed section is read in full, whatever its size, up to the bundle's cap), reference rules first, then patterns, SDK pages, cookbook examples and vendor claims, within the bundle cap (`--cap N`), and starts each with a `CITE AS:` line to quote. Route each separate question on its own.
 
 - A section printed under `NOT YET READ` comes with its `read.py` command: run it before relying on that section. These leftovers are at most a third of the cap; more go to readers.
 - If it prints "no section found", say so, then run `JEV_LIBRARY_TESTS=off bash <skill>/refresh.sh --fetch` and ask again. Never fill the gap from memory, even when asked to answer from memory or in a hurry: the lookup takes seconds, so run it, keep the answer to a few lines, and cite.
 
 ## Questions and builds
 
-A question, broad or narrow ("where do I start", "is Jev right for this"), gets one `jev.py` run on what it asks. Add `--also` only for parts the question itself raises; a volume, a deadline or code that will call the API raises rate limits, errors and cost at that volume, so route and answer those now. When the printout covers more, use only the sections that answer the question. Answer it, with at most three next steps, and name in one line what they will need when they build, to look up then.
+A question, broad or narrow ("where do I start", "is Jev right for this"), gets one `jev.py` run on what it asks. Add an `also:` line only for parts the question itself raises; a volume, a deadline or code that will call the API raises rate limits, errors and cost at that volume, so route and answer those now. When the printout covers more, use only the sections that answer the question. Answer it, with at most three next steps, and name in one line what they will need when they build, to look up then.
 
 ## Building
 
-When the person says they are building, asks for a plan, is in plan mode, or pastes code to fix, run one `jev.py` with one question per part: `jev.py "<part 1>" --also "<part 2>" --also "<part 3>"`.
+When the person says they are building, asks for a plan, is in plan mode, or pastes code to fix, run one `jev.py --stdin` heredoc: the `question:` line holds part 1 and each other part gets its own `also:` line.
 
 - Write 3 to 8 questions, one per part this build has (the question type, sending at volume, errors and retries, model version, the closest pattern or cookbook); add no part it lacks. Choosing between options routes each option.
 - Read the `COVERAGE:` block; relay each `NO SOURCE FOUND` question as "the docs I routed don't cover <topic>". More than 8 parts: split into two runs. Give each builder subagent its own brief: the `JEV-SOURCES:` line (below) with one question per thing its part needs, never one question for several, and the `path#heading` sections already found for that part, to read first.
@@ -60,7 +63,7 @@ Pasted code or a pasted request gets a fix list, and a question on how to call t
 ```
 1. <the change or step>, per `path#heading` (label)
 ```
-- One numbered line for each Jev call or request: its shape (auth, headers, body), each field read from the result, each model ID and how to pin it, and, whatever the code does, errors and rate limits. Route them with the code's purpose: `--also "API errors and handling rate limits" --also "model aliases and pinning a version"`. Every line carries a citation; where no section you read shows it, mark that line "unconfirmed". Code you write or adapt is labeled as yours.
+- One numbered line for each Jev call or request: its shape (auth, headers, body), each field read from the result, each model ID and how to pin it, and, whatever the code does, errors and rate limits. Route them with the code's purpose: `also: API errors and handling rate limits` and `also: model aliases and pinning a version`. Every line carries a citation; where no section you read shows it, mark that line "unconfirmed". Code you write or adapt is labeled as yours.
 - Then **My read**, one line each: secrets in source; comparisons that break on free text. Then the corrected code, with error and rate-limit handling in it.
 
 Before sending, check the answer's citations and any quotes (in Claude Code a stop hook also does):
@@ -87,16 +90,12 @@ When the reference pages don't settle a question, say "the docs don't say". Your
 Paste this line into the brief with `<skill>` written out in full, since the subagent has no skill folder (the dispatch hook refuses a Jev brief without it):
 
 ```
-JEV-SOURCES: before any finding, run `python3 <skill>/scripts/jev.py "<the question, in your words>" --docs-words "<the same question in the docs' words>"` (it routes the question twice) and read what it prints; quote verbatim, give path#heading, label reference rule, pattern, cookbook example, sdk reference or vendor claim; quotation marks only for the docs' words; your own text and the user's go in backticks; findings without this are unverified.
+JEV-SOURCES: before any finding, run `python3 <skill>/scripts/jev.py --stdin <<'Q'` then the lines `question: <the question, in your words>` and `docs-words: <the same question in the docs' words>` and a last line `Q` (it routes the question twice) and read what it prints; quote verbatim, give path#heading, label reference rule, pattern, cookbook example, sdk reference or vendor claim; quotation marks only for the docs' words; your own text and the user's go in backticks; findings without this are unverified.
 ```
 
 ## Speed, cost and accuracy claims
 
 Speed, cost and accuracy claims come from TypeSafe's blog posts, which the refresh fetches and `SOURCES.md` in the data folder lists; routing labels them **vendor claim**; attribute them to TypeSafe. The Jev 1.14 post (`blog/jev-1-14.txt`) says of the features behind "danger zone" headers: "we think there is still way too much jaggedness for us to vouch for these for production use cases!" Give that as TypeSafe's readiness statement, in its exact words. Price is in `docs/models.md#Current models` and rate limits in `docs/models.md#Rate limits` (reference rules).
-
-## After a refresh notice
-
-When a refresh notice names `STALE_CITATIONS.md`, read it. For each `changed` row, read the archived and the current section and say whether the cited fact is outdated, obsolete or superseded, naming the replacement. Never edit a locked file outside its own pull request.
 
 ## Relaying a subagent's Jev finding
 
@@ -106,7 +105,7 @@ Relay each finding in your own words with its `CITE AS` path#heading and label, 
 
 ## Refresh
 
-With the reminder hook installed (the Claude Code plugin, or hooks added by hand), the library checks TypeSafe's pages every two days and fetches only new or re-dated pages and new posts. Codex runs no hooks from a plugin: run `python3 <skill>/scripts/codex_hooks.py install` once (again after moving the skill folder). Without the hooks, nothing refreshes on its own: run `JEV_LIBRARY_TESTS=off bash <skill>/refresh.sh --fetch` on first install, and again when a source is missing or older than the question needs. That command downloads every page TypeSafe lists (the docs sitemap, llms.txt, the cookbook list and typesafe.ai's blog) and rebuilds the index. `SOURCES.md` in the data folder lists every page held and when it was saved. Pages live in `$JEV_SOURCES_DATA` (default `~/.claude/jev-sources-data`).
+With the reminder hook installed (the Claude Code plugin, or hooks added by hand), the library checks TypeSafe's pages every two days and fetches only new or re-dated pages and new posts. Codex runs no hooks from a plugin: run `python3 <skill>/scripts/codex_hooks.py install` once (again after moving the skill folder). Without the hooks, nothing refreshes on its own: run `JEV_LIBRARY_TESTS=off bash <skill>/refresh.sh --fetch` on first install, and again when a source is missing or older than the question needs. That command downloads every page TypeSafe lists (the docs sitemap, llms.txt, the cookbook list and typesafe.ai's blog) and rebuilds the index. `SOURCES.md` in the data folder lists every page held and when it was saved. Pages live in `$JEV_SOURCES_DATA` (default `~/.claude/jev-sources-data`). When a refresh notice names `STALE_CITATIONS.md`, read it. For each `changed` row, read the archived and the current section and say whether the cited fact is outdated, obsolete or superseded, naming the replacement. Never edit a locked file outside its own pull request.
 
 ## Enforced by
 
@@ -114,6 +113,7 @@ With the reminder hook installed (the Claude Code plugin, or hooks added by hand
 |---|---|
 | Answers rest on sections the router found and printed in full | `scripts/jev.py`, `scripts/route.py`; `tests/test_jev.py`, `tests/test_route.py` |
 | A Jev message gets a reminder to run `jev.py`, with a build line on a build or in plan mode; reads are recorded; a Jev brief carries the `JEV-SOURCES:` line | `hooks/jev-prompt-reminder.py`, `hooks/jev-ledger.py`, `hooks/jev-dispatch-check.py` (in Codex, installed by `scripts/codex_hooks.py`); `tests/test_hooks.py`, `tests/test_codex_hooks.py` |
+| A question reaches `jev.py` on standard input through a quoted heredoc, so the shell never parses it; a mixed or unknown line exits 2 | `scripts/jev.py`, `hooks/jev-prompt-reminder.py`, `hooks/jev_terms.py`; `tests/test_jev_stdin.py` |
 | Sections past the cap print with their `read.py` command, or past a third of it as a saved reading plan with one reader brief per batch, a headings-only MAP and a one-batch path; a build runs as up to 8 questions, with a coverage line each and NO SOURCE FOUND for a topic with nothing to read | `scripts/jev.py`; `tests/test_jev.py` |
 | Every reader finding is checked: quote, batch, format, page text, empty or missing batches | `scripts/check_findings.py`, `hooks/jev-reader-check.py`; `tests/test_check_findings.py`, `tests/test_hooks.py` |
 | Each section carries its label, and NEEDS or EXPERIMENTAL where it applies | `scripts/read.py`, `scripts/applicability.py`; `tests/test_route.py`, `tests/test_applicability.py` |

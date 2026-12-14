@@ -446,7 +446,7 @@ def test_map_routes_wide_and_prints_pages_with_sections_and_no_body(J, monkeypat
     assert out[1] == "docs/a.md (reference rule, 2 sections, ~1,500 tokens)"  # grouped, in rank order of each page's best section
     assert out[2:4] == ["  - Alpha (~600)", "  - Gamma (~900)"]
     assert out[4] == "cook/b.md (cookbook example, 1 section, ~1,400 tokens)"
-    assert out[-1] == 'Next: run jev.py with one question per topic you need: jev.py "<q1>" --also "<q2>" ...'
+    assert out[-1] == "Next: run jev.py with one question per topic you need: jev.py --stdin <<'Q' with a question: line and one also: line per extra topic"
     assert not any("body of" in l for l in out)
 
 

@@ -35,7 +35,8 @@ def main():
         return 0
     log("jev-prompt-reminder", f"FIRE session={p.get('session_id')} prompt={prompt[:80]!r}")
     ctx = ("This message is about Jev/TypeSafe. Before any Jev claim or design call: load the jev-sources skill, "
-           f"run `python3 {ROOT}/scripts/jev.py \"<the question>\" --docs-words \"<the same question in the docs' words>\"` "
+           f"run `python3 {ROOT}/scripts/jev.py --stdin <<'Q'` then the lines `question: <the question>` and "
+           "`docs-words: <the same question in the docs' words>` and a last line `Q`, "
            "and read what it prints, unless those sections were already read in full this session. Keep each source's "
            "label (reference rule, pattern, cookbook example, sdk reference, vendor claim) and say when a section is "
            "marked NEEDS or EXPERIMENTAL.")
