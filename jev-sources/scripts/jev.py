@@ -117,13 +117,13 @@ def arm():
 
 
 def _merge(results):
-    """(candidates by id in routing order, forced ids): definitions, identifier picks and by-topic sections are
-    forced picks, which no part cuts or asks about."""
+    """(candidates by id in routing order, forced ids): definitions, identifier picks and topic-map picks
+    (route's topic_pick) are forced picks, which no part cuts or asks about."""
     cands, forced = {}, set()
     for res in results:
         for d in res["sections"]:
             cands.setdefault(d["id"], d)
-            if d.get("by") == "topic":
+            if d.get("topic_pick"):
                 forced.add(d["id"])
         for d in res.get("definitions", []):
             cands.setdefault(d["id"], dict(d, depth="READ FULL"))
@@ -180,8 +180,8 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
     routed section (printed, not_read or extract); nothing else in the result changes.
     With a switch that calls Jev on (setups.JEV), the back end picks and orders the sections (retrieval), and the
     result also gets December's bundle keys, path ("jev" when any Jev answer was used, else "no-jev"), jev_reason (why
-    not, else None), jev_input_tokens and jev_unsure, and trace["jev"] (one entry per answer a part acted on) and
-    trace["jev_calls"] (one record per request)."""
+    not, else None), jev_input_tokens and jev_unsure; with trace=True also trace["jev"] (one entry per answer a part
+    acted on) and trace["jev_calls"] (one record per request)."""
     jev_on = setups.jev_on()
     if jev_on:
         jev_client.start_run()
@@ -278,7 +278,8 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
         out["jev_reason"] = None if used else (run.get("reason") or (errors[0] if errors else "no Jev call"))
         out["jev_input_tokens"] = sum(c["usage"]["input_tokens"] for c in run["calls"])
         out["jev_unsure"] = list(run["unsure"])
-        out.setdefault("trace", {}).update(jev=list(run["jev"]), jev_calls=list(run["calls"]))
+        if trace:
+            out["trace"].update(jev=list(run["jev"]), jev_calls=list(run["calls"]))
     return out
 
 

@@ -9,7 +9,9 @@ REPO = os.path.dirname(CODE)
 
 
 def _fresh(monkeypatch, data, semantic_off=True):
-    """route and jev imported against `data`."""
+    """route and jev imported against `data`, with no v3 switch: these cases check today's full reads on invented
+    libraries, and a back end prints its own list by design (its bundle is tested in test_rerank.py)."""
+    monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
     monkeypatch.setenv("JEV_SOURCES_DATA", str(data))
     if semantic_off:
         monkeypatch.setenv("JEV_SEMANTIC", "off")

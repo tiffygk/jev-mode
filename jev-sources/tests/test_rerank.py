@@ -16,9 +16,12 @@ ENV = ("JEV_SOURCES_SETUP", "JEV_SOURCES_JEV_REPLAY", "JEV_SOURCES_JEV_RECORDS",
 MODS = ("jev", "rerank", "jev_client", "setups", "route")
 
 
-def sec(sid, by="keyword"):
-    return dict(id=sid, path=sid.split("#")[0] + ".md", heading="H " + sid, kind="reference", tokens=10,
-                depth="READ FULL", by=by, needs=None, status=None, note=None)
+def sec(sid, by="keyword", topic_pick=False):
+    out = dict(id=sid, path=sid.split("#")[0] + ".md", heading="H " + sid, kind="reference", tokens=10,
+               depth="READ FULL", by=by, needs=None, status=None, note=None)
+    if topic_pick:
+        out["topic_pick"] = True
+    return out
 
 
 class Router:
@@ -108,7 +111,7 @@ def test_printed_text_comes_only_from_library(J, monkeypatch, setup):
 # --- forced picks --------------------------------------------------------------------------------------------
 def test_forced_picks_never_cut(J, monkeypatch):
     """Topic-map picks and definitions are never asked about and never cut, however low the rest score."""
-    cands = [sec("docs/a#0"), sec("docs/t#0", by="topic"), sec("docs/b#0")]
+    cands = [sec("docs/a#0"), sec("docs/t#0", topic_pick=True), sec("docs/b#0")]
     defs = [sec("docs/d#0")]
     stub = Stub(default=0.01)
     on, _ = run(J, monkeypatch, Router(cands, definitions=defs), stub)
@@ -288,8 +291,8 @@ def test_live_answers_are_written_as_records(J, monkeypatch, tmp_path):
 
 # --- bundle keys -------------------------------------------------------------------------------------------------
 def test_bundle_keys_match_december_runner(J, monkeypatch):
-    """With a Jev switch on, the bundle has December's keys: path, jev_reason, jev_input_tokens, jev_unsure and
-    trace["jev"]; with none on, none of them."""
+    """With a Jev switch on, the bundle has December's keys: path, jev_reason, jev_input_tokens, jev_unsure, and
+    trace["jev"] when trace=True; with none on, none of them."""
     cands = [sec("docs/a#0"), sec("docs/b#0")]
     on, off = run(J, monkeypatch, Router(cands), Stub(values={"injected": 0.0, "needed_0": 0.2}))
     assert not BUNDLE_KEYS & set(off) and "jev" not in off.get("trace", {})
@@ -299,7 +302,7 @@ def test_bundle_keys_match_december_runner(J, monkeypatch):
     assert all(set(e) == {"section", "call", "question", "shortlisted", "noul", "outcome"} for e in on["trace"]["jev"])
     assert {e["section"]: e["outcome"] for e in on["trace"]["jev"]} == {"docs/b#0": "kept", "docs/a#0": "cut"}
     on, _ = run(J, monkeypatch, Router(cands), Stub(values={"injected": 0.0}), trace=False)
-    assert BUNDLE_KEYS <= set(on) and "jev" in on["trace"]
+    assert BUNDLE_KEYS <= set(on) and "trace" not in on  # trace=False adds no trace, as with no switch
 
 
 def test_no_key_falls_back_to_todays_list(J, monkeypatch):
@@ -346,7 +349,7 @@ def test_several_questions_one_fallback_prints_todays_list(J, monkeypatch):
     monkeypatch.setattr(J.jev_client, "ask_many", second_flagged)
     off = J.bundle(["q one", "q two"], log=False)
     monkeypatch.setenv("JEV_SOURCES_SETUP", "rerank")
-    on = J.bundle(["q one", "q two"], log=False)
+    on = J.bundle(["q one", "q two"], log=False, trace=True)
     assert on["read_ids"] == off["read_ids"] and on["path"] == "no-jev"
     assert all(e["outcome"] == "fallback" for e in on["trace"]["jev"])
 
@@ -402,8 +405,8 @@ def test_order_bound_needs_twenty_sections(RR):
 
 # --- the topic mark on routing ---------------------------------------------------------------------------------
 def test_route_marks_topic_picks_only_while_a_part_is_on(monkeypatch):
-    """A section a matched topic named is marked by "topic" (a forced pick) while rerank, rerank-narrow or free-trim
-    is on; with no switch, routing is today's, keyword or meaning only."""
+    """A section a matched topic named gets topic_pick (a forced pick) while rerank, rerank-narrow or free-trim is on,
+    and keeps today's `by` (the usage log's how-it-was-found field); with no switch, no section has the key."""
     monkeypatch.setenv("JEV_SEMANTIC", "off")
     for m in MODS:
         sys.modules.pop(m, None)
@@ -411,13 +414,13 @@ def test_route_marks_topic_picks_only_while_a_part_is_on(monkeypatch):
     q = "How do I handle rate limits and retries on a 429?"
     monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
     off = route.route(q)
-    assert not route.route(q)["topics"] or {s["by"] for s in off["sections"]} <= {"keyword", "meaning"}
+    assert off["topics"] and not any("topic_pick" in s for s in off["sections"])
     for setup in ("rerank", "rerank-narrow", "free-trim"):
         monkeypatch.setenv("JEV_SOURCES_SETUP", setup)
         on = route.route(q)
         assert [s["id"] for s in on["sections"]] == [s["id"] for s in off["sections"]], setup
-        if on["topics"]:
-            assert any(s["by"] == "topic" for s in on["sections"]), setup
+        assert [s["by"] for s in on["sections"]] == [s["by"] for s in off["sections"]], setup
+        assert any(s.get("topic_pick") for s in on["sections"]), setup
     for m in MODS:
         sys.modules.pop(m, None)
 
