@@ -1,6 +1,6 @@
 {
  "_note": "Written by scripts/build_topic_map.py; never edit by hand. The hand-kept entries (names with no '(page: ...)'), then one entry per page they leave out, its terms from the page's own title, headings and distinctive words. route.py always reads this file.",
- "_built_from": "44fdd5aa42b4bdfc148dcbc604757b025a8b6a44214e6333954fb56428456408",
+ "_built_from": "4204e27284f9b6a3d297436d1fa0a860c20fd9ac67efb3b4d58a7a95baa3cee7",
  "topics": [
   {
    "name": "speed, cost and accuracy claims: launch post (vendor claims, TypeSafe's blog)",
@@ -349,7 +349,7 @@
   },
   {
    "name": "Use cases (page: docs/concepts__use-case-map.md)",
-   "match": "(?:labeling(?:s|es)?|verification(?:s|es)?|industr(?:y|ies)|real\\-time(?:s|es)?|vendor(?:s|es)?|alert(?:s|es)?|purchase(?:s|es)?|fraud(?:s|es)?)\\b",
+   "match": "(?:labeling(?:s|es)?|verification(?:s|es)?|industr(?:y|ies)|real\\-time(?:s|es)?|vendor(?:s|es)?|alert(?:s|es)?|detect(?:s|es)?|prioritize(?:s|es)?)\\b",
    "paths": [
     "docs/concepts__use-case-map.md"
    ]
@@ -377,7 +377,7 @@
   },
   {
    "name": "Content audits with Jev (page: docs/demos__content-audit.md)",
-   "match": "(?:content[\\s-]+audits[\\s-]+with[\\s-]+jev(?:s|es)?|audit(?:s|es)?|django(?:s|es)?|tutorial(?:s|es)?|audit(?:s|es)?|dashboard(?:s|es)?|divio(?:s|es)?|incorrect(?:s|es)?)\\b",
+   "match": "(?:content[\\s-]+audits[\\s-]+with[\\s-]+jev(?:s|es)?|audit(?:s|es)?|django(?:s|es)?|audit(?:s|es)?|dashboard(?:s|es)?|divio(?:s|es)?|incorrect(?:s|es)?|trivial(?:s|es)?)\\b",
    "paths": [
     "docs/demos__content-audit.md"
    ]
@@ -391,7 +391,7 @@
   },
   {
    "name": "Integrations (page: docs/integrations.md)",
-   "match": "(?:langchain(?:s|es)?)\\b",
+   "match": "(?:dspy(?:s|es)?|langchain(?:s|es)?|framework(?:s|es)?)\\b",
    "paths": [
     "docs/integrations.md"
    ]
@@ -475,7 +475,7 @@
   },
   {
    "name": "APIPromise (page: docs/sdk__javascript__api__classes__APIPromise.md)",
-   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:apipromise(?:s|es)?|asresponse(?:s|es)?|finally(?:s|es)?|withresponse(?:s|es)?|callback(?:s|es)?|execute(?:s|es)?|onrejected(?:s|es)?|promiselike(?:s|es)?)\\b)",
+   "match": "(?=.*\\b(?:javascript|typescript)\\b)(?=.*\\b(?:apipromise(?:s|es)?|asresponse(?:s|es)?|finally(?:s|es)?|withresponse(?:s|es)?|callback(?:s|es)?|onrejected(?:s|es)?|promiselike(?:s|es)?|tresult(?:s|es)?)\\b)",
    "paths": [
     "docs/sdk__javascript__api__classes__APIPromise.md"
    ]
@@ -1000,7 +1000,7 @@
   },
   {
    "name": "Shopping cart (page: cookbooks/cart_from_primitives.md)",
-   "match": "(?:shopping[\\s-]+cart(?:s|es)?|cart(?:s|es)?|menu(?:s|es)?|filling(?:s|es)?|nothing_else(?:s|es)?|milk(?:s|es)?|sentinel(?:s|es)?|item_name(?:s|es)?)\\b",
+   "match": "(?:shopping[\\s-]+cart(?:s|es)?|cart(?:s|es)?|filling(?:s|es)?|nothing_else(?:s|es)?|milk(?:s|es)?|sentinel(?:s|es)?|item_name(?:s|es)?|muffin(?:s|es)?)\\b",
    "paths": [
     "cookbooks/cart_from_primitives.md"
    ]
@@ -1010,6 +1010,13 @@
    "match": "(?:double\\-checking[\\s-]+citation(?:s|es)?|double\\-checking(?:s|es)?|citation(?:s|es)?|char(?:s|es)?|relation(?:s|es)?|iat_future(?:s|es)?|fabricated(?:s|es)?|aud_reject(?:s|es)?)\\b",
    "paths": [
     "cookbooks/citation_check.md"
+   ]
+  },
+  {
+   "name": "DSPy quickstart (page: cookbooks/dspy_quickstart.md)",
+   "match": "(?:dspy[\\s-]+quickstart(?:s|es)?|dspy(?:s|es)?|predictor(?:s|es)?|is_refund(?:s|es)?|upset(?:s|es)?|canceling(?:s|es)?|read_message(?:s|es)?|card_payment(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/dspy_quickstart.md"
    ]
   },
   {
@@ -1042,30 +1049,65 @@
   },
   {
    "name": "Intelliprompter (page: cookbooks/intelliprompter.md)",
-   "match": "(?:intelliprompter(?:s|es)?|checklist(?:s|es)?|transcript(?:s|es)?|criterion_index(?:s|es)?|point_index(?:s|es)?|unchecked(?:s|es)?|tick(?:s|es)?|teleprompter(?:s|es)?)\\b",
+   "match": "(?:intelliprompter(?:s|es)?|checklist(?:s|es)?|transcript(?:s|es)?|criterion_index(?:s|es)?|point_index(?:s|es)?|unchecked(?:s|es)?|tick(?:s|es)?|speaker(?:s|es)?)\\b",
    "paths": [
     "cookbooks/intelliprompter.md"
    ]
   },
   {
    "name": "LangChain quickstart (page: cookbooks/langchain_quickstart.md)",
-   "match": "(?:langchain[\\s-]+quickstart(?:s|es)?|langchain(?:s|es)?|classifierresponse(?:s|es)?|refuse(?:s|es)?|build_state(?:s|es)?|issue_refund(?:s|es)?|approval(?:s|es)?|ask_jev(?:s|es)?)\\b",
+   "match": "(?:langchain[\\s-]+quickstart(?:s|es)?|langchain(?:s|es)?|classifierresponse(?:s|es)?|refuse(?:s|es)?|build_state(?:s|es)?|issue_refund(?:s|es)?|order_id(?:s|es)?|proposed(?:s|es)?)\\b",
    "paths": [
     "cookbooks/langchain_quickstart.md"
    ]
   },
   {
    "name": "Tool-call safety gate (page: cookbooks/langchain_safety_gate.md)",
-   "match": "(?:tool\\-call[\\s-]+safety[\\s-]+gate(?:s|es)?|middleware(?:s|es)?|gate(?:s|es)?|approval(?:s|es)?|shop(?:s|es)?|refuse(?:s|es)?|issue_refund(?:s|es)?|tool_call(?:s|es)?)\\b",
+   "match": "(?:tool\\-call[\\s-]+safety[\\s-]+gate(?:s|es)?|middleware(?:s|es)?|gate(?:s|es)?|shop(?:s|es)?|refuse(?:s|es)?|issue_refund(?:s|es)?|tool_call(?:s|es)?|delete_customer_account(?:s|es)?)\\b",
    "paths": [
     "cookbooks/langchain_safety_gate.md"
    ]
   },
   {
+   "name": "n8n quickstart (page: cookbooks/n8n_quickstart.md)",
+   "match": "(?:n8n[\\s-]+quickstart(?:s|es)?|execute(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/n8n_quickstart.md"
+   ]
+  },
+  {
+   "name": "Support inbox triage (page: cookbooks/n8n_support_triage.md)",
+   "match": "(?:support[\\s-]+inbox[\\s-]+triage(?:s|es)?|webhook(?:s|es)?|show_markdown(?:s|es)?|urgent\\-review(?:s|es)?|chart_path(?:s|es)?|risk_probability(?:s|es)?|route_node(?:s|es)?|running_as_script(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/n8n_support_triage.md"
+   ]
+  },
+  {
    "name": "OCR confidence and bounding boxes (page: cookbooks/ocr_confidence_bounding_boxes.md)",
-   "match": "(?:ocr[\\s-]+confidence[\\s-]+and[\\s-]+bounding[\\s-]+boxe(?:s|es)?|zoom(?:s|es)?|extractor(?:s|es)?|siyakhula(?:s|es)?|milkwood(?:s|es)?|canva(?:s|es)?|extraction(?:s|es)?|supplier(?:s|es)?)\\b",
+   "match": "(?:ocr[\\s-]+confidence[\\s-]+and[\\s-]+bounding[\\s-]+boxe(?:s|es)?|zoom(?:s|es)?|extractor(?:s|es)?|siyakhula(?:s|es)?|milkwood(?:s|es)?|extraction(?:s|es)?|supplier(?:s|es)?|account_holder(?:s|es)?)\\b",
    "paths": [
     "cookbooks/ocr_confidence_bounding_boxes.md"
+   ]
+  },
+  {
+   "name": "Banking assistant (page: cookbooks/pydantic_ai_banking_assistant.md)",
+   "match": "(?:banking[\\s-]+assistant(?:s|es)?|low\\-probability(?:s|es)?|bill(?:s|es)?|bill(?:s|es)?|asked_pair(?:s|es)?|bill_balance(?:s|es)?|bill_due(?:s|es)?|offered(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/pydantic_ai_banking_assistant.md"
+   ]
+  },
+  {
+   "name": "Pydantic AI quickstart (page: cookbooks/pydantic_ai_quickstart.md)",
+   "match": "(?:pydantic[\\s-]+ai[\\s-]+quickstart(?:s|es)?|jev_request(?:s|es)?|triaged(?:s|es)?|typesafemodel(?:s|es)?|pydantic_ai(?:s|es)?|run_sync(?:s|es)?|as_json(?:s|es)?|capturerequest(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/pydantic_ai_quickstart.md"
+   ]
+  },
+  {
+   "name": "Question tuning (page: cookbooks/question_tuning.md)",
+   "match": "(?:question[\\s-]+tuning(?:s|es)?|brier(?:s|es)?|dspy(?:s|es)?|student(?:s|es)?|val_brier(?:s|es)?|request_refund(?:s|es)?|write_question(?:s|es)?|trainset(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/question_tuning.md"
    ]
   },
   {
@@ -1077,7 +1119,7 @@
   },
   {
    "name": "Twitch chat filter (page: cookbooks/twitch_chat_filter.md)",
-   "match": "(?:twitch[\\s-]+chat[\\s-]+filter(?:s|es)?|viewer(?:s|es)?|channel(?:s|es)?|spoiler(?:s|es)?|toxic(?:s|es)?|backseat(?:s|es)?|boss(?:s|es)?|cozy\\-cat(?:s|es)?)\\b",
+   "match": "(?:twitch[\\s-]+chat[\\s-]+filter(?:s|es)?|viewer(?:s|es)?|spoiler(?:s|es)?|toxic(?:s|es)?|backseat(?:s|es)?|boss(?:s|es)?|cozy\\-cat(?:s|es)?|pogchamp(?:s|es)?)\\b",
    "paths": [
     "cookbooks/twitch_chat_filter.md"
    ]
@@ -1091,7 +1133,7 @@
   },
   {
    "name": "Companion Noul (page: patterns/companion-noul.md)",
-   "match": "(?:desk_pro(?:s|es)?|about_our(?:s|es)?|lamp(?:s|es)?|message_id(?:s|es)?)\\b",
+   "match": "(?:desk_pro(?:s|es)?|about_our(?:s|es)?|message_id(?:s|es)?|lamp(?:s|es)?)\\b",
    "paths": [
     "patterns/companion-noul.md"
    ]
@@ -1105,14 +1147,14 @@
   },
   {
    "name": "Screen with a Noul first (page: patterns/noul-screen.md)",
-   "match": "(?:expects_reply(?:s|es)?|repeat_contact(?:s|es)?|message_id(?:s|es)?|settle(?:s|es)?)\\b",
+   "match": "(?:expects_reply(?:s|es)?|repeat_contact(?:s|es)?|message_id(?:s|es)?)\\b",
    "paths": [
     "patterns/noul-screen.md"
    ]
   },
   {
    "name": "Routing by probability (page: patterns/probability-routing.md)",
-   "match": "(?:banking(?:s|es)?|voice(?:s|es)?|transfer(?:s|es)?|approve_transfer(?:s|es)?|account_id(?:s|es)?|check_balance(?:s|es)?|clarify(?:s|es)?|likelihood(?:s|es)?)\\b",
+   "match": "(?:voice(?:s|es)?|approve_transfer(?:s|es)?|account_id(?:s|es)?|check_balance(?:s|es)?|clarify(?:s|es)?|likelihood(?:s|es)?|riskier(?:s|es)?)\\b",
    "paths": [
     "patterns/probability-routing.md"
    ]
@@ -1126,7 +1168,7 @@
   },
   {
    "name": "The Bitterest Lesson (page: blog/bitterest-lesson.txt)",
-   "match": "(?:the[\\s-]+bitterest[\\s-]+lesson(?:s|es)?|bitterest(?:s|es)?|lesson(?:s|es)?|bitter(?:s|es)?|algorithm(?:s|es)?|scaling(?:s|es)?|sutton(?:s|es)?|beat(?:s|es)?)\\b",
+   "match": "(?:the[\\s-]+bitterest[\\s-]+lesson(?:s|es)?|bitterest(?:s|es)?|lesson(?:s|es)?|bitter(?:s|es)?|algorithm(?:s|es)?|scaling(?:s|es)?|sutton(?:s|es)?|instructgpt(?:s|es)?)\\b",
    "paths": [
     "blog/bitterest-lesson.txt"
    ]
@@ -1140,7 +1182,7 @@
   },
   {
    "name": "How Jack & Jill Cut Candidate Screening Costs By 88% With Jev (page: blog/jack-jill-jev-case-study.txt)",
-   "match": "(?:how[\\s-]+jack[\\s-]+\\&[\\s-]+jill[\\s-]+cut[\\s-]+candidate[\\s-]+screening[\\s-]+costs[\\s-]+by[\\s-]+88%[\\s-]+with[\\s-]+jev(?:s|es)?|jack(?:s|es)?|jill(?:s|es)?|screening(?:s|es)?|gemini(?:s|es)?|saving(?:s|es)?|projected(?:s|es)?|slightly(?:s|es)?)\\b",
+   "match": "(?:how[\\s-]+jack[\\s-]+\\&[\\s-]+jill[\\s-]+cut[\\s-]+candidate[\\s-]+screening[\\s-]+costs[\\s-]+by[\\s-]+88%[\\s-]+with[\\s-]+jev(?:s|es)?|jack(?:s|es)?|jill(?:s|es)?|screening(?:s|es)?|gemini(?:s|es)?|projected(?:s|es)?|saving(?:s|es)?|volume(?:s|es)?)\\b",
    "paths": [
     "blog/jack-jill-jev-case-study.txt"
    ]
