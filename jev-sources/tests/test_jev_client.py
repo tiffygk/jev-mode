@@ -284,6 +284,29 @@ def test_fallback_writes_nothing_without_a_session_id(C, stub, monkeypatch, tmp_
     assert not logs.parent.exists()
 
 
+def test_fallback_line_records_the_session_a_caller_passed(C, stub, monkeypatch):
+    lines = []
+    monkeypatch.setattr(C.usage_log, "write", lambda name, **f: lines.append((name, f)))
+    stub.script.append((401, {}, {"detail": "bad key"}))
+    with pytest.raises(C.Unavailable):
+        C.ask("s", Q, 5, session="abc")
+    assert lines == [("jev_fallback", {"reason": "401", "session": "abc"})]
+
+
+def test_fallback_file_is_owner_only_even_when_it_already_exists(C, stub, monkeypatch, tmp_path):
+    """The file is created 0600, like the hooks' log_event files; an older 0644 file is tightened on the next write."""
+    logs = _real_log(C, monkeypatch, tmp_path)
+    stub.script.extend([(401, {}, {"detail": "bad key"})] * 2)
+    with pytest.raises(C.Unavailable):
+        C.ask("s", Q, 5, session="abc")
+    f = logs / "jev_fallback.jsonl"
+    assert oct(os.stat(f).st_mode & 0o777) == "0o600"
+    os.chmod(f, 0o644)
+    with pytest.raises(C.Unavailable):
+        C.ask("s", Q, 5, session="abc")
+    assert oct(os.stat(f).st_mode & 0o777) == "0o600" and len(f.read_text().splitlines()) == 2
+
+
 def test_fallback_line_is_written_for_a_caller_with_no_hook_session(C, stub, monkeypatch, tmp_path):
     """The command-line scripts pass neither argument: they still log their one fallback line."""
     logs = _real_log(C, monkeypatch, tmp_path)

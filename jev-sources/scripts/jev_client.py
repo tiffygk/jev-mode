@@ -159,14 +159,14 @@ def _private_dirs(path):
 def _fail(reason, log=True, session=_NO_ARG):
     """The Unavailable to raise, after its one fallback line. Nothing is written when the caller turned logging off
     (log=False) or is a hook with no session id (session=None: a test run or hand-piped JSON). A caller that passes
-    neither (the command-line scripts) logs. The log folder is made owner-only first."""
+    neither (the command-line scripts) logs, with no session field. The log folder is made owner-only first."""
     if log and session is not None:
         if os.environ.get("JEV_LOG") != "off":  # usage_log.write turns itself off; the folder is made here
             try:
                 _private_dirs(os.path.join(usage_log.DATA, "logs"))
             except OSError:
                 pass
-        usage_log.write("jev_fallback", reason=reason)
+        usage_log.write("jev_fallback", reason=reason, **({} if session is _NO_ARG else {"session": session}))
     return Unavailable(reason)
 
 
