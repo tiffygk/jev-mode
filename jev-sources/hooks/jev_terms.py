@@ -143,7 +143,7 @@ TOOLING = re.compile(r"route\.py|read\.py|refresh\.sh|build_index|topics\.json|s
                      r"\b(stop|dispatch|reminder|claim)[- ]hook|\bhooks?\b.{0,40}\b(fired|held|false alarm)", re.I)
 
 
-# Step 4.8 (2026-11-30), tuned on the firing set's development half. A snake-case jev_ name in code (jev_client,
+# Tuned (2026-11-30) on the firing set's development half. A snake-case jev_ name in code (jev_client,
 # jev_tagger) names Jev code; an all-caps setting (JEV_LOG) names this skill's tooling and doesn't count.
 JEV_ID = re.compile(r"\bjev_[a-z]\w*")
 # A repo chore (fix rounds 2 and 3): the message's main ask is a chore verb, and nothing else in it asks for work on

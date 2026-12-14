@@ -1,5 +1,5 @@
-"""Hook rules built from the prototypes: intent-docs and intent-router (prototype 7) ask Jev about the message, and
-examples (prototype 6) is the free comparator, which asks Jev nothing. questions(part,
+"""Hook rules: intent-docs and intent-router ask Jev about the message, and
+examples is the free comparator, which asks Jev nothing. questions(part,
 settings) returns the templates, state_keys the one state field ("message", the redacted text), and intent_docs() and
 intent_router() make the call under a short deadline and return None on any Jev failure (the caller, firing.py,
 falls back to the base rule). intent-router asks the two intent Nouls (intent_build, intent_how) beside its Choice and
@@ -33,7 +33,7 @@ QUIET = ("Jev is only mentioned: renaming a variable, CI status, commits, file m
 # The one condition both docs questions' instructions state; the criteria (FIRE) hold the same condition at length.
 DOCS_CONDITION = ("Does `message` ask how Jev works, or ask to build, change, debug or review code, a design or a "
                   "project that uses Jev?")
-# The two template arms kept from Task 6 (tuned off: hook_cutoffs.json's settings hold "arms": []).
+# The two template arms kept from the template set (tuned off: hook_cutoffs.json's settings hold "arms": []).
 ARM_AREAS = "areas-boundaries"
 ARM_NO_CRITERIA = "intent-no-criteria"
 # Arm areas-boundaries: each line gives one topic that two areas could claim to exactly one of them.

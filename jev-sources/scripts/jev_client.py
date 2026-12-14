@@ -39,7 +39,7 @@ BACKOFF_S = 0.25
 SLEEP = time.sleep  # tests replace it to count waits
 CLOCK = time.monotonic  # tests replace it to move time without waiting
 
-# Where each part's questions live, and which cutoff slots belong to it (plan Task 2 Interfaces).
+# Where each part's questions live, and which cutoff slots belong to it.
 PART_MODULES = {
     "rerank": "rerank", "rerank-narrow": "rerank", "rerank-chain": "rerank", "free-trim": "rerank",
     "front": "front", "front-pages": "front", "front-page-nouls": "front",

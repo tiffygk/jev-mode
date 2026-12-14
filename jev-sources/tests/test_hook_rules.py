@@ -1,4 +1,4 @@
-"""Task 11: the built hook rules (prototype 7's intent-docs and intent-router, and the free rule examples). Each rule
+"""The built hook rules (intent-docs and intent-router, and the free rule examples). Each rule
 runs only where its hook's base fires (prompt hook: skip_mentions, hook_cutoffs.json's intent_base; dispatch hook: where
 the shipped check refuses), reads its cutoffs and settings from hooks/hook_cutoffs.json, and on any Jev failure (examples: a missing meaning model) gives the shipped rule's answer. Every test talks to a local stub through TYPESAFE_API_BASE or
 replaces the rule's function; none calls Jev. Messages are invented, each the kind a user really sends."""
@@ -125,7 +125,7 @@ def test_rule_freeze_hash():
     """Each built rule's freeze_hash, recomputed from the built code and hook_cutoffs.json, equals its stored value."""
     d = load()
     if "freeze_hash" not in d:
-        pytest.skip("hook_cutoffs.json has no freeze_hash map yet (Task 11 Step 4 writes it)")
+        pytest.skip("hook_cutoffs.json has no freeze_hash map yet (the freeze step writes it)")
     for rule in built_rules():
         assert rule in d["freeze_hash"], f"{rule} is built but has no freeze_hash"
         assert jc().freeze_hash(rule, d["settings"][rule], d["cutoffs"][rule]) == d["freeze_hash"][rule], rule
@@ -336,7 +336,7 @@ def test_rule_fault_keeps_shipped_answer(stub, monkeypatch, capsys, tmp_path, ru
 
 
 def test_fit_on_names_step_and_fixed_slots():
-    """Every built rule's fit_on entry names, for each hook and each slot CUTOFF_SLOTS lists, the Task 8 step and
+    """Every built rule's fit_on entry names, for each hook and each slot CUTOFF_SLOTS lists, the fitting step and
     results file its cutoff came from, and says whether the slot was swept or set (fixed); a fixed slot names no rows."""
     d = load()
     for rule in d["cutoffs"]:
@@ -347,7 +347,7 @@ def test_fit_on_names_step_and_fixed_slots():
                 assert "Task 8 Step 4 (smoke/results/hooks.json" in e["from"], (rule, hook, slot)
                 assert isinstance(e["fixed"], bool), (rule, hook, slot)
                 assert ("n" in e) != e["fixed"], (rule, hook, slot)
-    for hook in ("prompt", "dispatch"):  # router_top was set to 0.5 in Task 8, never swept
+    for hook in ("prompt", "dispatch"):  # router_top was set to 0.5, never swept
         assert d["fit_on"]["intent-router"][hook]["router_top"]["fixed"] is True
 
 
@@ -362,7 +362,7 @@ def test_fit_on_says_which_picks_were_the_fallback():
         assert "no candidate met every tuning limit" in d["fit_on"][r][h][s]["from"]
 
 
-# --- prototype 7 ------------------------------------------------------------------------------------------------
+# --- the intent rules ------------------------------------------------------------------------------------------------
 def fallback_ok(stderr):
     """At most the one fallback log line on stderr."""
     return len(stderr.strip().splitlines()) <= 1
@@ -779,7 +779,7 @@ def test_install_notes_say_the_hooks_need_the_scripts_folder():
     assert paras, "install-hooks.md must say the hooks need scripts/ (jev_client) beside them"
 
 
-# --- Task 12 step 0: plumbing fixes ------------------------------------------------------------------------------
+# --- plumbing fixes ------------------------------------------------------------------------------
 def fake_ask(monkeypatch, answers):
     """jev_client.ask returns these answers; the usage log writes to a list. Returns the (name, fields) lines."""
     lines = []

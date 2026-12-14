@@ -429,7 +429,7 @@ def main():
         model = args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else None
         args = args[:i] + args[i + (2 if model else 1):]
         if model is None:
-            print("warning: --model needs a value such as jev-1.13.0; routing with no model", file=sys.stderr)
+            print("warning: --model needs a value such as jev-1.14.0; routing with no model", file=sys.stderr)
         else:
             model = applicability.checked(model)
     if not args:

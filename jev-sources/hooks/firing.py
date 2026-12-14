@@ -25,7 +25,7 @@ HOOK_TALK = re.compile(r"\b(?:(?:docs |jev )?reminder hooks?|dispatch (?:hooks?|
                        r"jev-prompt-reminder|jev-dispatch-check)\b", re.I)
 MAKE_HOOK = re.compile(r"\b(?:write|add|build|create|make|implement|set up)\b[^.?!\n]{0,40}\bhooks?\b", re.I)
 HOOK_RULES = ("examples",)  # the free rule, applied behind the hook's base (see _base): it asks Jev nothing
-INTENT_RULES = ("intent-docs", "intent-router")  # prototype 7: Jev questions over the message, behind a base rule
+INTENT_RULES = ("intent-docs", "intent-router")  # Jev questions over the message, behind a base rule
 RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined", "skip_mentions") + HOOK_RULES + INTENT_RULES
 ROUTER_PLAIN = 0.7  # companion Noul from which the reminder states the router's area plainly; below it (and at or over
 # the prompt cutoff) the area is worded as a suggestion. Wording only: not a hook_cutoffs.json slot, never changes a fire.
@@ -104,7 +104,7 @@ def _base(prompt, hook, recent, conf):
 
 
 def _intent_rule(prompt, rule, hook, recent):
-    """Prototype 7. Runs only where the hook's base fires (_base: the shipped refusal on the dispatch hook,
+    """Runs only where the hook's base fires (_base: the shipped refusal on the dispatch hook,
     hook_cutoffs.json's intent_base on the prompt hook), then asks Jev about the
     message with the rule's settings from that file: intent-docs fires when its one Noul clears its cutoff,
     intent-router on its companion Noul alone (the Choice only names the area, and only when its top probability

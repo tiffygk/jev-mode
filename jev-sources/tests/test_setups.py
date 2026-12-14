@@ -116,7 +116,7 @@ def route(setups, monkeypatch):
 
 
 def test_wide_limits(route, monkeypatch):
-    """Task 2 Step 2: the `wide` switch, or wide=True, sets the keyword-and-topic limit to 16, per_page to 99 and the
+    """The `wide` switch, or wide=True, sets the keyword-and-topic limit to 16, per_page to 99 and the
     sections added by meaning to 6; it moves the defaults only, never a value the caller passes, and wide=False wins
     over the switch."""
     assert route.limits() == (10, 2, route.SEM_ADD) == (10, 2, 2)
