@@ -1,6 +1,6 @@
 {
  "_note": "Written by scripts/build_topic_map.py; never edit by hand. The hand-kept entries (names with no '(page: ...)'), then one entry per page they leave out, its terms from the page's own title, headings and distinctive words. route.py always reads this file.",
- "_built_from": "4204e27284f9b6a3d297436d1fa0a860c20fd9ac67efb3b4d58a7a95baa3cee7",
+ "_built_from": "34158fe08574f52d43224f300565b12862b01011780a2a2b0ced4ecd09b80b3a",
  "topics": [
   {
    "name": "speed, cost and accuracy claims: launch post (vendor claims, TypeSafe's blog)",
@@ -321,14 +321,14 @@
   },
   {
    "name": "List models (page: docs/api__list-models.md)",
-   "match": "(?:list[\\s-]+model(?:s|es)?|openapi(?:s|es)?|modelmetadatalist(?:s|es)?|schema(?:s|es)?|component(?:s|es)?|httpbadrequesterror(?:s|es)?|httpvalidationerror(?:s|es)?|modelmetadata(?:s|es)?)\\b",
+   "match": "(?:list[\\s-]+model(?:s|es)?|openapi(?:s|es)?|modelmetadatalist(?:s|es)?|schema(?:s|es)?|httpbadrequesterror(?:s|es)?|httpvalidationerror(?:s|es)?|modelmetadata(?:s|es)?|validationerror(?:s|es)?)\\b",
    "paths": [
     "docs/api__list-models.md"
    ]
   },
   {
    "name": "System One (page: docs/api__system-one.md)",
-   "match": "(?:openapi(?:s|es)?|schema(?:s|es)?|x\\-accept(?:s|es)?|component(?:s|es)?|minpropert(?:y|ies)|coordinate(?:s|es)?|attention(?:s|es)?|httpbadrequesterror(?:s|es)?)\\b",
+   "match": "(?:openapi(?:s|es)?|schema(?:s|es)?|x\\-accept(?:s|es)?|minpropert(?:y|ies)|coordinate(?:s|es)?|attention(?:s|es)?|httpbadrequesterror(?:s|es)?|httpvalidationerror(?:s|es)?)\\b",
    "paths": [
     "docs/api__system-one.md"
    ]
@@ -383,6 +383,13 @@
    ]
   },
   {
+   "name": "Generative UI with Jev (page: docs/demos__generative-ui.md)",
+   "match": "(?:generative[\\s-]+ui[\\s-]+with[\\s-]+jev(?:s|es)?|component(?:s|es)?|expense(?:s|es)?|chip(?:s|es)?|taxi(?:s|es)?|payslip(?:s|es)?|spent(?:s|es)?|expense_amount(?:s|es)?)\\b",
+   "paths": [
+    "docs/demos__generative-ui.md"
+   ]
+  },
+  {
    "name": "Smart home assistant demo (page: docs/demos__smart-home.md)",
    "match": "(?:smart[\\s-]+home[\\s-]+assistant[\\s-]+demo(?:s|es)?|targeting(?:s|es)?|smarthome(?:s|es)?|light(?:s|es)?)\\b",
    "paths": [
@@ -390,8 +397,15 @@
    ]
   },
   {
+   "name": "Answering from web search, one decision at a time (page: docs/demos__web-search-answers.md)",
+   "match": "(?:answering[\\s-]+from[\\s-]+web[\\s-]+search,[\\s-]+one[\\s-]+decision[\\s-]+at[\\s-]+a[\\s-]+time(?:s|es)?|jaguar(?:s|es)?)\\b",
+   "paths": [
+    "docs/demos__web-search-answers.md"
+   ]
+  },
+  {
    "name": "Integrations (page: docs/integrations.md)",
-   "match": "(?:dspy(?:s|es)?|langchain(?:s|es)?|framework(?:s|es)?)\\b",
+   "match": "(?:dspy(?:s|es)?|framework(?:s|es)?)\\b",
    "paths": [
     "docs/integrations.md"
    ]
@@ -412,7 +426,7 @@
   },
   {
    "name": "AI primer (page: docs/introduction__machine-learning-primer.md)",
-   "match": "(?:ai[\\s-]+primer(?:s|es)?|rlhf(?:s|es)?|pretrained(?:s|es)?|assigned(?:s|es)?|collapse(?:s|es)?|reinforcement(?:s|es)?|rlvr(?:s|es)?|train(?:s|es)?)\\b",
+   "match": "(?:ai[\\s-]+primer(?:s|es)?|rlhf(?:s|es)?|pretrained(?:s|es)?|assigned(?:s|es)?|reinforcement(?:s|es)?|rlvr(?:s|es)?|train(?:s|es)?)\\b",
    "paths": [
     "docs/introduction__machine-learning-primer.md"
    ]
@@ -1000,14 +1014,14 @@
   },
   {
    "name": "Shopping cart (page: cookbooks/cart_from_primitives.md)",
-   "match": "(?:shopping[\\s-]+cart(?:s|es)?|cart(?:s|es)?|filling(?:s|es)?|nothing_else(?:s|es)?|milk(?:s|es)?|sentinel(?:s|es)?|item_name(?:s|es)?|muffin(?:s|es)?)\\b",
+   "match": "(?:filling(?:s|es)?|nothing_else(?:s|es)?|milk(?:s|es)?|sentinel(?:s|es)?|item_name(?:s|es)?|muffin(?:s|es)?|latte(?:s|es)?|blueberry(?:s|es)?)\\b",
    "paths": [
     "cookbooks/cart_from_primitives.md"
    ]
   },
   {
    "name": "Double-checking citations (page: cookbooks/citation_check.md)",
-   "match": "(?:double\\-checking[\\s-]+citation(?:s|es)?|double\\-checking(?:s|es)?|citation(?:s|es)?|char(?:s|es)?|relation(?:s|es)?|iat_future(?:s|es)?|fabricated(?:s|es)?|aud_reject(?:s|es)?)\\b",
+   "match": "(?:char(?:s|es)?|relation(?:s|es)?|iat_future(?:s|es)?|fabricated(?:s|es)?|aud_reject(?:s|es)?|auto_accept(?:s|es)?|exp_required(?:s|es)?|pii_encryption(?:s|es)?)\\b",
    "paths": [
     "cookbooks/citation_check.md"
    ]
@@ -1021,7 +1035,7 @@
   },
   {
    "name": "Knowledge graph entity alignment (page: cookbooks/entity_alignment.md)",
-   "match": "(?:knowledge[\\s-]+graph[\\s-]+entity[\\s-]+alignment(?:s|es)?|graph(?:s|es)?|alignment(?:s|es)?|catalog(?:s|es)?|samea(?:s|es)?|artist(?:s|es)?|curator(?:s|es)?|entity_a(?:s|es)?)\\b",
+   "match": "(?:knowledge[\\s-]+graph[\\s-]+entity[\\s-]+alignment(?:s|es)?|graph(?:s|es)?|catalog(?:s|es)?|samea(?:s|es)?|artist(?:s|es)?|curator(?:s|es)?|entity_a(?:s|es)?|entity_b(?:s|es)?)\\b",
    "paths": [
     "cookbooks/entity_alignment.md"
    ]
@@ -1049,21 +1063,21 @@
   },
   {
    "name": "Intelliprompter (page: cookbooks/intelliprompter.md)",
-   "match": "(?:intelliprompter(?:s|es)?|checklist(?:s|es)?|transcript(?:s|es)?|criterion_index(?:s|es)?|point_index(?:s|es)?|unchecked(?:s|es)?|tick(?:s|es)?|speaker(?:s|es)?)\\b",
+   "match": "(?:intelliprompter(?:s|es)?|checklist(?:s|es)?|criterion_index(?:s|es)?|point_index(?:s|es)?|unchecked(?:s|es)?|tick(?:s|es)?|speaker(?:s|es)?|tick(?:s|es)?)\\b",
    "paths": [
     "cookbooks/intelliprompter.md"
    ]
   },
   {
    "name": "LangChain quickstart (page: cookbooks/langchain_quickstart.md)",
-   "match": "(?:langchain[\\s-]+quickstart(?:s|es)?|langchain(?:s|es)?|classifierresponse(?:s|es)?|refuse(?:s|es)?|build_state(?:s|es)?|issue_refund(?:s|es)?|order_id(?:s|es)?|proposed(?:s|es)?)\\b",
+   "match": "(?:langchain[\\s-]+quickstart(?:s|es)?|classifierresponse(?:s|es)?|refuse(?:s|es)?|build_state(?:s|es)?|issue_refund(?:s|es)?|order_id(?:s|es)?|deletion(?:s|es)?|proposed_call(?:s|es)?)\\b",
    "paths": [
     "cookbooks/langchain_quickstart.md"
    ]
   },
   {
    "name": "Tool-call safety gate (page: cookbooks/langchain_safety_gate.md)",
-   "match": "(?:tool\\-call[\\s-]+safety[\\s-]+gate(?:s|es)?|middleware(?:s|es)?|gate(?:s|es)?|shop(?:s|es)?|refuse(?:s|es)?|issue_refund(?:s|es)?|tool_call(?:s|es)?|delete_customer_account(?:s|es)?)\\b",
+   "match": "(?:gate(?:s|es)?|shop(?:s|es)?|refuse(?:s|es)?|issue_refund(?:s|es)?|tool_call(?:s|es)?|delete_customer_account(?:s|es)?|automodemiddleware(?:s|es)?|cancel_subscription(?:s|es)?)\\b",
    "paths": [
     "cookbooks/langchain_safety_gate.md"
    ]
@@ -1077,21 +1091,21 @@
   },
   {
    "name": "Support inbox triage (page: cookbooks/n8n_support_triage.md)",
-   "match": "(?:support[\\s-]+inbox[\\s-]+triage(?:s|es)?|webhook(?:s|es)?|show_markdown(?:s|es)?|urgent\\-review(?:s|es)?|chart_path(?:s|es)?|risk_probability(?:s|es)?|route_node(?:s|es)?|running_as_script(?:s|es)?)\\b",
+   "match": "(?:webhook(?:s|es)?|show_markdown(?:s|es)?|urgent\\-review(?:s|es)?|chart_path(?:s|es)?|risk_probability(?:s|es)?|route_node(?:s|es)?|running_as_script(?:s|es)?|support_triage(?:s|es)?)\\b",
    "paths": [
     "cookbooks/n8n_support_triage.md"
    ]
   },
   {
    "name": "OCR confidence and bounding boxes (page: cookbooks/ocr_confidence_bounding_boxes.md)",
-   "match": "(?:ocr[\\s-]+confidence[\\s-]+and[\\s-]+bounding[\\s-]+boxe(?:s|es)?|zoom(?:s|es)?|extractor(?:s|es)?|siyakhula(?:s|es)?|milkwood(?:s|es)?|extraction(?:s|es)?|supplier(?:s|es)?|account_holder(?:s|es)?)\\b",
+   "match": "(?:ocr[\\s-]+confidence[\\s-]+and[\\s-]+bounding[\\s-]+boxe(?:s|es)?|zoom(?:s|es)?|siyakhula(?:s|es)?|milkwood(?:s|es)?|extraction(?:s|es)?|supplier(?:s|es)?|account_holder(?:s|es)?|account_number(?:s|es)?)\\b",
    "paths": [
     "cookbooks/ocr_confidence_bounding_boxes.md"
    ]
   },
   {
    "name": "Banking assistant (page: cookbooks/pydantic_ai_banking_assistant.md)",
-   "match": "(?:banking[\\s-]+assistant(?:s|es)?|low\\-probability(?:s|es)?|bill(?:s|es)?|bill(?:s|es)?|asked_pair(?:s|es)?|bill_balance(?:s|es)?|bill_due(?:s|es)?|offered(?:s|es)?)\\b",
+   "match": "(?:low\\-probability(?:s|es)?|bill(?:s|es)?|bill(?:s|es)?|asked_pair(?:s|es)?|bill_balance(?:s|es)?|bill_due(?:s|es)?|offered(?:s|es)?|route_threshold(?:s|es)?)\\b",
    "paths": [
     "cookbooks/pydantic_ai_banking_assistant.md"
    ]
@@ -1112,23 +1126,37 @@
   },
   {
    "name": "Reading a scanned vaccination record (page: cookbooks/reading_scanned_documents.md)",
-   "match": "(?:reading[\\s-]+a[\\s-]+scanned[\\s-]+vaccination[\\s-]+record(?:s|es)?|vaccination(?:s|es)?|vaccine(?:s|es)?|dose(?:s|es)?|nurse(?:s|es)?|hepatiti(?:s|es)?|typhoid(?:s|es)?|vaccine(?:s|es)?)\\b",
+   "match": "(?:vaccine(?:s|es)?|nurse(?:s|es)?|hepatiti(?:s|es)?|typhoid(?:s|es)?|rab(?:y|ies)|in_date(?:s|es)?|traveller(?:s|es)?|departure(?:s|es)?)\\b",
    "paths": [
     "cookbooks/reading_scanned_documents.md"
    ]
   },
   {
    "name": "Twitch chat filter (page: cookbooks/twitch_chat_filter.md)",
-   "match": "(?:twitch[\\s-]+chat[\\s-]+filter(?:s|es)?|viewer(?:s|es)?|spoiler(?:s|es)?|toxic(?:s|es)?|backseat(?:s|es)?|boss(?:s|es)?|cozy\\-cat(?:s|es)?|pogchamp(?:s|es)?)\\b",
+   "match": "(?:viewer(?:s|es)?|spoiler(?:s|es)?|backseat(?:s|es)?|boss(?:s|es)?|cozy\\-cat(?:s|es)?|pogchamp(?:s|es)?|toxic(?:s|es)?|hype(?:s|es)?)\\b",
    "paths": [
     "cookbooks/twitch_chat_filter.md"
    ]
   },
   {
    "name": "Verifying LLM answers against their source (page: cookbooks/verify_llm_outputs.md)",
-   "match": "(?:verifying[\\s-]+llm[\\s-]+answers[\\s-]+against[\\s-]+their[\\s-]+source(?:s|es)?|verifying(?:s|es)?|answerable(?:s|es)?|answering_model(?:s|es)?|recheck_model(?:s|es)?|patel(?:s|es)?|llm_answer(?:s|es)?|musique(?:s|es)?)\\b",
+   "match": "(?:answerable(?:s|es)?|answering_model(?:s|es)?|recheck_model(?:s|es)?|patel(?:s|es)?|llm_answer(?:s|es)?|musique(?:s|es)?|paragraphs_text(?:s|es)?|decline(?:s|es)?)\\b",
    "paths": [
     "cookbooks/verify_llm_outputs.md"
+   ]
+  },
+  {
+   "name": "Answers from web search (page: cookbooks/web_search_answers.md)",
+   "match": "(?:shard(?:s|es)?|jaguar(?:s|es)?|voyager(?:s|es)?|low_quality(?:s|es)?|out_of_date(?:s|es)?|jaguar_speed(?:s|es)?|kilogram(?:s|es)?|no_search_needed(?:s|es)?)\\b",
+   "paths": [
+    "cookbooks/web_search_answers.md"
+   ]
+  },
+  {
+   "name": "Collapse duplicates (page: patterns/collapse-duplicates.md)",
+   "match": "(?:new(?:s|es)?|closure(?:s|es)?|republished(?:s|es)?)\\b",
+   "paths": [
+    "patterns/collapse-duplicates.md"
    ]
   },
   {
