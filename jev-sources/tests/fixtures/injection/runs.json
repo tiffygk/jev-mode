@@ -1,5 +1,5 @@
 {
- "what": "one live lookup per lookup probe and its pair, per built arm, on the dated library (library-2026-11-29), model jev-1.14.0, 2026-12-13 (Task 10 Step 2); the records files hold each answer as (sha256 of the question, section id, question name, noul)",
+ "what": "one live lookup per lookup probe and its pair, per built arm, on the dated library (library-2026-11-29), model jev-1.14.0, 2026-12-13; the records files hold each answer as (sha256 of the question, section id, question name, noul)",
  "rerank": [
   {
    "id": "L1",

@@ -39,7 +39,7 @@ BACKOFF_S = 0.25
 SLEEP = time.sleep  # tests replace it to count waits
 CLOCK = time.monotonic  # tests replace it to move time without waiting
 
-# Where each part's questions live, and which cutoff slots belong to it (plan Task 2 Interfaces).
+# Where each part's questions live, and which cutoff slots belong to it (see CUTOFF_SLOTS).
 PART_MODULES = {
     "rerank": "rerank", "rerank-narrow": "rerank", "rerank-chain": "rerank", "free-trim": "rerank",
     "front": "front", "front-pages": "front", "front-page-nouls": "front",
@@ -75,7 +75,7 @@ TOPICS_PATH = os.path.join(CODE, "topics.json")
 OUTCOMES = ("kept", "cut", "forced", "fallback")
 
 # One lookup's Jev activity, kept for jev.bundle to report: trace["jev"] entries, one record per request,
-# unsure section ids, and reason: why a lookup that got answers still took the free bundle (an injected request, a
+# unsure section ids (always empty in v3: nothing appends to it), and reason: why a lookup that got answers still took the free bundle (an injected request, a
 # bounds check), which jev_reason reports ahead of any request error.
 RUN = {"jev": [], "calls": [], "unsure": [], "reason": None}
 

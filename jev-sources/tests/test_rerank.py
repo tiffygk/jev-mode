@@ -127,7 +127,7 @@ def test_forced_picks_never_cut(J, monkeypatch):
 @pytest.mark.parametrize("value", [0.95, 0.05])
 def test_all_high_or_all_low_falls_back(J, monkeypatch, value):
     """20 or more scored sections with 90% or more of the Nouls at or above 0.9 (or at or below 0.1 with none over
-    the cutoff): the router's list prints, logged as a fallback (Session call 6)."""
+    the cutoff): the router's list prints, logged as a fallback."""
     cands = [sec(f"docs/p#{k}") for k in range(20)]
     on, off = run(J, monkeypatch, Router(cands), Stub(default=value, values={"injected": 0.0}))
     assert on["read_ids"] == off["read_ids"]
@@ -728,3 +728,63 @@ def test_free_trim_cutoffs_file_problem_prints_today_list(J, monkeypatch, tmp_pa
     monkeypatch.setattr(J.rerank, "CUTOFFS_PATH", str(f))
     on, off = run(J, monkeypatch, _trim_router(), setup="free-trim")
     assert on["read_ids"] == off["read_ids"]
+
+
+# --- the gate round after the first review -----------------------------------------------------------------------
+@pytest.mark.parametrize("err", [KeyError("docs/p#2"), FileNotFoundError("docs/p.md"), ValueError("bad row")])
+@pytest.mark.parametrize("setup", ["rerank", "rerank-narrow"])
+def test_library_changing_under_a_lookup_prints_todays_list_with_one_line(J, monkeypatch, setup, err):
+    """A refresh that removes or renumbers a section between routing and reading it: today's list prints, the reason
+    is "library changed", one fallback line when logging is on, and nothing is asked."""
+    cands = [sec(f"docs/p#{k}") for k in range(4)]
+    def gone(s):
+        raise err
+    monkeypatch.setattr(J.rerank, "section_text", gone)
+    monkeypatch.setattr(J.R, "route", Router(cands))
+    asked = []
+    monkeypatch.setattr(J.jev_client, "ask_many", lambda *a, **k: asked.append(1))
+    lines = []
+    monkeypatch.setattr(J.usage_log, "write", lambda event, **kw: lines.append((event, kw)))
+    monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
+    off = J.bundle(["q"], log=False)
+    monkeypatch.setenv("JEV_SOURCES_SETUP", setup)
+    on = J.bundle(["q"], log=True)
+    assert on["read_ids"] == off["read_ids"] and on["path"] == "no-jev" and on["jev_reason"] == "library changed"
+    assert [l for l in lines if l[0] == "jev_fallback"] == [("jev_fallback", {"reason": "library changed"})]
+    assert asked == []
+    lines.clear()
+    J.bundle(["q"], log=False)
+    assert [l for l in lines if l[0] == "jev_fallback"] == []
+
+
+def test_section_rows_are_read_again_after_the_library_changes(tmp_path, monkeypatch):
+    """The section index is cached per library folder; a changed sections.jsonl is read again, not served stale."""
+    sys.modules.pop("rerank", None)
+    import rerank, route
+    monkeypatch.setattr(route, "ROOT", str(tmp_path))
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "p.md").write_text("# One\nbody one\n")
+    def rows(heading):
+        (tmp_path / "sections.jsonl").write_text(json.dumps(
+            {"id": "docs/p#0", "path": "docs/p.md", "heading": heading, "line_start": 1, "line_end": 2}) + "\n")
+    rows("One")
+    assert rerank.section_text({"id": "docs/p#0"})["heading"] == "One"
+    rows("One renamed")
+    assert rerank.section_text({"id": "docs/p#0"})["heading"] == "One renamed"
+    sys.modules.pop("rerank", None)
+
+
+def test_free_trim_without_meaning_scores_writes_one_line_when_logging_is_on(J, monkeypatch):
+    """The free trim with no meaning scores prints today's list; with logging on, one jev_fallback line says why
+    (as the cutoffs-file branch does), and none with log=False."""
+    r = _trim_router()
+    r.sim = {}
+    monkeypatch.setattr(J.R, "route", r)
+    monkeypatch.setenv("JEV_SOURCES_SETUP", "free-trim")
+    lines = []
+    monkeypatch.setattr(J.usage_log, "write", lambda event, **kw: lines.append((event, kw)))
+    fallbacks = lambda: [l for l in lines if l[0] == "jev_fallback"]
+    J.bundle(["q"], log=False)
+    assert fallbacks() == []
+    J.bundle(["q"], log=True)
+    assert fallbacks() == [("jev_fallback", {"reason": "no meaning scores"})]

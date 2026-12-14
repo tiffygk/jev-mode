@@ -46,7 +46,7 @@ def test_question_freeze_hash(mods):
     C, S = mods
     d = load()
     if "freeze_hash" not in d:
-        pytest.skip("v3_cutoffs.json has no freeze_hash map yet (Task 10 Step 6 writes it)")
+        pytest.skip("v3_cutoffs.json has no freeze_hash map yet (the freeze step writes it)")
     for p in built_parts(C, S):
         assert p in d["freeze_hash"], f"{p} is built but has no freeze_hash entry"
         assert C.freeze_hash(p, d["settings"][p], d["cutoffs"][p]) == d["freeze_hash"][p], p

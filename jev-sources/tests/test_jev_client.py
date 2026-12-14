@@ -537,7 +537,7 @@ def test_part_module_imported_only_when_hashed(monkeypatch):
 
 
 def _stub_part(monkeypatch, name):
-    """A part module that reads wording, criteria, layout, qset and arms from settings, as the plan's Interfaces say."""
+    """A part module that reads wording, criteria, layout, qset and arms from settings."""
     m = types.ModuleType(name)
     m.questions = lambda part, s: {q: {"type": "noul", "instructions": f"{s.get('wording')} {s.get('layout')} {{section}}",
                                        "criteria": s.get("criteria"), "arms": sorted(s.get("arms") or [])}

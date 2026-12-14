@@ -152,6 +152,8 @@ def _free_trim(group, model, log, cut_ids, routes=None):
             if e.get("similarity") is not None:
                 sem[e["id"]] = max(sem.get(e["id"], -1.0), e["similarity"])
     if not sem:  # meaning scores off: nothing to cut by
+        if log:
+            usage_log.write("jev_fallback", reason="no meaning scores")
         return None
     rest = [s for s in cands.values() if s["id"] not in forced]
     kept = rerank.free_trim(rest, sem, cut)
@@ -206,9 +208,15 @@ def retrieval(group, model, today, log=True, routes=None, cut_ids=None):
             if log:  # as the bounds fallback below: one line saying why the free bundle printed
                 usage_log.write("jev_fallback", reason="injected")
             return None
+        # No contradicts cutoff is passed: the frozen question set asks only `needed`, so no contradicts answer exists
+        # to read (order() takes one for a set that asks it). The contradicts slot is hashed and copied unread.
         kept, dropped, why = rerank.order(list(cands.values()), sc, cut[SLOT[back]], forced)
     except jev_client.Unavailable as e:  # the client logged the one fallback line
         return _fallback(back, e.reason)
+    except (KeyError, OSError, ValueError):  # a library refresh removed or renumbered a section mid-lookup
+        if log:
+            usage_log.write("jev_fallback", reason="library changed")
+        return _fallback(back, "library changed")
     if why:  # layer 2 bounds: the router's order, logged unless the caller turned logging off
         if log:
             usage_log.write("jev_fallback", reason=why)
@@ -231,7 +239,8 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
     routed section (printed, not_read or extract); nothing else in the result changes.
     With a switch that calls Jev on (setups.JEV), the back end picks and orders the sections (retrieval), and the
     result also gets December's bundle keys, path ("jev" when any Jev answer was used, else "no-jev"), jev_reason (why
-    not, else None), jev_input_tokens and jev_unsure; with trace=True also trace["jev"] (one entry per answer a part
+    not, else None), jev_input_tokens and jev_unsure (always [] in v3: the back end keeps or cuts each section at its
+    cutoff and has no unsure band; the key stays so a runner built for it still reads a list); with trace=True also trace["jev"] (one entry per answer a part
     acted on), trace["jev_calls"] (one record per request) and trace["jev_routes"] (each wide route call rerank
     scored, or the free trim cut by, as in trace["calls"]). When the back end's picks print, coverage is built from what it kept for each
     question, and each coverage entry also has "cut": the candidates Jev cut for that question."""

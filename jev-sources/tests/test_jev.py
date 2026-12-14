@@ -19,7 +19,7 @@ def sec(sid, kind="reference", depth="READ FULL", tokens=100, **kw):
 @pytest.fixture(autouse=True)
 def todays_bundle(monkeypatch):
     """These tests check today's bundle with stand-in routers and invented section ids, so they run with no v3 switch
-    even when the suite runs with one on (Task 10 Step 6's end-to-end run): a back end would re-route wide and read
+    even when the suite runs with one on (an end-to-end run): a back end would re-route wide and read
     section text the stand-ins don't have. The switched bundle is tested in test_rerank.py."""
     monkeypatch.delenv("JEV_SOURCES_SETUP", raising=False)
 
