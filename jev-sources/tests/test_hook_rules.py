@@ -251,6 +251,8 @@ def test_cutoff_read_from_hook_cutoffs_json(stub, monkeypatch, tmp_path, rule):
 def test_dispatch_rule_filters_only_refusals(stub, rule):
     """The dispatch rule only ever turns a refusal into an allow: a brief today's check allows stays allowed with no
     Jev call; a refused brief is allowed when the rule is quiet and still refused when it fires."""
+    if rule == "examples":
+        need_meaning_model()
     allowed = ["Proofread the onboarding email for typos; it mentions Jev once.\nNO-JEV-CLAIMS: copy edit only",
                "Fix the flaky date parser test in utils/dates.py.",
                "Move the Jev retry helpers into lib/ and commit the change.",
@@ -267,6 +269,14 @@ def test_dispatch_rule_filters_only_refusals(stub, rule):
     stub.always = answers_for(rule, True)
     out = json.loads(run_raw("jev-dispatch-check.py", brief(BRIEF), JEV_DISPATCH_RULE=rule, **model_env())[0])
     assert out["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def need_meaning_model():
+    """The examples rule needs numpy and the local meaning model; without them it gives the shipped answer (as on GitHub)."""
+    pytest.importorskip("numpy")
+    import paths
+    if not os.path.isdir(os.path.join(paths.DATA, "models")):
+        pytest.skip("the examples rule needs the local meaning model")
 
 
 def model_env():
@@ -507,6 +517,7 @@ def test_examples_asks_jev_nothing_and_has_no_request():
 def test_examples_rule_runs_on_both_hooks(stub):
     """The prompt hook and the dispatch check each run it with no key and no stub traffic: the docs question keeps its
     reminder, a results summary request is quiet, and a refused brief about one is allowed."""
+    need_meaning_model()
     out = json.loads(run_raw("jev-prompt-reminder.py", prompt(HOW, "e1"), JEV_FIRE_RULE="examples", TYPESAFE_API_KEY="",
                              **model_env())[0])
     assert "jev-sources" in out["hookSpecificOutput"]["additionalContext"]
