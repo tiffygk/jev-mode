@@ -91,8 +91,16 @@ def test_no_switch_routes_as_main(monkeypatch):
     monkeypatch.delenv("JEV_SEMANTIC", raising=False)
     monkeypatch.setenv("JEV_SOURCES_DATA", TRIAL)
     sys.path.insert(0, SCRIPTS)
+    # paths reads JEV_SOURCES_DATA at import: an earlier test file may have left route loaded on another library
+    held = ("route", "jev", "read", "paths", "semantic", "applicability", "usage_log", "setups")
+    for m in held:
+        sys.modules.pop(m, None)
     import route
-    got = [routed(route, q) for q in questions]
+    try:
+        got = [routed(route, q) for q in questions]
+    finally:
+        for m in held:
+            sys.modules.pop(m, None)
     assert [g["q"] for g in want] == questions
     diff = [g["q"] for g, w in zip(got, want) if g != w]
     assert not diff, f"{len(diff)} of 100 route differently, first: {diff[:3]}"
