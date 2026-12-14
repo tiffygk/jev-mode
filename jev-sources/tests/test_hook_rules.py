@@ -492,6 +492,7 @@ def _bank_stub(monkeypatch, needs_vec, mention_vec, msg_vec):
 
 
 def test_examples_value_is_nearer_needs_minus_nearer_mentions(monkeypatch):
+    pytest.importorskip("numpy")
     _bank_stub(monkeypatch, [1, 0], [0, 1], [1, 0])
     assert H().examples("q") == pytest.approx(1.0)
     _bank_stub(monkeypatch, [1, 0], [0, 1], [0, 1])
@@ -501,6 +502,7 @@ def test_examples_value_is_nearer_needs_minus_nearer_mentions(monkeypatch):
 def test_examples_scores_a_docs_question_over_a_status_mention():
     """With the real bank and meaning model: a question about how Jev works scores above a message that only
     mentions Jev, and the bank is the file the freeze hash covers (60 and 60 examples)."""
+    need_meaning_model()
     bank = json.load(open(os.path.join(HOOKS, "example_bank.json"), encoding="utf-8"))
     assert len(bank["needs_docs"]) == 60 and len(bank["mentions_only"]) == 60
     assert H().examples(HOW) > H().examples(QUIET_BRIEF)
