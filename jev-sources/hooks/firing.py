@@ -50,6 +50,7 @@ def decide(prompt, rule="current", recent=frozenset(), hook="prompt"):
     """(fire, reason, words). recent: Jev words that fired in this session within the last WINDOW prompts."""
     if rule not in RULES:
         raise ValueError(f"unknown rule {rule!r}")
+    DETAIL.clear()  # what an earlier decision in this process saw never reaches this one
     if not isinstance(prompt, str):
         return False, "handback", []
     built = rule in HOOK_RULES or rule in INTENT_RULES
@@ -58,7 +59,7 @@ def decide(prompt, rule="current", recent=frozenset(), hook="prompt"):
     if rule == "skip_mentions":
         return _skip_mentions(prompt)
     if rule in HOOK_RULES:
-        return _free_rule(prompt, rule, hook)
+        return _free_rule(prompt, rule, hook, recent)
     if rule in INTENT_RULES:
         return _intent_rule(prompt, rule, hook, recent)
     words = jev_words(prompt, extra=(rule != "current"))  # "current" stays exactly today's hook
@@ -130,18 +131,19 @@ def _intent_rule(prompt, rule, hook, recent):
         clears = got is not None and got["companion"] >= cut
         slot = "router_companion"
         if got is not None:
-            got = dict(got, area=got["area"] if got["top"] >= top else None)
+            # the area is named only where the companion cleared too: a Choice is acted on only when its Noul says yes
+            got = dict(got, area=got["area"] if clears and got["top"] >= top else None)
     if got is None:  # Jev gave no answer (logged by the client): the base's answer stands
         return fire, reason, words
     DETAIL.update(got)
     return (True, reason, words) if clears else (False, slot + "_below", words)
 
 
-def _free_rule(prompt, rule, hook):
+def _free_rule(prompt, rule, hook, recent=frozenset()):
     """Fire only where the hook's base fires (_base) and the rule's value for the message clears this hook's cutoff in
     hook_cutoffs.json (a missing slot raises KeyError, before the value is computed)."""
     conf = _cutoffs_file()
-    fire, reason, words = _base(prompt, hook, frozenset(), conf)
+    fire, reason, words = _base(prompt, hook, recent, conf)
     if not fire:
         return fire, reason, words
     import hook_rules

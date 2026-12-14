@@ -29,20 +29,25 @@ def main():
             log("jev-dispatch-check", f"OPTOUT session={p.get('session_id')} reason={m.group(1).strip()[:100]!r}")
         return 0
     rule = os.environ.get("JEV_DISPATCH_RULE")  # a built rule filters the briefs this check would refuse
+    seen = {"rule": rule} if rule else {}  # with a rule set the record also holds the decide reason and what Jev answered
     if rule:
         try:
             import firing, hook_rules
             with hook_rules.in_session(sid):  # a rule that asks Jev: the client's fallback line carries this session
-                quiet = rule in firing.HOOK_RULES + firing.INTENT_RULES and not firing.decide(prompt, rule, hook="dispatch")[0]
+                quiet = False
+                if rule in firing.HOOK_RULES + firing.INTENT_RULES:
+                    fire, why, _ = firing.decide(prompt, rule, hook="dispatch")
+                    quiet = not fire
+                    seen = {"rule": rule, "reason": why, "jev": dict(firing.DETAIL)}
             if rule in firing.HOOK_RULES:  # a free rule that fell back (no meaning model) keeps its answer; say so once
                 for why in firing.take_fallbacks():
                     log_event("jev_fallback", session=sid, reason=why, rule=rule, hook="dispatch")
             if quiet:
-                log_event("dispatch", session=sid, decision="rule_quiet", rule=rule, desc=desc)
+                log_event("dispatch", session=sid, decision="rule_quiet", desc=desc, **seen)
                 return 0
         except (Exception, SystemExit) as e:  # a fault in the rule (an unknown setup name exits) keeps today's refusal
             log_event("jev_fallback", session=sid, reason=f"rule fault: {type(e).__name__}", rule=rule, hook="dispatch")
-    log_event("dispatch", session=sid, decision="deny", desc=desc)
+    log_event("dispatch", session=sid, decision="deny", desc=desc, **seen)
     log("jev-dispatch-check", f"DENY session={p.get('session_id')} desc={ti.get('description')!r}")
     reason = ("jev-dispatch-check: this agent brief is about Jev but has no source-reading block, so its findings "
               "would rest on memory. Add this line to the brief and dispatch again:\n" + BRIEF

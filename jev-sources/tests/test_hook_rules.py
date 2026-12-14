@@ -865,3 +865,79 @@ def test_router_band_leaves_fire_decision_and_request_unchanged(stub):
     assert firing.ROUTER_PLAIN == 0.7
     assert not [k for k in load()["cutoffs"]["intent-router"]["prompt"] if "plain" in k.lower()]
     assert "ROUTER_PLAIN" not in jc().CUTOFF_SLOTS["intent-router"]
+
+
+# --- HOOKB gate fix round: the router's area, dispatch records, DETAIL between calls, recent in the free rule ----------
+
+def dispatch_records(env_rule, payload, stub, answer, **env):
+    """Run the dispatch check as a fresh process with the usage log on; return its dispatch.jsonl records."""
+    tmp = tempfile.mkdtemp()
+    try:
+        if answer is not None:
+            stub.script.append(answer)
+        e = {**os.environ, "JEV_SOURCES_DATA": tmp, "JEV_LOG": "on", "JEV_CHECK": "off",
+             "JEV_DISPATCH_RULE": env_rule, **env}
+        subprocess.run([sys.executable, os.path.join(HOOKS, "jev-dispatch-check.py")], input=json.dumps(payload),
+                       capture_output=True, text=True, env=e)
+        path = os.path.join(tmp, "logs", "dispatch.jsonl")
+        return [json.loads(x) for x in open(path, encoding="utf-8")] if os.path.exists(path) else []
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_router_names_no_area_when_companion_refused_on_the_build_line(stub):
+    """Plan mode, intent-router, companion 0.1 with `primitives` at 0.9: the build line fires the reminder, and it names
+    no area, because the companion Noul said no. The fire decision (the rule is quiet) is unchanged."""
+    stub.script.append(reply(area={"choice": "primitives", "probabilities": {"primitives": 0.9, "api": 0.1}},
+                             docs_needed=0.1, intent_build=0.9, intent_how=0.1))
+    p = {**prompt(BUILD, "n1"), "permission_mode": "plan"}
+    out = run_raw("jev-prompt-reminder.py", p, JEV_FIRE_RULE="intent-router")[0]
+    ctx = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+    assert "docs area" not in ctx and "primitives" not in ctx
+    assert len(stub.seen) == 1  # the rule did ask Jev
+    stub.script.append(reply(area={"choice": "primitives", "probabilities": {"primitives": 0.9, "api": 0.1}},
+                             docs_needed=0.1, intent_build=0.9, intent_how=0.1))
+    assert firing.decide(BUILD, "intent-router")[:2] == (False, "router_companion_below")
+    assert firing.DETAIL["area"] is None and firing.DETAIL["companion"] == 0.1
+
+
+def test_dispatch_records_carry_rule_reason_and_jev_values(stub):
+    """With JEV_DISPATCH_RULE set, the deny and rule_quiet records hold the rule, the decide reason and what Jev
+    answered, so a deny after Jev answered differs from a deny with no key."""
+    ans = lambda c: reply(area={"choice": "primitives", "probabilities": {"primitives": 0.9, "api": 0.1}},
+                          docs_needed=c, intent_build=0.9, intent_how=0.1)
+    hi = dispatch_records("intent-router", brief(BRIEF), stub, ans(0.75))
+    lo = dispatch_records("intent-router", brief(BRIEF), stub, ans(0.2))
+    none = dispatch_records("intent-router", brief(BRIEF), stub, None, TYPESAFE_API_KEY="")
+    assert [r["decision"] for r in hi + lo + none] == ["deny", "rule_quiet", "deny"]
+    for r in hi + lo + none:
+        assert r["rule"] == "intent-router" and "reason" in r and "jev" in r
+    assert hi[0]["jev"]["companion"] == 0.75 and lo[0]["jev"]["companion"] == 0.2 and none[0]["jev"] == {}
+    assert hi[0]["reason"] != lo[0]["reason"] and hi[0] != none[0]
+
+
+def test_dispatch_records_unchanged_with_no_rule_set(stub):
+    recs = dispatch_records("", brief(BRIEF), stub, None)
+    assert [r["decision"] for r in recs] == ["deny"]
+    assert set(recs[0]) == {"ts", "session", "decision", "desc"}
+
+
+def test_detail_does_not_leak_into_a_free_or_shipped_decision(stub):
+    """The router fills firing.DETAIL; the next decision, whatever the rule, starts with it empty."""
+    stub.script.append(reply(area={"choice": "primitives", "probabilities": {"primitives": 0.9}},
+                             docs_needed=0.9, intent_build=0.9, intent_how=0.1))
+    firing.decide(BUILD, "intent-router")
+    assert firing.DETAIL.get("area") == "primitives"
+    firing.decide(BUILD, "skip_mentions")
+    assert firing.DETAIL == {}
+
+
+def test_free_rule_honors_the_session_window_of_its_base(monkeypatch):
+    """With the base once_per_topic, `examples` stays quiet on a Jev word already seen in the session window."""
+    conf = load()
+    conf["intent_base"] = "once_per_topic"
+    monkeypatch.setattr(firing, "_cutoffs_file", lambda: conf)
+    monkeypatch.setattr(H(), "examples", lambda t: 1.0)
+    words = firing.jev_words(HOW)
+    assert firing.decide(HOW, "examples", frozenset())[0] is True
+    assert firing.decide(HOW, "examples", frozenset(words))[:2] == (False, "repeat")
