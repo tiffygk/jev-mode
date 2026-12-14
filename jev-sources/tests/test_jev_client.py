@@ -356,7 +356,9 @@ def test_note_adds_a_trace_entry(C):
     with pytest.raises(ValueError):
         C.note("docs/x#H", 0, "needed", True, 0.8, "maybe")
     C.start_run()
-    assert C.RUN == {"jev": [], "calls": [], "unsure": []}
+    C.RUN["reason"] = "injected"
+    C.start_run()
+    assert C.RUN == {"jev": [], "calls": [], "unsure": [], "reason": None}
 
 
 # --- redact ----------------------------------------------------------------------------------------------------

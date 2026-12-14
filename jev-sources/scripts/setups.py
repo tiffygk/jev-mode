@@ -7,10 +7,11 @@ import os, sys
 
 KNOWN = ("wide",
          "rerank",
+         "rerank-narrow",
          "free-trim")
 
 # the switches that call Jev while a question is looked up; wide (route.limits) and the free trim ask Jev nothing
-JEV = ("rerank",)
+JEV = ("rerank", "rerank-narrow")
 
 
 def active():

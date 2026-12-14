@@ -75,8 +75,9 @@ TOPICS_PATH = os.path.join(CODE, "topics.json")
 OUTCOMES = ("kept", "cut", "forced", "fallback")
 
 # One lookup's Jev activity, kept for jev.bundle to report: trace["jev"] entries, one record per request,
-# and unsure section ids.
-RUN = {"jev": [], "calls": [], "unsure": []}
+# unsure section ids, and reason: why a lookup that got answers still took the free bundle (an injected request, a
+# bounds check), which jev_reason reports ahead of any request error.
+RUN = {"jev": [], "calls": [], "unsure": [], "reason": None}
 
 
 class Unavailable(Exception):
@@ -91,7 +92,7 @@ class ReplayMissing(RuntimeError):
 
 
 def start_run():
-    RUN["jev"], RUN["calls"], RUN["unsure"] = [], [], []
+    RUN["jev"], RUN["calls"], RUN["unsure"], RUN["reason"] = [], [], [], None
 
 
 def note(section, call, question, shortlisted, noul, outcome):

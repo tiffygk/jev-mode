@@ -183,7 +183,8 @@ def route(q, model=None, limit=None, per_page=None, trace=False, wide=None):
     """limit caps the keyword-and-topic sections (10 today) and per_page the sections a page may add (2 today);
     map mode widens both, and so does the `wide` switch, or wide=True (limits). The defaults are the routing every
     other caller gets. trace=True adds a "trace" key, one entry per library section saying how far it got
-    (trace_entries); nothing else in the result changes."""
+    (trace_entries); nothing else in the result changes. While a retrieval part is on (setups.JEV or free-trim), a
+    section a matched topic named is marked by: "topic", so the v3 back end treats it as a forced pick."""
     limit, per_page, sem_add = limits(limit, per_page, wide)  # an unknown switch name stops here, before any routing
     model = model or applicability.find_model(q)
     rows, texts = load()
@@ -258,9 +259,10 @@ def route(q, model=None, limit=None, per_page=None, trace=False, wide=None):
         picked += added
     n_keyword = len(picked) - (len(added) if sem else 0)
     constraint = bool(CONSTRAINT.search(q))
+    topic_ids = {r["id"] for r in mapped} if (setups.jev_on() or setups.on("free-trim")) else set()
     secs = [dict(id=r["id"], path=r["path"], heading=r["heading"], kind=r["kind"], tokens=r["tokens"],
                  depth="READ FULL",  # every listed section is read in full, whatever its size or how it matched
-                 by="keyword" if k < n_keyword else "meaning")
+                 by="meaning" if k >= n_keyword else "topic" if r["id"] in topic_ids else "keyword")
             for k, r in enumerate(picked)]
     named = {p for w, p in DEFS.items() if re.search(rf"\b{w}s?\b", q, re.I)}
     defs = []

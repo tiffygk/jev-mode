@@ -1,0 +1,57 @@
+{
+  "model": "jev-1.14.0",
+  "date": "2026-12-13",
+  "fit_on": {
+    "rerank": {
+      "rerank": "237 development rows (124 requests), Task 8 Step 3 (smoke/results/replay.json)",
+      "contradicts": "237 development rows (124 requests), rerank-chain's sweep, Task 8 Step 3 (copied: rerank's qset does not read it)",
+      "injection": "4 lookup probes, their 4 pairs and 277 clean study rows, Task 8 Step 1 (smoke/results/shared.json)"
+    },
+    "rerank-narrow": {
+      "rerank_narrow": "237 development rows (124 requests), Task 8 Step 3 (smoke/results/replay.json)",
+      "contradicts": "237 development rows (124 requests), rerank-chain's sweep, Task 8 Step 3 (copied: rerank-narrow's qset does not read it)",
+      "injection": "4 lookup probes, their 4 pairs and 277 clean study rows, Task 8 Step 1 (smoke/results/shared.json)"
+    },
+    "free-trim": {
+      "free_trim": "237 development rows (124 requests), Task 8 Step 3 (smoke/results/replay.json)"
+    }
+  },
+  "cutoffs": {
+    "rerank": {
+      "rerank": 0.7,
+      "contradicts": 0.8,
+      "injection": 0.3
+    },
+    "rerank-narrow": {
+      "rerank_narrow": 0.3,
+      "contradicts": 0.8,
+      "injection": 0.3
+    },
+    "free-trim": {
+      "free_trim": 0.5
+    }
+  },
+  "settings": {
+    "rerank": {
+      "wording": 1,
+      "criteria": false,
+      "layout": "field",
+      "qset": "needed",
+      "arms": [
+        "injected-criteria-examples"
+      ]
+    },
+    "rerank-narrow": {
+      "wording": 1,
+      "criteria": false,
+      "layout": "field",
+      "qset": "needed",
+      "arms": [
+        "injected-criteria-examples"
+      ]
+    },
+    "free-trim": {
+      "arms": []
+    }
+  }
+}

@@ -24,8 +24,8 @@ def setups(monkeypatch):
 def test_known_names_are_the_built_parts(setups):
     """Only switches this branch builds are known, so a part that was never built cannot run today's routing under
     its name; no name starts with "jev" (December's runner treats setups named jev* apart)."""
-    assert setups.KNOWN == ("wide", "rerank", "free-trim")
-    assert setups.JEV == ("rerank",)
+    assert setups.KNOWN == ("wide", "rerank", "rerank-narrow", "free-trim")
+    assert setups.JEV == ("rerank", "rerank-narrow")
     assert not any(n.startswith("jev") for n in setups.KNOWN)
 
 
