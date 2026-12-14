@@ -683,3 +683,89 @@ def test_examples_fallback_logs_one_line(monkeypatch, capsys, tmp_path):
     assert is_deny(out) and why == []
     out, why = run_in_process("jev-prompt-reminder.py", prompt(HOW, "m2"), monkeypatch, capsys, tmp_path, log="off")
     assert out == today and why == []
+
+
+# --- fix round 2: the hooks pass their session id to the client and reuse its folder code; one refusal function ------
+@pytest.mark.parametrize("rule", JEV_RULES)
+def test_hooks_pass_their_session_to_the_client(rule):
+    """With a Jev rule set and no key, the client's fallback line carries the hook's session id; a hook call with no
+    session id writes none; under JEV_HOOK_LOG_TESTS one with no session id writes a line with the fixed placeholder."""
+    env = dict(TYPESAFE_API_KEY="", JEV_FIRE_RULE=rule, JEV_DISPATCH_RULE=rule)
+
+    def sessions(hook, payload, **more):
+        tmp = tempfile.mkdtemp()
+        try:
+            e = {**os.environ, "JEV_SOURCES_DATA": tmp, "JEV_HOOK_LOG_DIR": tmp, "JEV_LOG": "on", "JEV_CHECK": "off",
+                 **env, **more}
+            r = subprocess.run([sys.executable, os.path.join(HOOKS, hook)], input=json.dumps(payload),
+                               capture_output=True, text=True, env=e)
+            assert r.returncode == 0 and r.stdout
+            log = os.path.join(tmp, "logs", "jev_fallback.jsonl")
+            return [json.loads(x).get("session", "<none>") for x in open(log)] if os.path.exists(log) else []
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    assert sessions("jev-prompt-reminder.py", prompt(BUILD, "o1")) == ["o1"]
+    assert sessions("jev-dispatch-check.py", brief(BRIEF)) == ["d1"]
+    assert sessions("jev-prompt-reminder.py", {"prompt": BUILD}) == []
+    assert sessions("jev-dispatch-check.py", {"tool_input": {"prompt": BRIEF}}) == []
+    held = H().LOG_TESTS_SESSION
+    assert sessions("jev-prompt-reminder.py", {"prompt": BUILD}, JEV_HOOK_LOG_TESTS="1") == [held]
+    assert sessions("jev-dispatch-check.py", {"tool_input": {"prompt": BRIEF}}, JEV_HOOK_LOG_TESTS="1") == [held]
+
+
+def test_ask_sends_the_session_only_inside_a_hook(stub, monkeypatch):
+    """Outside a hook (a scoring script) _ask leaves the client's session default alone; inside in_session it passes
+    the hook's id, None when the hook has none, the placeholder for None under JEV_HOOK_LOG_TESTS; the id is dropped
+    when the hook's block ends."""
+    seen = []
+
+    def ask(state, questions, deadline_s, **kw):
+        seen.append(kw)
+        raise jc().Unavailable("no key")
+    monkeypatch.setattr(jc(), "ask", ask)
+    monkeypatch.delenv("JEV_HOOK_LOG_TESTS", raising=False)
+    settings = load()["settings"]["intent-docs"]
+    H().intent_docs(BUILD, settings)
+    with H().in_session("s7"):
+        H().intent_docs(BUILD, settings)
+    with H().in_session(None):
+        H().intent_docs(BUILD, settings)
+        monkeypatch.setenv("JEV_HOOK_LOG_TESTS", "1")
+        H().intent_docs(BUILD, settings)
+    H().intent_docs(BUILD, settings)
+    assert seen == [{}, {"session": "s7"}, {"session": None}, {"session": H().LOG_TESTS_SESSION}, {}]
+
+
+@pytest.mark.parametrize("rule", JEV_RULES)
+def test_rule_set_hook_leaves_logging_on(monkeypatch, capsys, tmp_path, rule):
+    """A hook run in process with a Jev rule set and no session id leaves JEV_LOG as it found it: later hook calls in
+    the same process still log."""
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
+    monkeypatch.setenv("JEV_FIRE_RULE", rule)
+    monkeypatch.setenv("JEV_DISPATCH_RULE", rule)
+    run_in_process("jev-dispatch-check.py", {"tool_input": {"prompt": BRIEF}}, monkeypatch, capsys, tmp_path)
+    assert os.environ.get("JEV_LOG") == "on"
+    run_in_process("jev-prompt-reminder.py", {"prompt": BUILD}, monkeypatch, capsys, tmp_path)
+    assert os.environ.get("JEV_LOG") == "on"
+
+
+def test_hooks_make_log_folders_with_the_clients_code(monkeypatch, tmp_path):
+    """jev_terms.private_dirs (log_event, the reminder state, the reader check) is the client's _private_dirs, so
+    the hooks' and the client's log folders are made one way."""
+    import jev_terms
+    calls = []
+    monkeypatch.setattr(jc(), "_private_dirs", lambda p: calls.append(p))
+    jev_terms.private_dirs(str(tmp_path / "x"))
+    assert calls == [str(tmp_path / "x")]
+
+
+def test_dispatch_check_and_base_share_one_refusal(monkeypatch, capsys, tmp_path):
+    """jev-dispatch-check.py and the dispatch hook's base (firing._dispatch_refuses) call one refusal function,
+    jev_terms.dispatch_refusal: a change to it changes both."""
+    import jev_terms
+    other = "Proofread the onboarding email for typos before it goes out."
+    assert shipped_dispatch(monkeypatch, capsys, tmp_path)(other) is False
+    assert firing._dispatch_refuses(other)[0] is False
+    monkeypatch.setattr(jev_terms, "dispatch_refusal", lambda text: (True, "refused"))
+    assert shipped_dispatch(monkeypatch, capsys, tmp_path)(other) is True
+    assert firing._dispatch_refuses(other)[:2] == (True, "refused")

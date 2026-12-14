@@ -4,7 +4,8 @@ A brief that mentions Jev but makes no claim about it (a copy edit, a question a
 `NO-JEV-CLAIMS: <reason>`; each opt-out is logged so misuse shows up in the log (2026-10-06: three such briefs were refused)."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from jev_terms import JEV, JEV_ID, MARKER, OPTOUT, BRIEF, topic_text, repo_chore, log, log_event, keep_client_logs_private
+import jev_terms
+from jev_terms import OPTOUT, BRIEF, log, log_event
 
 def main():
     try:
@@ -18,28 +19,21 @@ def main():
     if not isinstance(prompt, str):
         return 0
     sid, desc = p.get("session_id"), str(ti.get("description") or "")[:80]
-    topic = topic_text(prompt)
-    if not (JEV.search(topic) or JEV_ID.search(topic)):  # not about Jev: allowed (a jev_ name in code counts, step 4.8)
-        log_event("dispatch", session=sid, decision="not_jev", desc=desc)
-        return 0
-    if MARKER in prompt:  # about Jev and carries the block: allowed
-        log_event("dispatch", session=sid, decision="allow", desc=desc)
-        return 0
-    m = OPTOUT.search(prompt)
-    if m:
-        log_event("dispatch", session=sid, decision="optout", desc=desc)
-        log("jev-dispatch-check", f"OPTOUT session={p.get('session_id')} reason={m.group(1).strip()[:100]!r}")
-        return 0
-    if repo_chore(prompt):  # a CI, version-control or file-move chore that only mentions Jev (step 4.8): allowed
-        log_event("dispatch", session=sid, decision="chore", desc=desc)
+    # The shipped rule, one function shared with the built rules' dispatch base (firing._dispatch_refuses): allowed when
+    # not about Jev (a jev_ name in code counts), when it carries the block or a NO-JEV-CLAIMS line, or for a repo chore.
+    refuses, why = jev_terms.dispatch_refusal(prompt)
+    if not refuses:
+        log_event("dispatch", session=sid, decision=why, desc=desc)
+        if why == "optout":
+            m = OPTOUT.search(prompt)
+            log("jev-dispatch-check", f"OPTOUT session={p.get('session_id')} reason={m.group(1).strip()[:100]!r}")
         return 0
     rule = os.environ.get("JEV_DISPATCH_RULE")  # a built rule filters the briefs this check would refuse
     if rule:
         try:
-            import firing
-            if rule in firing.INTENT_RULES:  # these ask Jev, and the client logs its own fallback line
-                keep_client_logs_private(sid)
-            quiet = rule in firing.HOOK_RULES + firing.INTENT_RULES and not firing.decide(prompt, rule, hook="dispatch")[0]
+            import firing, hook_rules
+            with hook_rules.in_session(sid):  # a rule that asks Jev: the client's fallback line carries this session
+                quiet = rule in firing.HOOK_RULES + firing.INTENT_RULES and not firing.decide(prompt, rule, hook="dispatch")[0]
             if rule in firing.HOOK_RULES:  # a free rule that fell back (no meaning model) keeps its answer; say so once
                 for why in firing.take_fallbacks():
                     log_event("jev_fallback", session=sid, reason=why, rule=rule, hook="dispatch")

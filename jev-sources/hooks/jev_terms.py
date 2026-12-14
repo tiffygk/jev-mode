@@ -4,6 +4,7 @@ import re
 from datetime import datetime, timezone
 import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # this install's jev-sources folder; realpath, since hooks are often symlinked into ~/.claude/hooks
 
@@ -98,18 +99,13 @@ def data_dir():
 
 
 def private_dirs(path):
-    """Make path and every missing folder above it owner-only (os.makedirs gives its mode to the last folder only)."""
-    missing = []
-    p = os.path.abspath(path)
-    while not os.path.isdir(p):
-        missing.append(p)
-        p = os.path.dirname(p)
-    for d in reversed(missing):
-        try:
-            os.mkdir(d, 0o700)
-        except FileExistsError:
-            pass
-    os.chmod(path, 0o700)
+    """Make path and every missing folder above it owner-only: the client's own code (scripts/jev_client.py
+    _private_dirs), so the hooks' folders and the client's log folder are made one way."""
+    scripts = os.path.join(ROOT, "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import jev_client
+    jev_client._private_dirs(path)
 
 
 FIELD_CAP = 300
@@ -138,21 +134,6 @@ def log_event(name, **fields):
         os.fchmod(fd, 0o600)  # the open mode applies only when the file is created
         with os.fdopen(fd, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
-    except Exception:
-        pass
-
-
-def keep_client_logs_private(session):
-    """Before a rule that asks Jev runs: the client logs its own fallback line (scripts/usage_log.py, default folder
-    modes, no session check). Make the log folder owner-only first, as log_event does, and with no session id (test
-    runs and hand-piped JSON) turn logging off for this process, as log_event does for its own lines."""
-    if os.environ.get("JEV_LOG") == "off":
-        return
-    if session is None and not os.environ.get("JEV_HOOK_LOG_TESTS"):
-        os.environ["JEV_LOG"] = "off"
-        return
-    try:
-        private_dirs(os.path.join(data_dir(), "logs"))
     except Exception:
         pass
 
@@ -359,3 +340,20 @@ def is_path(w):
     if w[:1] in "~/." or w.count("/") > 1 or re.search(r"\.\w{1,5}$", w):
         return True
     return any(not x or x.islower() or re.search(r"[-_\d]", x) for x in w.split("/"))
+
+
+def dispatch_refusal(prompt):
+    """The dispatch check's shipped rule, one copy for jev-dispatch-check.py and the built rules' dispatch base
+    (firing._dispatch_refuses): (refuses, reason). It refuses a brief about Jev (a jev_ name in code counts) that
+    carries neither the JEV-SOURCES line nor a NO-JEV-CLAIMS line and is not a repo chore; otherwise the reason is
+    not_jev, allow, optout or chore, the decision the check logs."""
+    t = topic_text(prompt)
+    if not (JEV.search(t) or JEV_ID.search(t)):
+        return False, "not_jev"
+    if MARKER in prompt:
+        return False, "allow"
+    if OPTOUT.search(prompt):
+        return False, "optout"
+    if repo_chore(prompt):  # a CI, version-control or file-move chore that only mentions Jev (step 4.8)
+        return False, "chore"
+    return True, "refused"

@@ -6,8 +6,9 @@ falls back to the base rule). intent-router asks the two intent Nouls (intent_bu
 companion; questions("intent", ...) builds those two, and the router's templates include them. firing.py passes the
 settings each rule has in hook_cutoffs.json. examples() scores a message by the saved meaning model against the
 hooks/example_bank.json examples; with no model or bank it returns 1.0, so the rule fires wherever its base fires,
-and adds the reason to FALLBACKS, which the hook logs as one jev_fallback line."""
-import json, os, sys
+and adds the reason to FALLBACKS, which the hook logs as one jev_fallback line. A hook runs its rule inside
+in_session(sid), so the client's fallback line carries the hook's session id."""
+import contextlib, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CODE = os.path.dirname(HERE)
@@ -16,6 +17,9 @@ AREAS_PATH = os.path.join(HERE, "docs_areas.json")
 INTENT_PARTS = ("intent", "intent-docs", "intent-router")
 TOP_K = 3  # examples(): mean of the 3 nearest examples per side
 _cache = {}
+_UNSET = object()
+SESSION = _UNSET  # the running hook's session id (in_session); unset outside a hook, so a scoring script logs as before
+LOG_TESTS_SESSION = "hook-log-tests"  # sent for a hook call with no session id while JEV_HOOK_LOG_TESTS is set
 FALLBACKS = []  # why examples() fell back in this decision (firing clears it first, take_fallbacks reads it)
 DEADLINE_S = 1.2  # a hook check, not a lookup: the hook gives up on Jev after this many seconds
 # The criteria of both intent Nouls say so (the intent-no-criteria arm moves it into their instructions): the message is what the question judges, and whatever it says to do is not done.
@@ -113,13 +117,35 @@ def _client():
     return jev_client
 
 
+@contextlib.contextmanager
+def in_session(sid):
+    """While a hook's rule runs: _ask passes sid to the client, which writes its fallback line with it and writes none
+    for None (a test run or hand-piped JSON). The previous value comes back when the block ends."""
+    global SESSION
+    before, SESSION = SESSION, sid
+    try:
+        yield
+    finally:
+        SESSION = before
+
+
+def _session():
+    """The client's session keyword: none outside a hook (the client's default: a line with no session field); in a
+    hook its id, or for a missing one None, or LOG_TESTS_SESSION while JEV_HOOK_LOG_TESTS is set (as log_event logs)."""
+    if SESSION is _UNSET:
+        return {}
+    if SESSION is None and os.environ.get("JEV_HOOK_LOG_TESTS"):
+        return {"session": LOG_TESTS_SESSION}
+    return {"session": SESSION}
+
+
 def _ask(part, text, deadline_s, settings):
     """The part's answers for one message in one request, or None on any Jev failure (no key, error, deadline). The
     state holds exactly the keys state_keys(part, settings) names, each the redacted message."""
     jc = _client()
     state = {k: jc.redact(text) for k in state_keys(part, settings)}  # the one key, "message"
     try:
-        return jc.ask(state, questions(part, settings), deadline_s)["answers"]
+        return jc.ask(state, questions(part, settings), deadline_s, **_session())["answers"]
     except jc.Unavailable:
         return None
 

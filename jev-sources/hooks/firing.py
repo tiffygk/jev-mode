@@ -1,7 +1,8 @@
 """When the reminder fires. decide() is used by the hook, the scoring script and the tests, so the rule that was
 measured is the rule that runs. Candidate rules were fixed on 2026-10-14 before any labels existed."""
 import json, os, re
-from jev_terms import JEV, JEV_ID, MARKER, OPTOUT, HANDBACK, DESIGN, BUILD, topic_text, repo_chore, asks_request
+import jev_terms
+from jev_terms import JEV, JEV_ID, HANDBACK, DESIGN, BUILD, topic_text, repo_chore, asks_request
 
 CONTINUATION = re.compile(r"^\s*This session is being continued from a previous conversation", re.I)
 # Jev 1.14 terms today's JEV pattern misses ("Box" alone is a common word, so only the compound counts).
@@ -79,20 +80,12 @@ def _cutoffs_file():
 
 
 def _dispatch_refuses(prompt):
-    """The dispatch check's shipped rule (jev-dispatch-check.py with JEV_DISPATCH_RULE unset): (refuses, reason, words).
-    It refuses a brief about Jev that carries neither the JEV-SOURCES line nor a NO-JEV-CLAIMS line and is not a repo
-    chore."""
+    """The dispatch check's shipped rule (jev-dispatch-check.py with JEV_DISPATCH_RULE unset), from the one function
+    both call, jev_terms.dispatch_refusal: (refuses, reason, words)."""
     t = topic_text(prompt)
     words = sorted(set(jev_words(prompt)) | {m.group(0).lower() for m in JEV_ID.finditer(t)})
-    if not (JEV.search(t) or JEV_ID.search(t)):
-        return False, "not_jev", words
-    if MARKER in prompt:
-        return False, "allow", words
-    if OPTOUT.search(prompt):
-        return False, "optout", words
-    if repo_chore(prompt):
-        return False, "chore", words
-    return True, "refused", words
+    refuses, reason = jev_terms.dispatch_refusal(prompt)
+    return refuses, reason, words
 
 
 def _base(prompt, hook, recent, conf):
