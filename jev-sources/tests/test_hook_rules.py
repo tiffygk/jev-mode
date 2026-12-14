@@ -807,6 +807,27 @@ def test_intent_router_value_out_of_range_is_none_and_logged(monkeypatch, bad):
     assert [(n, f["reason"]) for n, f in lines] == [("jev_fallback", "malformed answer")]
 
 
+def router_area_answers(prob):
+    first = area_ids()[0]
+    return {"area": {"type": "choice", "choice": first, "probabilities": {first: prob}},
+            "docs_needed": {"type": "noul", "noul": 0.5}, "intent_build": {"type": "noul", "noul": 0.5},
+            "intent_how": {"type": "noul", "noul": 0.5}}
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), 1.7, -0.1])
+def test_intent_router_area_probability_out_of_range_is_none_and_logged(monkeypatch, bad):
+    lines = fake_ask(monkeypatch, router_area_answers(bad))
+    assert H().intent_router(BUILD, {}) is None
+    assert [(n, f["reason"]) for n, f in lines] == [("jev_fallback", "malformed answer")]
+
+
+@pytest.mark.parametrize("edge", [0.0, 1.0])
+def test_intent_router_area_probability_accepts_zero_and_one(monkeypatch, edge):
+    lines = fake_ask(monkeypatch, router_area_answers(edge))
+    assert H().intent_router(BUILD, {})["top"] == edge
+    assert lines == []
+
+
 @pytest.mark.parametrize("edge", [0.0, 1.0])
 def test_intent_docs_accepts_zero_and_one(monkeypatch, edge):
     lines = fake_ask(monkeypatch, {"intent_docs": {"type": "noul", "noul": edge}})
@@ -828,6 +849,8 @@ def test_router_band_words_area_as_suggestion(stub):
     mid, high = router_reminder(stub, 0.5, "b1"), router_reminder(stub, 0.8, "b2")
     assert "suggested" in mid and "`primitives`" in mid
     assert "suggested" not in high and "The docs area to start from is `primitives`." in high
+    edge = router_reminder(stub, firing.ROUTER_PLAIN, "b3")  # exactly 0.7 is plain, not a suggestion
+    assert "suggested" not in edge and "The docs area to start from is `primitives`." in edge
 
 
 def test_router_band_leaves_fire_decision_and_request_unchanged(stub):

@@ -150,13 +150,18 @@ def _ask(part, text, deadline_s, settings):
         return None
 
 
-def _noul(answers, name):
-    """The Noul's probability; ValueError unless it is a finite number from 0 to 1 (a NaN would compare below every
-    cutoff and silence the hook with no log line)."""
-    v = float(answers[name]["noul"])
+def _unit(v, what):
+    """float(v); ValueError unless it is a finite number from 0 to 1 (a NaN would compare below every cutoff and
+    silence the hook with no log line)."""
+    v = float(v)
     if not 0.0 <= v <= 1.0:  # False for NaN too
-        raise ValueError(f"{name}: Noul {v!r} is not within 0 to 1")
+        raise ValueError(f"{what}: {v!r} is not within 0 to 1")
     return v
+
+
+def _noul(answers, name):
+    """The Noul's probability, checked by _unit."""
+    return _unit(answers[name]["noul"], f"{name} Noul")
 
 
 def _malformed():
@@ -183,7 +188,7 @@ def intent_router(text, settings, deadline_s=DEADLINE_S):
         if a is None:
             return None
         area = a["area"]["choice"]
-        return {"companion": _noul(a, "docs_needed"), "area": area, "top": float(a["area"]["probabilities"][area]),
+        return {"companion": _noul(a, "docs_needed"), "area": area, "top": _unit(a["area"]["probabilities"][area], "area probability"),
                 "intent_build": _noul(a, "intent_build"), "intent_how": _noul(a, "intent_how")}
     except (KeyError, TypeError, ValueError):
         _malformed()
