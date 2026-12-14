@@ -140,8 +140,34 @@ def _fits(state, questions) -> bool:
     return s + sum(qs) <= PER_REQUEST_TOKENS and all(s + q <= PER_QUESTION_TOKENS for q in qs)
 
 
-def _fail(reason):
-    usage_log.write("jev_fallback", reason=reason)
+_NO_ARG = object()
+
+
+def _private_dirs(path):
+    """Make path and every missing folder above it owner-only (os.makedirs gives its mode to the last folder only)."""
+    missing, p = [], os.path.abspath(path)
+    while not os.path.isdir(p):
+        missing.append(p)
+        p = os.path.dirname(p)
+    for d in reversed(missing):
+        try:
+            os.mkdir(d, 0o700)
+        except FileExistsError:
+            pass
+    os.chmod(path, 0o700)
+
+
+def _fail(reason, log=True, session=_NO_ARG):
+    """The Unavailable to raise, after its one fallback line. Nothing is written when the caller turned logging off
+    (log=False) or is a hook with no session id (session=None: a test run or hand-piped JSON). A caller that passes
+    neither (the command-line scripts) logs. The log folder is made owner-only first."""
+    if log and session is not None:
+        if os.environ.get("JEV_LOG") != "off":  # usage_log.write turns itself off; the folder is made here
+            try:
+                _private_dirs(os.path.join(usage_log.DATA, "logs"))
+            except OSError:
+                pass
+        usage_log.write("jev_fallback", reason=reason)
     return Unavailable(reason)
 
 
@@ -161,11 +187,13 @@ def _value(a):
     return a["noul"] if "noul" in a else a.get("probabilities")
 
 
-def ask(state, questions: dict, deadline_s: float, *, cutoff: dict | None = None) -> dict:
+def ask(state, questions: dict, deadline_s: float, *, cutoff: dict | None = None, log: bool = True,
+        session=_NO_ARG) -> dict:
     """One request. Returns {"answers", "usage", "request_id", "ms", "attempts"}; raises Unavailable on any failure,
     and adds one record to RUN["calls"] either way: "model" is the response's model field (None when nothing came
     back), "requested_model" the pinned one, "outcome" "answered" or "unavailable". During a replay it raises
-    ReplayMissing and records nothing."""
+    ReplayMissing and records nothing. log=False writes no fallback line; session=None (a hook with no session id)
+    writes none either."""
     if replaying():
         raise ReplayMissing("JEV_SOURCES_JEV_REPLAY is set: a part asked Jev instead of reading the replay file")
     rec = {"commit": _commit(), "switches": sorted(setups.active()), "cutoff": cutoff, "requested_model": MODEL,
@@ -174,7 +202,7 @@ def ask(state, questions: dict, deadline_s: float, *, cutoff: dict | None = None
     RUN["calls"].append(rec)
     start = CLOCK()
     try:
-        out = _send(state, questions, deadline_s, start, rec)
+        out = _send(state, questions, deadline_s, start, rec, log, session)
     except Unavailable as e:
         rec["error"] = e.reason
         rec["ms"] = int((CLOCK() - start) * 1000)
@@ -197,12 +225,13 @@ def _error_type(e):
     return "max_tokens_exceeded" if kind == "max_tokens_exceeded" else None
 
 
-def _send(state, questions, deadline_s, start, rec):
+def _send(state, questions, deadline_s, start, rec, log=True, session=_NO_ARG):
+    fail = lambda reason: _fail(reason, log, session)
     key = _key()
     if not key:
-        raise _fail("no key")
+        raise fail("no key")
     if not _fits(state, questions):
-        raise _fail("too large")
+        raise fail("too large")
     # Body fields from docs/primitives__noul.md#Request structure; required fields per docs/api__system-one.md#OpenAPI.
     body = json.dumps({"model": MODEL, "state": state, "questions": questions}).encode()
     url = (os.environ.get("TYPESAFE_API_BASE") or DEFAULT_BASE).rstrip("/") + PATH
@@ -212,7 +241,7 @@ def _send(state, questions, deadline_s, start, rec):
         rec["attempts"] = attempt
         left = deadline_s - (CLOCK() - start)
         if left <= 0:
-            raise _fail("deadline")
+            raise fail("deadline")
         req = urllib.request.Request(url, data=body, method="POST", headers={
             "Authorization": "Bearer " + key, "Content-Type": "application/json"})
         try:
@@ -229,38 +258,38 @@ def _send(state, questions, deadline_s, start, rec):
                     base = BACKOFF_S * 2 ** (attempt - 1)
                     wait = base + random.uniform(0, base / 2)  # jitter
                 if CLOCK() - start + wait >= deadline_s:
-                    raise _fail("deadline")
+                    raise fail("deadline")
                 SLEEP(wait)
                 continue
             if e.code == 401:
-                raise _fail("401")
+                raise fail("401")
             if e.code == 400 and _error_type(e) == "max_tokens_exceeded":
-                raise _fail("http 400 max_tokens_exceeded")
-            raise _fail(f"http {e.code}")
+                raise fail("http 400 max_tokens_exceeded")
+            raise fail(f"http {e.code}")
         except (socket.timeout, TimeoutError):
-            raise _fail("timeout")
+            raise fail("timeout")
         except urllib.error.URLError as e:
             if isinstance(e.reason, (socket.timeout, TimeoutError)):
-                raise _fail("timeout")
-            raise _fail("network")
+                raise fail("timeout")
+            raise fail("network")
         except (ValueError, OSError):
-            raise _fail("network")
+            raise fail("network")
         if rid:
             rec["request_id"] = rid
         # timeout=left caps each socket wait, not the whole reply: a reply trickled in past the deadline is too late.
         if CLOCK() - start > deadline_s:
-            raise _fail("deadline")
+            raise fail("deadline")
         try:
             data = json.loads(raw)
         except ValueError:
-            raise _fail("malformed answer")
+            raise fail("malformed answer")
         got = data.get("answers") if isinstance(data, dict) else None
         if not isinstance(data, dict) or not isinstance(got or {}, dict) or \
                 not all(isinstance(a, dict) for a in (got or {}).values()):
-            raise _fail("malformed answer")
+            raise fail("malformed answer")
         answers = {q: _answer(a) for q, a in (got or {}).items()}
         if set(answers) != set(questions):
-            raise _fail("answers missing")
+            raise fail("answers missing")
         rec["model"] = data.get("model")
         usage = data.get("usage") or {}
         return {"answers": answers,
@@ -278,13 +307,13 @@ def _retry_after(headers):
 
 
 def ask_many(state, questions: dict, deadline_s: float, per_request: int | None = None, *,
-             cutoff: dict | None = None) -> dict:
+             cutoff: dict | None = None, log: bool = True, session=_NO_ARG) -> dict:
     """Packs questions into as few requests as fit (same state in each; per_request caps questions per request) and
     asks them in turn under one deadline. Same shape as ask, answers merged, plus "calls": one record per request."""
     s = tokens(state)
     for q in questions.values():
         if s + tokens(q) > PER_QUESTION_TOKENS:
-            raise _fail("too large")
+            raise _fail("too large", log, session)
     batches, cur = [], {}
     for qid, q in questions.items():
         trial = dict(cur, **{qid: q})
@@ -299,11 +328,12 @@ def ask_many(state, questions: dict, deadline_s: float, per_request: int | None 
     out = {"answers": {}, "usage": {"input_tokens": 0, "output_tokens": 0}, "request_id": "", "ms": 0,
            "attempts": 0, "calls": []}
     ids = []
+    extra = {} if log and session is _NO_ARG else {"log": log, "session": session}  # a plain caller's call is unchanged
     for b in batches:
         left = deadline_s - (CLOCK() - start)
         n = len(RUN["calls"])
         try:
-            r = ask(state, b, left, cutoff=cutoff)
+            r = ask(state, b, left, cutoff=cutoff, **extra)
         finally:
             out["calls"] += RUN["calls"][n:]  # nothing when ask stopped before sending (a replay)
         out["answers"].update(r["answers"])

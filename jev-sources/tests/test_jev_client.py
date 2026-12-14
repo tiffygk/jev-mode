@@ -244,6 +244,55 @@ def test_fallback_logs_one_line(C, stub, monkeypatch):
     assert lines == [("jev_fallback", {"reason": "401"})]
 
 
+def _real_log(C, monkeypatch, tmp_path):
+    """Point the client's usage log at a temporary folder that does not exist yet; return the logs folder."""
+    monkeypatch.delenv("JEV_LOG", raising=False)
+    monkeypatch.setattr(C.usage_log, "DATA", str(tmp_path / "data"))
+    return tmp_path / "data" / "logs"
+
+
+def test_fallback_log_folders_are_owner_only(C, stub, monkeypatch, tmp_path):
+    """A fallback line makes the log folder, and any folder above it that is missing, readable by the owner only."""
+    logs = _real_log(C, monkeypatch, tmp_path)
+    stub.script.append((401, {}, {"detail": "bad key"}))
+    with pytest.raises(C.Unavailable):
+        C.ask("s", Q, 5, session="abc")
+    assert (logs / "jev_fallback.jsonl").exists()
+    assert oct(os.stat(logs).st_mode & 0o777) == "0o700" and oct(os.stat(logs.parent).st_mode & 0o777) == "0o700"
+
+
+def test_fallback_writes_nothing_when_log_is_false(C, stub, monkeypatch, tmp_path):
+    logs = _real_log(C, monkeypatch, tmp_path)
+    stub.script.append((401, {}, {"detail": "bad key"}))
+    with pytest.raises(C.Unavailable) as e:
+        C.ask("s", Q, 5, log=False)
+    assert e.value.reason == "401" and not logs.parent.exists()
+    with pytest.raises(C.Unavailable):
+        C.ask_many("s", {"q": "x" * 200000}, 5, log=False)  # too large, caught before any request
+    assert not logs.parent.exists()
+
+
+def test_fallback_writes_nothing_without_a_session_id(C, stub, monkeypatch, tmp_path):
+    """A hook with no session id (a test run, hand-piped JSON) passes session=None: no line, no folder."""
+    logs = _real_log(C, monkeypatch, tmp_path)
+    monkeypatch.delenv("TYPESAFE_API_KEY")
+    with pytest.raises(C.Unavailable) as e:
+        C.ask("s", Q, 5, session=None)
+    assert e.value.reason == "no key" and not logs.parent.exists()
+    with pytest.raises(C.Unavailable):
+        C.ask_many("s", Q, 5, session=None)
+    assert not logs.parent.exists()
+
+
+def test_fallback_line_is_written_for_a_caller_with_no_hook_session(C, stub, monkeypatch, tmp_path):
+    """The command-line scripts pass neither argument: they still log their one fallback line."""
+    logs = _real_log(C, monkeypatch, tmp_path)
+    monkeypatch.delenv("TYPESAFE_API_KEY")
+    with pytest.raises(C.Unavailable):
+        C.ask_many("s", Q, 5)
+    assert json.loads((logs / "jev_fallback.jsonl").read_text().splitlines()[0])["reason"] == "no key"
+
+
 def test_key_never_in_record_or_log(C, stub, monkeypatch, tmp_path):
     lines = []
     monkeypatch.setattr(C.usage_log, "write", lambda name, **f: lines.append(json.dumps([name, f])))
