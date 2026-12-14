@@ -941,3 +941,16 @@ def test_free_rule_honors_the_session_window_of_its_base(monkeypatch):
     words = firing.jev_words(HOW)
     assert firing.decide(HOW, "examples", frozenset())[0] is True
     assert firing.decide(HOW, "examples", frozenset(words))[:2] == (False, "repeat")
+
+
+def test_install_notes_say_intent_rules_send_text_to_typesafe():
+    """hooks/install-hooks.md says the intent rules send the message (on the dispatch check, the brief) to TypeSafe, with
+    only email addresses and key-shaped strings removed first."""
+    text = open(os.path.join(HOOKS, "install-hooks.md"), encoding="utf-8").read()
+    paras = [p for p in text.split("\n") if "intent-docs" in p and "intent-router" in p and "TYPESAFE_API_KEY" in p]
+    assert paras, "the paragraph on intent-docs and intent-router must be there"
+    p = paras[0].lower()
+    assert "sends" in p and "typesafe's api" in p, "it must say the message text is sent to TypeSafe"
+    assert "brief" in p, "it must say the dispatch check sends the brief"
+    assert "email addresses and key-shaped strings" in p, "it must say what is removed first"
+    assert "2000 characters" in p, "it must name the character limit in jev_client.redact"
