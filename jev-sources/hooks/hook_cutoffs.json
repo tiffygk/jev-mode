@@ -41,16 +41,18 @@
      "hook": "prompt"
     },
     "intent_build": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it)",
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it; on this hook that pick was the sweep's fallback: no candidate met every tuning limit)",
      "fixed": false,
+     "fallback": true,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "prompt",
      "n": 50
     },
     "intent_how": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it)",
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it; on this hook that pick was the sweep's fallback: no candidate met every tuning limit)",
      "fixed": false,
+     "fallback": true,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "prompt",
@@ -154,5 +156,10 @@
   "examples": {
    "arms": []
   }
+ },
+ "freeze_hash": {
+  "intent-docs": "37399071302a0097fc922d8b3fd76a295d8d2920f7da9e74747cf734f02f8474",
+  "intent-router": "784f139b5dacb1adf82d533c83b70d0f531551a0b0161e3efab7cf3dc57341b2",
+  "examples": "9ca11e936b5cb8871e34563a119cc56736ab0f7d5367e56b912215943e735631"
  }
 }

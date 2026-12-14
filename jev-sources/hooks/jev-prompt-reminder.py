@@ -2,7 +2,7 @@
 """UserPromptSubmit: when a message is about Jev, tell the model to read the sources first. Never blocks."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from jev_terms import ROOT, BUILD_LINE, cap_words, log, log_event
+from jev_terms import ROOT, BUILD_LINE, cap_words, log, log_event, keep_client_logs_private
 import firing, reminder_state
 
 def main():
@@ -21,6 +21,8 @@ def main():
         rule = rule if rule in firing.RULES else firing.DEFAULT_RULE
         sid = p.get("session_id")
         before = reminder_state.load(sid)
+        if rule in firing.INTENT_RULES:  # these ask Jev, and the client logs its own fallback line
+            keep_client_logs_private(sid)
         try:
             fire, reason, words, st = firing.step(before, prompt, rule)  # the same function score_rules.py walks
         except (Exception, SystemExit) as e:

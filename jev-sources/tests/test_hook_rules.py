@@ -1,6 +1,6 @@
-"""Task 11: the built hook rules (prototype 7's intent-docs and intent-router; builder H2 adds examples). Each rule
-runs only where the base rule fires, reads its cutoffs, settings and base rule from hooks/hook_cutoffs.json, and on
-any Jev failure gives the shipped rule's answer. Every test talks to a local stub through TYPESAFE_API_BASE or
+"""Task 11: the built hook rules (prototype 7's intent-docs and intent-router, and the free rule examples). Each rule
+runs only where the base rule fires (skip_mentions), reads its cutoffs, settings and base rule from
+hooks/hook_cutoffs.json, and on any Jev failure (examples: a missing meaning model) gives the shipped rule's answer. Every test talks to a local stub through TYPESAFE_API_BASE or
 replaces the rule's function; none calls Jev. Messages are invented, each the kind a user really sends."""
 import json, os, shutil, subprocess, sys, tempfile, time
 import pytest
@@ -15,10 +15,15 @@ from test_jev_client import Stub, FAKE_KEY  # noqa: E402
 CUTOFFS = os.path.join(HOOKS, "hook_cutoffs.json")
 CASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "firing_cases.json")
 JEV_RULES = ("intent-docs", "intent-router")  # the built rules that ask Jev
+FREE_RULES = ("examples",)  # the built free rule: it asks Jev nothing
+ALL_RULES = JEV_RULES + FREE_RULES
 
 BUILD = "Wire Jev into the comment moderation queue so rude comments get held."
 HOW = "How does Jev count input tokens when several questions share one state?"
 CHORE = "Rename jev_scratch.py to scratch_jev.py and commit it."
+# a brief the shipped check refuses (it mentions Jev, no source block) that the free rule's meaning model finds only a
+# mention: a request for a results summary
+QUIET_BRIEF = "The Jev eval run finished overnight; summarize which cases changed since last week."
 BRIEF = "Review how Jev handles the rate limit and 429 retries in our ticket triage worker."
 
 
@@ -70,7 +75,7 @@ def area_ids():
 def answers_for(rule, yes):
     """A full reply for the rule's questions: every Noul at 0.95 (yes) or 0.05, the Choice sure of its first area."""
     v = 0.95 if yes else 0.05
-    if rule == "intent-docs":
+    if rule in FREE_RULES or rule == "intent-docs":  # a free rule asks nothing; this reply is never read
         return reply(intent_docs=v)
     first = area_ids()[0]
     return reply(area={"choice": first, "probabilities": {first: 0.95}}, docs_needed=v, intent_build=v, intent_how=v)
@@ -152,7 +157,7 @@ def test_request_built_from_file_settings(stub, monkeypatch, tmp_path, rule):
         assert changed != sent["questions"]
 
 
-def test_rule_fires_only_where_skip_mentions_fires(stub):
+def test_rule_fires_only_where_skip_mentions_fires(stub, monkeypatch):
     """Over every firing case: a rule never fires where skip_mentions is quiet (and asks Jev nothing there), and with
     every answer a clear yes it fires exactly where skip_mentions does; with every answer a clear no it never fires."""
     cases = json.load(open(CASES, encoding="utf-8"))
@@ -165,6 +170,13 @@ def test_rule_fires_only_where_skip_mentions_fires(stub):
                 got = firing.decide(c["prompt"], rule)[0]
                 assert got == (base and yes), (rule, yes, c["prompt"])
                 assert (len(stub.seen) > n) == base, (rule, c["prompt"])
+    asked = len(stub.seen)
+    for value in (1.0, -1.0):  # the free rule: a value far over or far under its cutoffs, on every case
+        monkeypatch.setattr(H(), "examples", lambda t, v=value: v)
+        for c in cases:
+            base = firing.decide(c["prompt"], "skip_mentions")[0]
+            assert firing.decide(c["prompt"], "examples")[0] == (base and value > 0), (value, c["prompt"])
+    assert len(stub.seen) == asked  # the free rule asks Jev nothing
 
 
 @pytest.mark.parametrize("hook,payload,var", [
@@ -235,7 +247,7 @@ def test_cutoff_read_from_hook_cutoffs_json(stub, monkeypatch, tmp_path, rule):
     assert len(stub.seen) == n
 
 
-@pytest.mark.parametrize("rule", JEV_RULES)
+@pytest.mark.parametrize("rule", ALL_RULES)
 def test_dispatch_rule_filters_only_refusals(stub, rule):
     """The dispatch rule only ever turns a refusal into an allow: a brief today's check allows stays allowed with no
     Jev call; a refused brief is allowed when the rule is quiet and still refused when it fires."""
@@ -248,11 +260,19 @@ def test_dispatch_rule_filters_only_refusals(stub, rule):
         assert run_raw("jev-dispatch-check.py", brief(text), JEV_DISPATCH_RULE=rule)[0] == ""
     assert stub.seen == []
     stub.always = answers_for(rule, False)
-    assert run_raw("jev-dispatch-check.py", brief(BRIEF), JEV_DISPATCH_RULE=rule)[0] == ""
-    assert len(stub.seen) == 1
+    quiet = run_raw("jev-dispatch-check.py", brief(QUIET_BRIEF if rule in FREE_RULES else BRIEF), JEV_DISPATCH_RULE=rule,
+                    **model_env())
+    assert quiet[0] == ""
+    assert len(stub.seen) == (0 if rule in FREE_RULES else 1)
     stub.always = answers_for(rule, True)
-    out = json.loads(run_raw("jev-dispatch-check.py", brief(BRIEF), JEV_DISPATCH_RULE=rule)[0])
+    out = json.loads(run_raw("jev-dispatch-check.py", brief(BRIEF), JEV_DISPATCH_RULE=rule, **model_env())[0])
     assert out["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def model_env():
+    """The hooks run with a temporary data folder (for their log), so point them at the meaning model in the real one."""
+    import paths
+    return {"HF_HOME": os.path.join(paths.DATA, "models")}
 
 
 def is_deny(out):
@@ -296,7 +316,7 @@ def run_in_process(hook, payload, monkeypatch, capsys, tmp_path):
     return capsys.readouterr().out, reasons
 
 
-@pytest.mark.parametrize("rule", JEV_RULES)
+@pytest.mark.parametrize("rule", ALL_RULES)
 def test_rule_fault_keeps_shipped_answer(stub, monkeypatch, capsys, tmp_path, rule):
     """A fault inside the rule (here a cutoffs file cut short mid-write) keeps today's answer on both hooks and logs
     one line: the dispatch check still refuses, the prompt hook gives the shipped rule's reminder."""
@@ -329,6 +349,17 @@ def test_fit_on_names_step_and_fixed_slots():
                 assert ("n" in e) != e["fixed"], (rule, hook, slot)
     for hook in ("prompt", "dispatch"):  # router_top was set to 0.5 in Task 8, never swept
         assert d["fit_on"]["intent-router"][hook]["router_top"]["fixed"] is True
+
+
+def test_fit_on_says_which_picks_were_the_fallback():
+    """The intent sweep found no candidate meeting every tuning limit on the prompt hook, so its pick there (copied to
+    the router's intent_build and intent_how) was the fallback; the file says so on those two entries and no other."""
+    d = load()
+    fallback = {(r, h, s) for r in d["fit_on"] for h in d["fit_on"][r] for s, e in d["fit_on"][r][h].items()
+                if e.get("fallback")}
+    assert fallback == {("intent-router", "prompt", "intent_build"), ("intent-router", "prompt", "intent_how")}
+    for r, h, s in fallback:
+        assert "no candidate met every tuning limit" in d["fit_on"][r][h][s]["from"]
 
 
 # --- prototype 7 ------------------------------------------------------------------------------------------------
@@ -438,3 +469,112 @@ def test_router_and_dispatch_fall_back_on_no_key_401_deadline(stub, rule, fault)
     assert len(why) == 1
     # the stub serves one request at a time, so on the deadline fault the second may still be waiting
     assert len(stub.seen) == 0 if fault == "no key" else len(stub.seen) >= 1
+
+
+# --- the free rule: examples ------------------------------------------------------------------------------------
+def _bank_stub(monkeypatch, needs_vec, mention_vec, msg_vec):
+    import numpy as np
+    monkeypatch.setattr(H(), "_bank", lambda: {"needs_docs": ["n1", "n2"], "mentions_only": ["m1", "m2"]})
+    monkeypatch.setattr(H(), "_cache", {})
+    monkeypatch.setattr(H(), "_embed", lambda texts: np.array(
+        [needs_vec if t.startswith("n") else mention_vec if t.startswith("m") else msg_vec for t in texts],
+        dtype=np.float32))
+
+
+def test_examples_value_is_nearer_needs_minus_nearer_mentions(monkeypatch):
+    _bank_stub(monkeypatch, [1, 0], [0, 1], [1, 0])
+    assert H().examples("q") == pytest.approx(1.0)
+    _bank_stub(monkeypatch, [1, 0], [0, 1], [0, 1])
+    assert H().examples("q") == pytest.approx(-1.0)
+
+
+def test_examples_scores_a_docs_question_over_a_status_mention():
+    """With the real bank and meaning model: a question about how Jev works scores above a message that only
+    mentions Jev, and the bank is the file the freeze hash covers (60 and 60 examples)."""
+    bank = json.load(open(os.path.join(HOOKS, "example_bank.json"), encoding="utf-8"))
+    assert len(bank["needs_docs"]) == 60 and len(bank["mentions_only"]) == 60
+    assert H().examples(HOW) > H().examples(QUIET_BRIEF)
+
+
+def test_examples_asks_jev_nothing_and_has_no_request():
+    """A free rule has no questions and no state, whatever its settings entry holds."""
+    d = load()
+    assert d["settings"]["examples"] == {"arms": []}
+    assert H().questions("examples", d["settings"]["examples"]) == {}
+    assert H().state_keys("examples", d["settings"]["examples"]) == []
+
+
+def test_examples_rule_runs_on_both_hooks(stub):
+    """The prompt hook and the dispatch check each run it with no key and no stub traffic: the docs question keeps its
+    reminder, a results summary request is quiet, and a refused brief about one is allowed."""
+    out = json.loads(run_raw("jev-prompt-reminder.py", prompt(HOW, "e1"), JEV_FIRE_RULE="examples", TYPESAFE_API_KEY="",
+                             **model_env())[0])
+    assert "jev-sources" in out["hookSpecificOutput"]["additionalContext"]
+    assert run_raw("jev-prompt-reminder.py", prompt(QUIET_BRIEF, "e2"))[0] != ""  # the shipped rule fires on it
+    assert run_raw("jev-prompt-reminder.py", prompt(QUIET_BRIEF, "e3"), JEV_FIRE_RULE="examples",
+                   **model_env())[0] == ""
+    assert is_deny(run_raw("jev-dispatch-check.py", brief(QUIET_BRIEF))[0])  # the shipped check refuses it
+    assert run_raw("jev-dispatch-check.py", brief(QUIET_BRIEF), JEV_DISPATCH_RULE="examples",
+                   **model_env())[0] == ""
+    assert is_deny(run_raw("jev-dispatch-check.py", brief(BRIEF), JEV_DISPATCH_RULE="examples", **model_env())[0])
+    assert stub.seen == []
+
+
+def test_examples_cutoff_read_from_hook_cutoffs_json(monkeypatch, tmp_path):
+    """The cutoff is the rule's own per-hook entry in hook_cutoffs.json (prompt and dispatch differ);
+    JEV_HOOK_CUTOFF changes nothing; a missing slot raises KeyError, never a default."""
+    d = load()
+    lo, hi = d["cutoffs"]["examples"]["prompt"]["examples"], d["cutoffs"]["examples"]["dispatch"]["examples"]
+    assert lo < hi
+    monkeypatch.setattr(H(), "examples", lambda t: (lo + hi) / 2)
+    monkeypatch.setenv("JEV_HOOK_CUTOFF", json.dumps({"examples": 0.99}))
+    assert firing.decide(HOW, "examples")[0] is True
+    assert firing.decide(HOW, "examples", hook="dispatch")[:2] == (False, "examples_below")
+    file_copy(tmp_path, monkeypatch, lambda x: x["cutoffs"]["examples"]["prompt"].update({"examples": hi + 0.01}))
+    assert firing.decide(HOW, "examples")[:2] == (False, "examples_below")
+    file_copy(tmp_path, monkeypatch, lambda x: x["cutoffs"]["examples"]["prompt"].pop("examples"))
+    with pytest.raises(KeyError):
+        firing.decide(HOW, "examples")
+
+
+def test_meaning_model_missing_is_shipped_rule(monkeypatch):
+    """With no meaning model (or no bank), examples fires wherever skip_mentions fires: the shipped answer."""
+    def gone(texts):
+        raise OSError("model not installed")
+    monkeypatch.setattr(H(), "_cache", {})
+    monkeypatch.setattr(H(), "_embed", gone)
+    assert H().examples(HOW) == 1.0
+    for c in json.load(open(CASES, encoding="utf-8")):
+        assert firing.decide(c["prompt"], "examples") == firing.decide(c["prompt"], "skip_mentions"), c["prompt"]
+    monkeypatch.setattr(H(), "BANK_PATH", os.path.join(HOOKS, "no_such_bank.json"))
+    assert H().examples(HOW) == 1.0
+
+
+def test_install_hooks_names_the_switches_and_every_built_rule():
+    """hooks/install-hooks.md names JEV_FIRE_RULE and JEV_DISPATCH_RULE, each with every built rule as a value."""
+    text = open(os.path.join(HOOKS, "install-hooks.md"), encoding="utf-8").read()
+    for var in ("JEV_FIRE_RULE", "JEV_DISPATCH_RULE"):
+        lines = [l for l in text.splitlines() if var in l and all(f"`{r}`" in l for r in built_rules())]
+        assert lines, f"no line names {var} with every built rule"
+
+
+@pytest.mark.parametrize("rule", JEV_RULES)
+def test_rule_set_logs_keep_the_hooks_privacy(stub, tmp_path, rule):
+    """With a Jev rule set and no key (the rule falls back and the client logs one line), the log folders are still
+    owner-only, even every folder made above a new data folder, and a hook call with no session id logs nothing."""
+    data = tmp_path / "a" / "b" / "data"
+    env = dict(JEV_LOG="on", JEV_CHECK="off", JEV_SOURCES_DATA=str(data), TYPESAFE_API_KEY="", JEV_FIRE_RULE=rule,
+               JEV_DISPATCH_RULE=rule)
+
+    def go(hook, payload):
+        e = {**os.environ, **env}
+        r = subprocess.run([sys.executable, os.path.join(HOOKS, hook)], input=json.dumps(payload), capture_output=True,
+                           text=True, env=e)
+        assert r.returncode == 0 and r.stdout
+    go("jev-prompt-reminder.py", {"prompt": BUILD})  # no session id
+    go("jev-dispatch-check.py", {"tool_input": {"prompt": BRIEF}})
+    assert not (tmp_path / "a").exists()
+    go("jev-prompt-reminder.py", prompt(BUILD, "o1"))
+    for d in (tmp_path / "a", tmp_path / "a" / "b", data, data / "logs"):
+        assert oct(os.stat(d).st_mode & 0o777) == "0o700", d
+    assert (data / "logs" / "jev_fallback.jsonl").exists()

@@ -140,6 +140,21 @@ def log_event(name, **fields):
         pass
 
 
+def keep_client_logs_private(session):
+    """Before a rule that asks Jev runs: the client logs its own fallback line (scripts/usage_log.py, default folder
+    modes, no session check). Make the log folder owner-only first, as log_event does, and with no session id (test
+    runs and hand-piped JSON) turn logging off for this process, as log_event does for its own lines."""
+    if os.environ.get("JEV_LOG") == "off":
+        return
+    if session is None and not os.environ.get("JEV_HOOK_LOG_TESTS"):
+        os.environ["JEV_LOG"] = "off"
+        return
+    try:
+        private_dirs(os.path.join(data_dir(), "logs"))
+    except Exception:
+        pass
+
+
 # Talk about this skill's own tooling (route.py, the hooks, topics.json), not about how Jev works.
 TOOLING = re.compile(r"route\.py|read\.py|refresh\.sh|build_index|topics\.json|sections\.jsonl|SKILL\.md|jev-sources|"
                      r"\b(stop|dispatch|reminder|claim)[- ]hook|\bhooks?\b.{0,40}\b(fired|held|false alarm)", re.I)

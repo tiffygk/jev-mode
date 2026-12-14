@@ -4,7 +4,7 @@ A brief that mentions Jev but makes no claim about it (a copy edit, a question a
 `NO-JEV-CLAIMS: <reason>`; each opt-out is logged so misuse shows up in the log (2026-10-06: three such briefs were refused)."""
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from jev_terms import JEV, JEV_ID, MARKER, BRIEF, topic_text, repo_chore, log, log_event
+from jev_terms import JEV, JEV_ID, MARKER, BRIEF, topic_text, repo_chore, log, log_event, keep_client_logs_private
 
 OPTOUT = re.compile(r"^NO-JEV-CLAIMS:[ \t]*(\S.*)$", re.M)
 
@@ -39,6 +39,8 @@ def main():
     if rule:
         try:
             import firing
+            if rule in firing.INTENT_RULES:  # these ask Jev, and the client logs its own fallback line
+                keep_client_logs_private(sid)
             if rule in firing.HOOK_RULES + firing.INTENT_RULES and not firing.decide(prompt, rule, hook="dispatch")[0]:
                 log_event("dispatch", session=sid, decision="rule_quiet", rule=rule, desc=desc)
                 return 0
