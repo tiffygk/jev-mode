@@ -2,11 +2,9 @@
 """PreToolUse (Agent): an agent brief about Jev must carry the JEV-SOURCES block, so the agent reads and cites sources.
 A brief that mentions Jev but makes no claim about it (a copy edit, a question about other tooling) may instead carry
 `NO-JEV-CLAIMS: <reason>`; each opt-out is logged so misuse shows up in the log (2026-10-06: three such briefs were refused)."""
-import json, os, re, sys
+import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from jev_terms import JEV, JEV_ID, MARKER, BRIEF, topic_text, repo_chore, log, log_event, keep_client_logs_private
-
-OPTOUT = re.compile(r"^NO-JEV-CLAIMS:[ \t]*(\S.*)$", re.M)
+from jev_terms import JEV, JEV_ID, MARKER, OPTOUT, BRIEF, topic_text, repo_chore, log, log_event, keep_client_logs_private
 
 def main():
     try:
@@ -41,7 +39,11 @@ def main():
             import firing
             if rule in firing.INTENT_RULES:  # these ask Jev, and the client logs its own fallback line
                 keep_client_logs_private(sid)
-            if rule in firing.HOOK_RULES + firing.INTENT_RULES and not firing.decide(prompt, rule, hook="dispatch")[0]:
+            quiet = rule in firing.HOOK_RULES + firing.INTENT_RULES and not firing.decide(prompt, rule, hook="dispatch")[0]
+            if rule in firing.HOOK_RULES:  # a free rule that fell back (no meaning model) keeps its answer; say so once
+                for why in firing.take_fallbacks():
+                    log_event("jev_fallback", session=sid, reason=why, rule=rule, hook="dispatch")
+            if quiet:
                 log_event("dispatch", session=sid, decision="rule_quiet", rule=rule, desc=desc)
                 return 0
         except (Exception, SystemExit) as e:  # a fault in the rule (an unknown setup name exits) keeps today's refusal

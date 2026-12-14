@@ -52,6 +52,8 @@ def source_read(name, inp):
 def strip_code(text):
     return re.sub(r"```.*?```|`[^`\n]*`", " ", text, flags=re.S)
 MARKER = "JEV-SOURCES:"
+# A brief that makes no claim about Jev may carry this line instead (the dispatch check allows it and logs it).
+OPTOUT = re.compile(r"^NO-JEV-CLAIMS:[ \t]*(\S.*)$", re.M)
 BRIEF = ("JEV-SOURCES: before any finding, run "
          f"`python3 {ROOT}/scripts/jev.py \"<the question, in your words>\" --docs-words \"<the same question in the docs' words>\"` "
          "(it routes the question twice) and read what it prints; quote verbatim, give path#heading, label reference rule, pattern, cookbook example, "

@@ -32,6 +32,9 @@ def main():
             log_event("jev_fallback", session=sid, reason=f"rule fault: {type(e).__name__}", rule=rule, hook="prompt")
             firing.DETAIL.clear()
             fire, reason, words, st = firing.step(before, prompt, firing.DEFAULT_RULE)
+        if rule in firing.HOOK_RULES:  # a free rule that fell back (no meaning model) keeps its answer; say so once
+            for why in firing.take_fallbacks():
+                log_event("jev_fallback", session=sid, reason=why, rule=rule, hook="prompt")
         # a build word beside a Jev word in reach adds BUILD_LINE, and fires the reminder when no Jev word is in the message
         build = firing.build_line(prompt, p.get("permission_mode"), firing.recent_words(before))
         if build and not fire:

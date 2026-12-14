@@ -1,6 +1,6 @@
 """Task 11: the built hook rules (prototype 7's intent-docs and intent-router, and the free rule examples). Each rule
-runs only where the base rule fires (skip_mentions), reads its cutoffs, settings and base rule from
-hooks/hook_cutoffs.json, and on any Jev failure (examples: a missing meaning model) gives the shipped rule's answer. Every test talks to a local stub through TYPESAFE_API_BASE or
+runs only where its hook's base fires (prompt hook: skip_mentions, hook_cutoffs.json's intent_base; dispatch hook: where
+the shipped check refuses), reads its cutoffs and settings from hooks/hook_cutoffs.json, and on any Jev failure (examples: a missing meaning model) gives the shipped rule's answer. Every test talks to a local stub through TYPESAFE_API_BASE or
 replaces the rule's function; none calls Jev. Messages are invented, each the kind a user really sends."""
 import json, os, shutil, subprocess, sys, tempfile, time
 import pytest
@@ -158,7 +158,7 @@ def test_request_built_from_file_settings(stub, monkeypatch, tmp_path, rule):
 
 
 def test_rule_fires_only_where_skip_mentions_fires(stub, monkeypatch):
-    """Over every firing case: a rule never fires where skip_mentions is quiet (and asks Jev nothing there), and with
+    """Prompt hook, over every firing case: a rule never fires where skip_mentions is quiet (and asks Jev nothing there), and with
     every answer a clear yes it fires exactly where skip_mentions does; with every answer a clear no it never fires."""
     cases = json.load(open(CASES, encoding="utf-8"))
     for rule in JEV_RULES:
@@ -199,7 +199,7 @@ def test_rule_unset_is_shipped_rule(stub, hook, payload, var):
 
 
 def test_intent_base_read_from_hook_cutoffs_json(stub, monkeypatch, tmp_path):
-    """The base rule a Jev rule runs behind is hook_cutoffs.json's intent_base; it must name a rule that asks Jev
+    """The base rule a Jev rule runs behind on the prompt hook is hook_cutoffs.json's intent_base; it must name a rule that asks Jev
     nothing."""
     note = "message from the billing session: the Jev fix is merged"  # skip_mentions is quiet, current fires
     assert load()["intent_base"] == "skip_mentions"
@@ -294,14 +294,14 @@ def test_unknown_setup_keeps_shipped_answer(stub, rule):
     assert stub.seen == []
 
 
-def run_in_process(hook, payload, monkeypatch, capsys, tmp_path):
+def run_in_process(hook, payload, monkeypatch, capsys, tmp_path, log="on"):
     """The hook's main() in this process, so firing.CUTOFFS_PATH can point at a damaged copy: (stdout, the reasons of
     the jev_fallback lines logged)."""
     import importlib.util, io
     data = tmp_path / "data"
     monkeypatch.setenv("JEV_SOURCES_DATA", str(data))
     monkeypatch.setenv("JEV_HOOK_LOG_DIR", str(tmp_path))
-    monkeypatch.setenv("JEV_LOG", "on")
+    monkeypatch.setenv("JEV_LOG", log)
     monkeypatch.setenv("JEV_CHECK", "off")
     spec = importlib.util.spec_from_file_location(hook.replace("-", "_")[:-3], os.path.join(HOOKS, hook))
     mod = importlib.util.module_from_spec(spec)
@@ -578,3 +578,108 @@ def test_rule_set_logs_keep_the_hooks_privacy(stub, tmp_path, rule):
     for d in (tmp_path / "a", tmp_path / "a" / "b", data, data / "logs"):
         assert oct(os.stat(d).st_mode & 0o777) == "0o700", d
     assert (data / "logs" / "jev_fallback.jsonl").exists()
+
+
+# --- fix round 1: on the dispatch hook every built rule judges what the shipped check refuses -------------------------
+PROBES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "firing_probes_4_8.json")
+SLOT = {"intent-docs": "intent_docs", "intent-router": "router_companion", "examples": "examples"}
+
+
+def dispatch_probes():
+    return [p for p in json.load(open(PROBES, encoding="utf-8"))["probes"] if p["hook"] == "dispatch"]
+
+
+def act_build_10():
+    """test_hooks.py's dispatch probe act-build-10 (the 11th dispatch probe): a request to change Jev code, worded as
+    this session's own notes, which the shipped check refuses and skip_mentions reads as a relayed note."""
+    p = dispatch_probes()[10]
+    assert (p["expect"], p["kind"]) == ("act", "build")
+    return p["text"]
+
+
+def set_value(monkeypatch, rule, v):
+    """Every built rule's value for any message is v, with no Jev call and no meaning model."""
+    if rule == "examples":
+        monkeypatch.setattr(H(), "examples", lambda t: v)
+    elif rule == "intent-docs":
+        monkeypatch.setattr(H(), "intent_docs", lambda t, s, deadline_s=None: {"intent_docs": v})
+    else:
+        first = area_ids()[0]
+        monkeypatch.setattr(H(), "intent_router", lambda t, s, deadline_s=None: {
+            "companion": v, "area": first, "top": 0.9, "intent_build": v, "intent_how": v})
+
+
+def shipped_dispatch(monkeypatch, capsys, tmp_path):
+    """The dispatch check's main() with no rule set, in this process: refuses(text) is True when it denies."""
+    monkeypatch.delenv("JEV_DISPATCH_RULE", raising=False)
+
+    def refuses(text):
+        out, _ = run_in_process("jev-dispatch-check.py", brief(text), monkeypatch, capsys, tmp_path)
+        return bool(out) and is_deny(out)
+    return refuses
+
+
+@pytest.mark.parametrize("rule", ALL_RULES)
+def test_dispatch_rule_judges_a_refused_brief_skip_mentions_misses(monkeypatch, capsys, tmp_path, rule):
+    """act-build-10: the shipped dispatch check refuses it and skip_mentions misses it, so with each built rule set the
+    rule's value decides: refused when it clears the rule's dispatch cutoff, let through when it does not. Values are
+    stubbed and no key is set."""
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
+    text = act_build_10()
+    assert shipped_dispatch(monkeypatch, capsys, tmp_path)(text) is True
+    assert firing.decide(text, "skip_mentions")[0] is False
+    cut = load()["cutoffs"][rule]["dispatch"][SLOT[rule]]
+    monkeypatch.setenv("JEV_DISPATCH_RULE", rule)
+    for v, refused in ((cut + 0.05, True), (cut - 0.05, False)):
+        set_value(monkeypatch, rule, v)
+        got = firing.decide(text, rule, hook="dispatch")
+        assert got[0] is refused, (v, got)
+        if not refused:
+            assert got[1] == SLOT[rule] + "_below"
+        out, why = run_in_process("jev-dispatch-check.py", brief(text), monkeypatch, capsys, tmp_path)
+        assert (bool(out) and is_deny(out)) is refused, v
+        assert why == []
+
+
+def test_dispatch_rule_fires_only_where_the_shipped_check_refuses(monkeypatch, capsys, tmp_path):
+    """Over every dispatch probe and every firing case: with each built rule's value far over its cutoff, the rule on
+    the dispatch hook fires exactly where the shipped check refuses; far under, it never fires."""
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
+    refuses = shipped_dispatch(monkeypatch, capsys, tmp_path)
+    texts = [p["text"] for p in dispatch_probes()] + [c["prompt"] for c in json.load(open(CASES, encoding="utf-8"))]
+    texts += [  # brief shapes neither set holds: the source line, the opt-out line, a peer's message passed on whole
+        "JEV-SOURCES: run jev.py first.\nReview how Jev handles the rate limit in our triage worker.",
+        "Proofread the onboarding email for typos; it mentions Jev once.\nNO-JEV-CLAIMS: copy edit only",
+        "Another Claude session sent a message: <agent-message from=\"billing\">The Jev refund check times out on "
+        "long notes; add a retry with a shorter deadline and a test.</agent-message>"]
+    shipped = {t: refuses(t) for t in texts}
+    for rule in ALL_RULES:
+        for v in (5.0, -5.0):
+            set_value(monkeypatch, rule, v)
+            for t in texts:
+                assert firing.decide(t, rule, hook="dispatch")[0] == (shipped[t] and v > 0), (rule, v, t)
+
+
+def test_examples_fallback_logs_one_line(monkeypatch, capsys, tmp_path):
+    """With no meaning model, examples keeps the shipped answer (fail-open value 1.0) and each hook logs one
+    jev_fallback line naming the rule; nothing is logged with no session id or with logging off."""
+    def gone(texts):
+        raise OSError("model not installed")
+    monkeypatch.setattr(H(), "_cache", {})
+    monkeypatch.setattr(H(), "_embed", gone)
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
+    monkeypatch.delenv("JEV_FIRE_RULE", raising=False)
+    monkeypatch.delenv("JEV_DISPATCH_RULE", raising=False)
+    today, why = run_in_process("jev-prompt-reminder.py", prompt(HOW, "m0"), monkeypatch, capsys, tmp_path)
+    assert today and why == []
+    monkeypatch.setenv("JEV_FIRE_RULE", "examples")
+    monkeypatch.setenv("JEV_DISPATCH_RULE", "examples")
+    out, why = run_in_process("jev-prompt-reminder.py", prompt(HOW, "m1"), monkeypatch, capsys, tmp_path)
+    assert out == today and why == ["meaning model or bank: OSError"]
+    out, why = run_in_process("jev-dispatch-check.py", brief(BRIEF), monkeypatch, capsys, tmp_path)
+    assert is_deny(out) and why == ["meaning model or bank: OSError"]
+    out, why = run_in_process("jev-dispatch-check.py", {"tool_input": {"prompt": BRIEF}}, monkeypatch, capsys,
+                              tmp_path)
+    assert is_deny(out) and why == []
+    out, why = run_in_process("jev-prompt-reminder.py", prompt(HOW, "m2"), monkeypatch, capsys, tmp_path, log="off")
+    assert out == today and why == []

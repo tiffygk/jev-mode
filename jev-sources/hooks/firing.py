@@ -1,7 +1,7 @@
 """When the reminder fires. decide() is used by the hook, the scoring script and the tests, so the rule that was
 measured is the rule that runs. Candidate rules were fixed on 2026-10-14 before any labels existed."""
 import json, os, re
-from jev_terms import JEV, JEV_ID, HANDBACK, DESIGN, BUILD, topic_text, repo_chore, asks_request
+from jev_terms import JEV, JEV_ID, MARKER, OPTOUT, HANDBACK, DESIGN, BUILD, topic_text, repo_chore, asks_request
 
 CONTINUATION = re.compile(r"^\s*This session is being continued from a previous conversation", re.I)
 # Jev 1.14 terms today's JEV pattern misses ("Box" alone is a common word, so only the compound counts).
@@ -23,7 +23,7 @@ NOTE = re.compile(_LEAD + r"(?:(?:[^\n.:]{0,40}?\b(?:notes?|status|updates?|mess
 HOOK_TALK = re.compile(r"\b(?:(?:docs |jev )?reminder hooks?|dispatch (?:hooks?|checks?)|jev[- ]sources(?: \w+)? hooks?|"
                        r"jev-prompt-reminder|jev-dispatch-check)\b", re.I)
 MAKE_HOOK = re.compile(r"\b(?:write|add|build|create|make|implement|set up)\b[^.?!\n]{0,40}\bhooks?\b", re.I)
-HOOK_RULES = ("examples",)  # the free rule, applied after skip_mentions: it asks Jev nothing
+HOOK_RULES = ("examples",)  # the free rule, applied behind the hook's base (see _base): it asks Jev nothing
 INTENT_RULES = ("intent-docs", "intent-router")  # prototype 7: Jev questions over the message, behind a base rule
 RULES = ("current", "skip_continuations", "needs_design_word", "once_per_topic", "combined", "skip_mentions") + HOOK_RULES + INTENT_RULES
 DETAIL = {}  # what the last intent rule saw (values, and the area the router names); the reminder reads it
@@ -47,7 +47,10 @@ def decide(prompt, rule="current", recent=frozenset(), hook="prompt"):
     """(fire, reason, words). recent: Jev words that fired in this session within the last WINDOW prompts."""
     if rule not in RULES:
         raise ValueError(f"unknown rule {rule!r}")
-    if not isinstance(prompt, str) or HANDBACK.search(prompt):
+    if not isinstance(prompt, str):
+        return False, "handback", []
+    built = rule in HOOK_RULES or rule in INTENT_RULES
+    if HANDBACK.search(prompt) and not (built and hook == "dispatch"):  # the dispatch check refuses handbacks too
         return False, "handback", []
     if rule == "skip_mentions":
         return _skip_mentions(prompt)
@@ -75,19 +78,46 @@ def _cutoffs_file():
         return json.load(f)
 
 
+def _dispatch_refuses(prompt):
+    """The dispatch check's shipped rule (jev-dispatch-check.py with JEV_DISPATCH_RULE unset): (refuses, reason, words).
+    It refuses a brief about Jev that carries neither the JEV-SOURCES line nor a NO-JEV-CLAIMS line and is not a repo
+    chore."""
+    t = topic_text(prompt)
+    words = sorted(set(jev_words(prompt)) | {m.group(0).lower() for m in JEV_ID.finditer(t)})
+    if not (JEV.search(t) or JEV_ID.search(t)):
+        return False, "not_jev", words
+    if MARKER in prompt:
+        return False, "allow", words
+    if OPTOUT.search(prompt):
+        return False, "optout", words
+    if repo_chore(prompt):
+        return False, "chore", words
+    return True, "refused", words
+
+
+def _base(prompt, hook, recent, conf):
+    """Where a built rule may run. Dispatch hook: where the shipped dispatch rule refuses, so a rule only ever turns a
+    refusal into an allow and judges every refusal. Prompt hook: where hook_cutoffs.json's intent_base fires
+    (skip_mentions), which must name a rule that asks Jev nothing."""
+    if hook == "dispatch":
+        return _dispatch_refuses(prompt)
+    base = conf["intent_base"]
+    if base not in RULES or base in INTENT_RULES:
+        raise ValueError(f"intent_base must name a rule that asks Jev nothing, not {base!r}")
+    return decide(prompt, base, recent, hook)
+
+
 def _intent_rule(prompt, rule, hook, recent):
-    """Prototype 7. Runs only where the base rule (hook_cutoffs.json's intent_base) fires, then asks Jev about the
+    """Prototype 7. Runs only where the hook's base fires (_base: the shipped refusal on the dispatch hook,
+    hook_cutoffs.json's intent_base on the prompt hook), then asks Jev about the
     message with the rule's settings from that file: intent-docs fires when its one Noul clears its cutoff,
     intent-router on its companion Noul alone (the Choice only names the area, and only when its top probability
     clears router_top). Cutoffs are the rule's entries for this hook, every slot CUTOFF_SLOTS names read as a number
     before any request (a missing one raises KeyError, one that is not a number TypeError or ValueError). Any Jev
-    failure keeps the base rule's answer. The values go in DETAIL."""
+    failure keeps the base's answer. The values go in DETAIL."""
     DETAIL.clear()
     conf = _cutoffs_file()
-    base = conf["intent_base"]
-    if base not in RULES or base in INTENT_RULES:
-        raise ValueError(f"intent_base must name a rule that asks Jev nothing, not {base!r}")
-    fire, reason, words = decide(prompt, base, recent, hook)
+    fire, reason, words = _base(prompt, hook, recent, conf)
     if not fire:
         return fire, reason, words
     import hook_rules
@@ -106,22 +136,33 @@ def _intent_rule(prompt, rule, hook, recent):
         slot = "router_companion"
         if got is not None:
             got = dict(got, area=got["area"] if got["top"] >= top else None)
-    if got is None:  # Jev gave no answer (logged by the client): the base rule stands
+    if got is None:  # Jev gave no answer (logged by the client): the base's answer stands
         return fire, reason, words
     DETAIL.update(got)
     return (True, reason, words) if clears else (False, slot + "_below", words)
 
 
 def _free_rule(prompt, rule, hook):
-    """Fire only where skip_mentions fires and the rule's value for the message clears this hook's cutoff in
+    """Fire only where the hook's base fires (_base) and the rule's value for the message clears this hook's cutoff in
     hook_cutoffs.json (a missing slot raises KeyError, before the value is computed)."""
-    fire, reason, words = _skip_mentions(prompt)
+    conf = _cutoffs_file()
+    fire, reason, words = _base(prompt, hook, frozenset(), conf)
     if not fire:
         return fire, reason, words
     import hook_rules
-    cut = float(_cutoffs_file()["cutoffs"][rule][hook][rule])
+    cut = float(conf["cutoffs"][rule][hook][rule])
+    hook_rules.FALLBACKS.clear()  # only this decision's fallback is logged
     value = getattr(hook_rules, rule)(topic_text(prompt))
     return (True, reason, words) if value >= cut else (False, rule + "_below", words)
+
+
+def take_fallbacks():
+    """Why the last free-rule decision fell back (examples: no meaning model or bank), emptied on read; each hook
+    logs one jev_fallback line per reason."""
+    import hook_rules
+    out = list(hook_rules.FALLBACKS)
+    hook_rules.FALLBACKS.clear()
+    return out
 
 
 def _skip_mentions(prompt):
