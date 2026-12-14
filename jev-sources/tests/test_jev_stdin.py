@@ -91,3 +91,29 @@ def test_reminder_and_skill_name_the_heredoc():
     reminder = open(os.path.join(CODE, "hooks", "jev-prompt-reminder.py"), encoding="utf-8").read()
     for text in (skill, reminder, jev_terms.BRIEF):
         assert "jev.py --stdin <<'Q'" in text
+
+
+def test_stdin_multiline_question_error_hints_one_line_each(J, monkeypatch, capsys):
+    code, _, err = run(J, monkeypatch, capsys, ["--stdin"], "question: first half\nsecond half\n")
+    assert code == 2 and "must fit on one line" in err
+
+
+def test_stdin_whitespace_only_question_exits_2(J, monkeypatch, capsys):
+    code, _, err = run(J, monkeypatch, capsys, ["--stdin"], "question:    \n")
+    assert code == 2 and "no question" in err
+
+
+def test_build_line_names_also_line_not_flag():
+    sys.path.insert(0, os.path.join(CODE, "hooks"))
+    import jev_terms
+    assert "run jev.py --stdin with one `also:` line per part" in jev_terms.BUILD_LINE
+    assert "--also" not in jev_terms.BUILD_LINE
+
+
+def test_skill_names_also_line_wherever_it_shows_stdin_form():
+    skill = open(os.path.join(CODE, "SKILL.md"), encoding="utf-8").read().splitlines()
+    assert any("Add an `also:` line only for parts the question itself raises" in l for l in skill)
+    assert any("one `jev.py --stdin` heredoc: the `question:` line holds part 1 and each other part gets its own `also:` line" in l for l in skill)
+    for l in skill:
+        if "--also" in l:  # only the line that says the flag is refused beside --stdin may name it
+            assert "exits 2" in l, l

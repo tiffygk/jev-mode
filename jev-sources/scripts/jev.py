@@ -252,7 +252,7 @@ def read_stdin(a, text):
             continue
         key, sep, value = line.partition(":")
         if not sep or key not in STDIN_PREFIXES:
-            return f"--stdin: line with no known prefix (question:, docs-words:, also:): {line}"
+            return f"--stdin: line with no known prefix (question:, docs-words:, also:): {line} (each of question:, docs-words: and also: must fit on one line)"
         value = value[1:] if value.startswith(" ") else value
         if key == "also":
             a.also.append(value)
@@ -260,7 +260,7 @@ def read_stdin(a, text):
             return f"--stdin: more than one {key}: line"
         else:
             setattr(a, key.replace("-", "_"), value)
-    if not a.question:
+    if not (a.question or "").strip():
         return "--stdin: no question: line on standard input"
     return None
 

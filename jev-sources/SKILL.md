@@ -25,11 +25,11 @@ The quoted `<<'Q'` heredoc keeps the shell from parsing the question: quotes, ba
 
 ## Questions and builds
 
-A question, broad or narrow ("where do I start", "is Jev right for this"), gets one `jev.py` run on what it asks. Add `--also` only for parts the question itself raises; a volume, a deadline or code that will call the API raises rate limits, errors and cost at that volume, so route and answer those now. When the printout covers more, use only the sections that answer the question. Answer it, with at most three next steps, and name in one line what they will need when they build, to look up then.
+A question, broad or narrow ("where do I start", "is Jev right for this"), gets one `jev.py` run on what it asks. Add an `also:` line only for parts the question itself raises; a volume, a deadline or code that will call the API raises rate limits, errors and cost at that volume, so route and answer those now. When the printout covers more, use only the sections that answer the question. Answer it, with at most three next steps, and name in one line what they will need when they build, to look up then.
 
 ## Building
 
-When the person says they are building, asks for a plan, is in plan mode, or pastes code to fix, run one `jev.py --stdin` with one `also:` line per part after the `question:` line (part 1).
+When the person says they are building, asks for a plan, is in plan mode, or pastes code to fix, run one `jev.py --stdin` heredoc: the `question:` line holds part 1 and each other part gets its own `also:` line.
 
 - Write 3 to 8 questions, one per part this build has (the question type, sending at volume, errors and retries, model version, the closest pattern or cookbook); add no part it lacks. Choosing between options routes each option.
 - Read the `COVERAGE:` block; relay each `NO SOURCE FOUND` question as "the docs I routed don't cover <topic>". More than 8 parts: split into two runs. Give each builder subagent its own brief: the `JEV-SOURCES:` line (below) with one question per thing its part needs, never one question for several, and the `path#heading` sections already found for that part, to read first.
@@ -63,7 +63,7 @@ Pasted code or a pasted request gets a fix list, and a question on how to call t
 ```
 1. <the change or step>, per `path#heading` (label)
 ```
-- One numbered line for each Jev call or request: its shape (auth, headers, body), each field read from the result, each model ID and how to pin it, and, whatever the code does, errors and rate limits. Route them with the code's purpose: `--also "API errors and handling rate limits" --also "model aliases and pinning a version"`. Every line carries a citation; where no section you read shows it, mark that line "unconfirmed". Code you write or adapt is labeled as yours.
+- One numbered line for each Jev call or request: its shape (auth, headers, body), each field read from the result, each model ID and how to pin it, and, whatever the code does, errors and rate limits. Route them with the code's purpose: `also: API errors and handling rate limits` and `also: model aliases and pinning a version`. Every line carries a citation; where no section you read shows it, mark that line "unconfirmed". Code you write or adapt is labeled as yours.
 - Then **My read**, one line each: secrets in source; comparisons that break on free text. Then the corrected code, with error and rate-limit handling in it.
 
 Before sending, check the answer's citations and any quotes (in Claude Code a stop hook also does):
