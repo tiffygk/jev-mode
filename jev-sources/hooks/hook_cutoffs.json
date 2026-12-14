@@ -6,6 +6,8 @@
   "intent-docs": {
    "prompt": {
     "intent_docs": {
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent-docs)",
+     "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "prompt",
@@ -14,6 +16,8 @@
    },
    "dispatch": {
     "intent_docs": {
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent-docs)",
+     "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "dispatch",
@@ -24,24 +28,29 @@
   "intent-router": {
    "prompt": {
     "router_companion": {
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent-router)",
+     "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "prompt",
      "n": 50
     },
     "router_top": {
-     "file": "firing.development.json",
-     "origin": "written",
-     "hook": "prompt",
-     "n": 50
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, router_top_start): set to 0.5, not swept; kept by Task 8 Step 8 (smoke/step8_works.py)",
+     "fixed": true,
+     "hook": "prompt"
     },
     "intent_build": {
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it)",
+     "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "prompt",
      "n": 50
     },
     "intent_how": {
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it)",
+     "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "prompt",
@@ -50,24 +59,29 @@
    },
    "dispatch": {
     "router_companion": {
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent-router)",
+     "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "dispatch",
      "n": 30
     },
     "router_top": {
-     "file": "firing.development.json",
-     "origin": "written",
-     "hook": "dispatch",
-     "n": 30
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, router_top_start): set to 0.5, not swept; kept by Task 8 Step 8 (smoke/step8_works.py)",
+     "fixed": true,
+     "hook": "dispatch"
     },
     "intent_build": {
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it)",
+     "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "dispatch",
      "n": 30
     },
     "intent_how": {
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it)",
+     "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "dispatch",
@@ -78,6 +92,8 @@
   "examples": {
    "prompt": {
     "examples": {
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, free_rules.examples)",
+     "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "prompt",
@@ -86,6 +102,8 @@
    },
    "dispatch": {
     "examples": {
+     "from": "Task 8 Step 4 (smoke/results/hooks.json, free_rules.examples)",
+     "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
      "hook": "dispatch",

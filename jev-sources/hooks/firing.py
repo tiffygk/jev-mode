@@ -77,8 +77,9 @@ def _intent_rule(prompt, rule, hook, recent):
     """Prototype 7. Runs only where the base rule (hook_cutoffs.json's intent_base) fires, then asks Jev about the
     message with the rule's settings from that file: intent-docs fires when its one Noul clears its cutoff,
     intent-router on its companion Noul alone (the Choice only names the area, and only when its top probability
-    clears router_top). Cutoffs are the rule's entries for this hook; a missing one raises KeyError before any
-    request. Any Jev failure keeps the base rule's answer. The values go in DETAIL."""
+    clears router_top). Cutoffs are the rule's entries for this hook, every slot CUTOFF_SLOTS names read as a number
+    before any request (a missing one raises KeyError, one that is not a number TypeError or ValueError). Any Jev
+    failure keeps the base rule's answer. The values go in DETAIL."""
     DETAIL.clear()
     conf = _cutoffs_file()
     base = conf["intent_base"]
@@ -88,7 +89,9 @@ def _intent_rule(prompt, rule, hook, recent):
     if not fire:
         return fire, reason, words
     import hook_rules
-    settings, cuts = conf["settings"][rule], conf["cutoffs"][rule][hook]
+    settings = conf["settings"][rule]
+    # every slot the rule's freeze_hash covers, as a number, before any request: a missing one raises KeyError
+    cuts = {s: float(conf["cutoffs"][rule][hook][s]) for s in hook_rules._client().CUTOFF_SLOTS[rule]}
     if rule == "intent-docs":
         cut = cuts["intent_docs"]
         got = hook_rules.intent_docs(prompt, settings)

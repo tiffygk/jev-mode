@@ -42,8 +42,8 @@ def main():
             if rule in firing.HOOK_RULES + firing.INTENT_RULES and not firing.decide(prompt, rule, hook="dispatch")[0]:
                 log_event("dispatch", session=sid, decision="rule_quiet", rule=rule, desc=desc)
                 return 0
-        except Exception:
-            pass  # a fault in the rule keeps today's refusal
+        except (Exception, SystemExit) as e:  # a fault in the rule (an unknown setup name exits) keeps today's refusal
+            log_event("jev_fallback", session=sid, reason=f"rule fault: {type(e).__name__}", rule=rule, hook="dispatch")
     log_event("dispatch", session=sid, decision="deny", desc=desc)
     log("jev-dispatch-check", f"DENY session={p.get('session_id')} desc={ti.get('description')!r}")
     reason = ("jev-dispatch-check: this agent brief is about Jev but has no source-reading block, so its findings "

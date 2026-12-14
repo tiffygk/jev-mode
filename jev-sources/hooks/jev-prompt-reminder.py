@@ -21,7 +21,15 @@ def main():
         rule = rule if rule in firing.RULES else firing.DEFAULT_RULE
         sid = p.get("session_id")
         before = reminder_state.load(sid)
-        fire, reason, words, st = firing.step(before, prompt, rule)  # the same function score_rules.py walks
+        try:
+            fire, reason, words, st = firing.step(before, prompt, rule)  # the same function score_rules.py walks
+        except (Exception, SystemExit) as e:
+            if rule == firing.DEFAULT_RULE:
+                raise
+            # a fault in a built rule (a damaged cutoffs file, an unknown setup name) keeps the shipped rule
+            log_event("jev_fallback", session=sid, reason=f"rule fault: {type(e).__name__}", rule=rule, hook="prompt")
+            firing.DETAIL.clear()
+            fire, reason, words, st = firing.step(before, prompt, firing.DEFAULT_RULE)
         # a build word beside a Jev word in reach adds BUILD_LINE, and fires the reminder when no Jev word is in the message
         build = firing.build_line(prompt, p.get("permission_mode"), firing.recent_words(before))
         if build and not fire:

@@ -176,7 +176,10 @@ def test_rule_unset_is_shipped_rule(stub, hook, payload, var):
     dispatch check) and asks Jev nothing, though the stub would answer."""
     stub.always = answers_for("intent-docs", False)
     unset = run_raw(hook, payload)
-    assert unset == run_raw(hook, payload, **({var: "skip_mentions"} if var == "JEV_FIRE_RULE" else {}))
+    if var == "JEV_FIRE_RULE":
+        assert unset == run_raw(hook, payload, JEV_FIRE_RULE="skip_mentions")
+    else:  # the shipped dispatch check refuses a Jev brief with no JEV-SOURCES line
+        assert json.loads(unset[0])["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert stub.seen == []
     if payload.get("prompt") != CHORE:  # the stub is reachable: a rule that is set does ask it
         assert run_raw(hook, payload, **{var: "intent-docs"}) != unset
@@ -217,11 +220,19 @@ def test_cutoff_read_from_hook_cutoffs_json(stub, monkeypatch, tmp_path, rule):
     file_copy(tmp_path, monkeypatch, lambda x: x["cutoffs"][rule]["prompt"].update({slot: mid + 0.01}))
     stub.script.append(ans)
     assert firing.decide(BUILD, rule)[0] is False
-    file_copy(tmp_path, monkeypatch, lambda x: x["cutoffs"][rule]["prompt"].pop(slot))
+    # every slot CUTOFF_SLOTS names for the rule is read before the request, the router's intent slots included
+    for gone in (slot, "intent_build") if rule == "intent-router" else (slot,):
+        file_copy(tmp_path, monkeypatch, lambda x: x["cutoffs"][rule]["prompt"].pop(gone))
+        n = len(stub.seen)
+        with pytest.raises(KeyError):
+            firing.decide(BUILD, rule)
+        assert len(stub.seen) == n, gone  # no request before the cutoffs are known
+    # a slot left empty by a hand edit is not a number: it raises before the request too
+    file_copy(tmp_path, monkeypatch, lambda x: x["cutoffs"][rule]["prompt"].update({slot: None}))
     n = len(stub.seen)
-    with pytest.raises(KeyError):
+    with pytest.raises(TypeError):
         firing.decide(BUILD, rule)
-    assert len(stub.seen) == n  # no request before the cutoffs are known
+    assert len(stub.seen) == n
 
 
 @pytest.mark.parametrize("rule", JEV_RULES)
@@ -242,6 +253,82 @@ def test_dispatch_rule_filters_only_refusals(stub, rule):
     stub.always = answers_for(rule, True)
     out = json.loads(run_raw("jev-dispatch-check.py", brief(BRIEF), JEV_DISPATCH_RULE=rule)[0])
     assert out["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def is_deny(out):
+    return json.loads(out)["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+@pytest.mark.parametrize("rule", JEV_RULES)
+def test_unknown_setup_keeps_shipped_answer(stub, rule):
+    """A mistyped JEV_SOURCES_SETUP makes the client stop the process (SystemExit); with a rule set, the dispatch
+    check still refuses and the prompt hook still gives today's reminder, each logging one fallback line."""
+    stub.always = answers_for(rule, False)
+    out, err, why = run_logged("jev-dispatch-check.py", brief(BRIEF), JEV_DISPATCH_RULE=rule, JEV_SOURCES_SETUP="bogus")
+    assert is_deny(out) and fallback_ok(err)
+    assert why == ["rule fault: SystemExit"]
+    out, err, why = run_logged("jev-prompt-reminder.py", prompt(BUILD, "s1"), JEV_FIRE_RULE=rule,
+                               JEV_SOURCES_SETUP="bogus")
+    assert out and out == run_raw("jev-prompt-reminder.py", prompt(BUILD, "s1"))[0] and fallback_ok(err)
+    assert why == ["rule fault: SystemExit"]
+    assert stub.seen == []
+
+
+def run_in_process(hook, payload, monkeypatch, capsys, tmp_path):
+    """The hook's main() in this process, so firing.CUTOFFS_PATH can point at a damaged copy: (stdout, the reasons of
+    the jev_fallback lines logged)."""
+    import importlib.util, io
+    data = tmp_path / "data"
+    monkeypatch.setenv("JEV_SOURCES_DATA", str(data))
+    monkeypatch.setenv("JEV_HOOK_LOG_DIR", str(tmp_path))
+    monkeypatch.setenv("JEV_LOG", "on")
+    monkeypatch.setenv("JEV_CHECK", "off")
+    spec = importlib.util.spec_from_file_location(hook.replace("-", "_")[:-3], os.path.join(HOOKS, hook))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    capsys.readouterr()
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(payload)))
+    assert mod.main() == 0
+    log = data / "logs" / "jev_fallback.jsonl"
+    reasons = [json.loads(x)["reason"] for x in log.read_text().splitlines()] if log.exists() else []
+    if log.exists():
+        log.unlink()
+    return capsys.readouterr().out, reasons
+
+
+@pytest.mark.parametrize("rule", JEV_RULES)
+def test_rule_fault_keeps_shipped_answer(stub, monkeypatch, capsys, tmp_path, rule):
+    """A fault inside the rule (here a cutoffs file cut short mid-write) keeps today's answer on both hooks and logs
+    one line: the dispatch check still refuses, the prompt hook gives the shipped rule's reminder."""
+    stub.always = answers_for(rule, False)
+    today, why = run_in_process("jev-prompt-reminder.py", prompt(BUILD, "p1"), monkeypatch, capsys, tmp_path)
+    assert today and why == []
+    broken = tmp_path / "hook_cutoffs.json"
+    broken.write_text(open(CUTOFFS, encoding="utf-8").read()[:200])
+    monkeypatch.setattr(firing, "CUTOFFS_PATH", str(broken))
+    monkeypatch.setenv("JEV_DISPATCH_RULE", rule)
+    out, why = run_in_process("jev-dispatch-check.py", brief(BRIEF), monkeypatch, capsys, tmp_path)
+    assert is_deny(out) and why == ["rule fault: JSONDecodeError"]
+    monkeypatch.setenv("JEV_FIRE_RULE", rule)
+    out, why = run_in_process("jev-prompt-reminder.py", prompt(BUILD, "p2"), monkeypatch, capsys, tmp_path)
+    assert out == today and why == ["rule fault: JSONDecodeError"]
+    assert stub.seen == []
+
+
+def test_fit_on_names_step_and_fixed_slots():
+    """Every built rule's fit_on entry names, for each hook and each slot CUTOFF_SLOTS lists, the Task 8 step and
+    results file its cutoff came from, and says whether the slot was swept or set (fixed); a fixed slot names no rows."""
+    d = load()
+    for rule in d["cutoffs"]:
+        for hook in ("prompt", "dispatch"):
+            fit = d["fit_on"][rule][hook]
+            assert set(fit) == set(jc().CUTOFF_SLOTS[rule]), (rule, hook)
+            for slot, e in fit.items():
+                assert "Task 8 Step 4 (smoke/results/hooks.json" in e["from"], (rule, hook, slot)
+                assert isinstance(e["fixed"], bool), (rule, hook, slot)
+                assert ("n" in e) != e["fixed"], (rule, hook, slot)
+    for hook in ("prompt", "dispatch"):  # router_top was set to 0.5 in Task 8, never swept
+        assert d["fit_on"]["intent-router"][hook]["router_top"]["fixed"] is True
 
 
 # --- prototype 7 ------------------------------------------------------------------------------------------------
