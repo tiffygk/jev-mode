@@ -344,7 +344,7 @@ def test_fit_on_names_step_and_fixed_slots():
             fit = d["fit_on"][rule][hook]
             assert set(fit) == set(jc().CUTOFF_SLOTS[rule]), (rule, hook)
             for slot, e in fit.items():
-                assert "Task 8 Step 4 (smoke/results/hooks.json" in e["from"], (rule, hook, slot)
+                assert "development tuning sweep (" in e["from"], (rule, hook, slot)
                 assert isinstance(e["fixed"], bool), (rule, hook, slot)
                 assert ("n" in e) != e["fixed"], (rule, hook, slot)
     for hook in ("prompt", "dispatch"):  # router_top was set to 0.5, never swept

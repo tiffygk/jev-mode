@@ -6,7 +6,7 @@
   "intent-docs": {
    "prompt": {
     "intent_docs": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent-docs)",
+     "from": "development tuning sweep (intent-docs)",
      "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
@@ -16,7 +16,7 @@
    },
    "dispatch": {
     "intent_docs": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent-docs)",
+     "from": "development tuning sweep (intent-docs)",
      "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
@@ -28,7 +28,7 @@
   "intent-router": {
    "prompt": {
     "router_companion": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent-router)",
+     "from": "development tuning sweep (intent-router)",
      "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
@@ -36,12 +36,12 @@
      "n": 50
     },
     "router_top": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, router_top_start): set to 0.5, not swept; kept by Task 8 Step 8 (smoke/step8_works.py)",
+     "from": "development tuning sweep (router_top_start): set to 0.5, not swept; kept after the end-to-end check",
      "fixed": true,
      "hook": "prompt"
     },
     "intent_build": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it; on this hook that pick was the sweep's fallback: no candidate met every tuning limit)",
+     "from": "development tuning sweep (intent; copied from the intent rule's sweep, the router's decision does not use it; on this hook that pick was the sweep's fallback: no candidate met every tuning limit)",
      "fixed": false,
      "fallback": true,
      "file": "firing.development.json",
@@ -50,7 +50,7 @@
      "n": 50
     },
     "intent_how": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it; on this hook that pick was the sweep's fallback: no candidate met every tuning limit)",
+     "from": "development tuning sweep (intent; copied from the intent rule's sweep, the router's decision does not use it; on this hook that pick was the sweep's fallback: no candidate met every tuning limit)",
      "fixed": false,
      "fallback": true,
      "file": "firing.development.json",
@@ -61,7 +61,7 @@
    },
    "dispatch": {
     "router_companion": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent-router)",
+     "from": "development tuning sweep (intent-router)",
      "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
@@ -69,12 +69,12 @@
      "n": 30
     },
     "router_top": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, router_top_start): set to 0.5, not swept; kept by Task 8 Step 8 (smoke/step8_works.py)",
+     "from": "development tuning sweep (router_top_start): set to 0.5, not swept; kept after the end-to-end check",
      "fixed": true,
      "hook": "dispatch"
     },
     "intent_build": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it)",
+     "from": "development tuning sweep (intent; copied from the intent rule's sweep, the router's decision does not use it)",
      "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
@@ -82,7 +82,7 @@
      "n": 30
     },
     "intent_how": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, prototype_7.intent; copied from the intent rule's sweep, the router's decision does not use it)",
+     "from": "development tuning sweep (intent; copied from the intent rule's sweep, the router's decision does not use it)",
      "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
@@ -94,7 +94,7 @@
   "examples": {
    "prompt": {
     "examples": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, free_rules.examples)",
+     "from": "development tuning sweep (free_rules.examples)",
      "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
@@ -104,7 +104,7 @@
    },
    "dispatch": {
     "examples": {
-     "from": "Task 8 Step 4 (smoke/results/hooks.json, free_rules.examples)",
+     "from": "development tuning sweep (free_rules.examples)",
      "fixed": false,
      "file": "firing.development.json",
      "origin": "written",
