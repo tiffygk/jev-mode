@@ -194,20 +194,21 @@ def fill(template: dict, body: dict) -> dict:
     return q
 
 
-def _check(v):
+def _check(v, log=True):
     """A Noul is a probability: a number from 0 to 1. Anything else is a malformed answer, and the lookup falls back."""
     if isinstance(v, bool) or not isinstance(v, numbers.Real) or not 0.0 <= v <= 1.0:
-        raise jev_client._fail("malformed answer")
+        raise jev_client._fail("malformed answer", log)
     return v
 
 
-def _ask(question, docs_words, qs, index, deadline_s, cutoff, arms):
+def _ask(question, docs_words, qs, index, deadline_s, cutoff, arms, log=True):
     """{qid: noul}. During a replay, recorded values and no request; else one ask_many, each answer recorded."""
     if jev_client.replaying():
         return {qid: jev_client.replay_value(question, sid, name) for qid, (sid, name) in index.items()}
-    r = jev_client.ask_many(state(question, docs_words, arms), qs, deadline_s, PER_REQUEST, cutoff=cutoff)
+    r = jev_client.ask_many(state(question, docs_words, arms), qs, deadline_s, PER_REQUEST, cutoff=cutoff,
+                            **({} if log else {"log": False}))
     rid = {q: c.get("request_id") for c in r.get("calls", []) for q in c.get("questions", [])}
-    vals = {qid: _check(r["answers"][qid].get("noul")) for qid in index}
+    vals = {qid: _check(r["answers"][qid].get("noul"), log) for qid in index}
     for qid, (sid, name) in index.items():
         jev_client.write_record(question, sid, name, noul=vals[qid])
         LAST["ids"].setdefault(sid, rid.get(qid))
@@ -215,10 +216,10 @@ def _ask(question, docs_words, qs, index, deadline_s, cutoff, arms):
 
 
 def score(part: str, question: str, docs_words: str | None, sections: list, *,
-          deadline_s: float = DEADLINE_S) -> dict:
+          deadline_s: float = DEADLINE_S, log: bool = True) -> dict:
     """{section id: {question name: noul}}, plus "_request": {"injected": noul}. The questions are the part's
     templates filled with each section, the injected one first so it lands in the first request. Raises
-    jev_client.Unavailable; the caller falls back."""
+    jev_client.Unavailable; the caller falls back. log=False: the client writes no fallback line."""
     settings, cutoff = load(part)
     arms = settings.get("arms") or ()
     LAST["ids"] = {}
@@ -235,7 +236,7 @@ def score(part: str, question: str, docs_words: str | None, sections: list, *,
                 qid = f"{name}_{k}"
                 qs[qid] = fill(t, body)
                 index[qid] = (s["id"], name)
-    vals = _ask(question, docs_words, qs, index, deadline_s, cutoff, arms)
+    vals = _ask(question, docs_words, qs, index, deadline_s, cutoff, arms, log)
     out = {s["id"]: {} for s in sections}
     for qid, (sid, n) in index.items():
         out.setdefault(sid, {})[n] = vals[qid]

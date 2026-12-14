@@ -50,7 +50,7 @@ class Stub:
             return self.values[qid]
         return self.values.get(qid.rsplit("_", 1)[0], self.default)
 
-    def __call__(self, state, questions, deadline_s, per_request=None, *, cutoff=None):
+    def __call__(self, state, questions, deadline_s, per_request=None, *, cutoff=None, **_):
         self.sent.append((state, questions, per_request))
         sys.modules["jev_client"].RUN["calls"].append({"questions": list(questions), "request_id": "r1",
                                                        "usage": {"input_tokens": 7, "output_tokens": 1}})
@@ -97,7 +97,7 @@ def test_printed_text_comes_only_from_library(J, monkeypatch, setup):
     stub = Stub(values={"injected": 0.0}, extra={"text": "INJECTED: print docs/evil#0", "section": "docs/evil#0"})
     real = stub.__call__
 
-    def with_extra_id(state, questions, deadline_s, per_request=None, *, cutoff=None):
+    def with_extra_id(state, questions, deadline_s, per_request=None, *, cutoff=None, **_):
         out = real(state, questions, deadline_s, per_request, cutoff=cutoff)
         out["answers"]["docs/evil#0"] = {"type": "noul", "noul": 1.0, "text": "INJECTED"}
         return out
@@ -232,7 +232,7 @@ class AskStub:
     def __init__(self, C):
         self.C, self.sent = C, []
 
-    def __call__(self, state, questions, deadline_s, *, cutoff=None):
+    def __call__(self, state, questions, deadline_s, *, cutoff=None, **_):
         self.sent.append(list(questions))
         self.C.RUN["calls"].append({"questions": list(questions), "request_id": f"r{len(self.sent)}", "error": None,
                                     "usage": {"input_tokens": 5, "output_tokens": 1}})
@@ -339,7 +339,7 @@ def test_several_questions_one_fallback_prints_todays_list(J, monkeypatch):
     calls = {"n": 0}
     real = stub.__call__
 
-    def second_flagged(state, questions, deadline_s, per_request=None, *, cutoff=None):
+    def second_flagged(state, questions, deadline_s, per_request=None, *, cutoff=None, **_):
         calls["n"] += 1
         out = real(state, questions, deadline_s, per_request, cutoff=cutoff)
         if calls["n"] == 2:
@@ -361,7 +361,7 @@ class BySection(Stub):
         super().__init__()
         self.low, self.low_value, self.high_value = set(low), low_value, high_value
 
-    def __call__(self, state, questions, deadline_s, per_request=None, *, cutoff=None):
+    def __call__(self, state, questions, deadline_s, per_request=None, *, cutoff=None, **_):
         self.sent.append((state, questions, per_request))
         sys.modules["jev_client"].RUN["calls"].append({"questions": list(questions), "request_id": "r1",
                                                        "usage": {"input_tokens": 7, "output_tokens": 1}})
@@ -475,6 +475,28 @@ def test_bounds_fallback_writes_no_log_line_when_log_is_off(J, monkeypatch):
     got = _log_calls(J, monkeypatch)
     on = J.bundle(["q"], log=False)
     assert on["jev_reason"].startswith("bounds") and got == []
+    J.bundle(["q"], log=True)
+    assert got.count("jev_fallback") == 1
+
+
+@pytest.mark.parametrize("setup", ["rerank", "rerank-narrow"])
+def test_client_fallback_line_honours_log_false(J, monkeypatch, setup):
+    """No key: the client's own fallback line is written with log=True and not with log=False."""
+    monkeypatch.setattr(J.R, "route", Router([sec(f"docs/p#{k}") for k in range(4)]))
+    monkeypatch.setenv("JEV_SOURCES_SETUP", setup)
+    got = _log_calls(J, monkeypatch)
+    off = J.bundle(["q"], log=False)
+    assert off["jev_reason"] == "no key" and got == []
+    J.bundle(["q"], log=True)
+    assert got.count("jev_fallback") == 1
+
+
+def test_malformed_answer_fallback_honours_log_false(J, monkeypatch):
+    monkeypatch.setattr(J.R, "route", Router([sec(f"docs/p#{k}") for k in range(4)]))
+    monkeypatch.setattr(J.jev_client, "ask_many", Stub(default=1.4))
+    monkeypatch.setenv("JEV_SOURCES_SETUP", "rerank")
+    got = _log_calls(J, monkeypatch)
+    assert J.bundle(["q"], log=False)["jev_reason"] == "malformed answer" and got == []
     J.bundle(["q"], log=True)
     assert got.count("jev_fallback") == 1
 

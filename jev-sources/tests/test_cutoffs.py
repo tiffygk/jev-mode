@@ -57,7 +57,7 @@ class Stub:
     def __init__(self):
         self.sent = []
 
-    def __call__(self, state, questions, deadline_s, per_request=None, *, cutoff=None):
+    def __call__(self, state, questions, deadline_s, per_request=None, *, cutoff=None, **_):
         self.sent.append((state, questions))
         return {"answers": {q: {"type": "noul", "noul": 0.5} for q in questions},
                 "usage": {"input_tokens": 1, "output_tokens": 1}, "request_id": "r1", "ms": 1, "attempts": 1,

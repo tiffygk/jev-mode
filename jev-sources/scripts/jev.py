@@ -165,7 +165,7 @@ def retrieval(group, model, today, log=True, routes=None, cut_ids=None):
                     routes.append({"question": p, "semantic": res["semantic"], "trace": res["trace"]})
             cands, forced = _merge(wide)
         rest = [s for s in cands.values() if s["id"] not in forced]
-        sc = rerank.score(back, q, dw, rest, deadline_s=rerank.DEADLINE_S - (time.monotonic() - start))
+        sc = rerank.score(back, q, dw, rest, deadline_s=rerank.DEADLINE_S - (time.monotonic() - start), log=log)
         rids = dict(rerank.LAST["ids"])
         inj = sc.pop("_request", {}).get("injected")
         if inj is not None and inj >= cut["injection"]:  # layer 5: the free router's bundle, no further request
