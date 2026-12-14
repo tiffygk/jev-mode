@@ -1,0 +1,644 @@
+{
+ "needs_docs": [
+  {
+   "id": "nd-001",
+   "shape": "how_it_works",
+   "text": "How does Jev handle a Noul question when the state is ambiguous?"
+  },
+  {
+   "id": "nd-002",
+   "shape": "how_it_works",
+   "text": "what does the probabilities field on a Choice answer actually mean"
+  },
+  {
+   "id": "nd-003",
+   "shape": "how_it_works",
+   "text": "Is there a rate limit on Jev calls, and what happens when I hit it?"
+  },
+  {
+   "id": "nd-004",
+   "shape": "how_it_works",
+   "text": "Can I ask several questions about the same state in one Jev request, or does each need its own call?"
+  },
+  {
+   "id": "nd-005",
+   "shape": "how_it_works",
+   "text": "ok so I'm building a thing where users paste in a long complaint and I want Jev to tell me whether it's about billing, shipping or product quality, and also how sure it is. I've never used it before. How should I set up the questions and the state, and what do I get back? Any gotchas with confidence?"
+  },
+  {
+   "id": "nd-006",
+   "shape": "how_it_works",
+   "text": "What is a Box question for, and when would I pick it over Choice?"
+  },
+  {
+   "id": "nd-007",
+   "shape": "how_it_works",
+   "text": "Box question: when to use?"
+  },
+  {
+   "id": "nd-008",
+   "shape": "how_it_works",
+   "text": "explain how thresholds should be picked for a Jev yes/no check that gates a refund"
+  },
+  {
+   "id": "nd-009",
+   "shape": "how_it_works",
+   "text": "If I send a nested JSON state, how do I point a question at one field inside it?"
+  },
+  {
+   "id": "nd-010",
+   "shape": "how_it_works",
+   "text": "What does Jev return when the model isn't confident, and is there a way to abstain?"
+  },
+  {
+   "id": "nd-011",
+   "shape": "how_it_works",
+   "text": "Is Jev deterministic or random?"
+  },
+  {
+   "id": "nd-012",
+   "shape": "how_it_works",
+   "text": "how big can the state be before Jev rejects it"
+  },
+  {
+   "id": "nd-013",
+   "shape": "how_it_works",
+   "text": "What is the difference between instructions and criteria on a Noul question?"
+  },
+  {
+   "id": "nd-014",
+   "shape": "how_it_works",
+   "text": "Do I need to write few-shot examples for Jev questions or does it work zero-shot?"
+  },
+  {
+   "id": "nd-015",
+   "shape": "how_it_works",
+   "text": "quick q: does Jev support images in state, and how are they passed?"
+  },
+  {
+   "id": "nd-016",
+   "shape": "build_no_concept",
+   "text": "Put a Jev step in front of our refund form that decides whether a request goes to a person or straight to auto-approval."
+  },
+  {
+   "id": "nd-017",
+   "shape": "build_no_concept",
+   "text": "Add Jev to our support inbox so tickets get routed to the right team automatically. Billing, tech, and account teams. If it's unsure, send to a human queue. Keep the change small and add a test with a few sample tickets."
+  },
+  {
+   "id": "nd-018",
+   "shape": "build_no_concept",
+   "text": "use Jev to decide whether a draft reply is safe to send, and hold it back if not"
+  },
+  {
+   "id": "nd-019",
+   "shape": "build_no_concept",
+   "text": "Hook Jev up to the signup flow to catch obvious spam accounts."
+  },
+  {
+   "id": "nd-020",
+   "shape": "build_no_concept",
+   "text": "Replace the regex that detects angry customers with a Jev call."
+  },
+  {
+   "id": "nd-021",
+   "shape": "build_no_concept",
+   "text": "Put Jev behind the refund approval endpoint, only auto-approve when it's sure."
+  },
+  {
+   "id": "nd-022",
+   "shape": "build_no_concept",
+   "text": "can you make the intake form use Jev to sort requests by urgency"
+  },
+  {
+   "id": "nd-023",
+   "shape": "build_no_concept",
+   "text": "Integrate Jev into the nightly job that tags new product reviews."
+  },
+  {
+   "id": "nd-024",
+   "shape": "build_no_concept",
+   "text": "We need Jev to screen uploaded resumes for the minimum requirements, please build it."
+  },
+  {
+   "id": "nd-025",
+   "shape": "build_no_concept",
+   "text": "add a jev step after the LLM writes the summary to check it didnt invent facts"
+  },
+  {
+   "id": "nd-026",
+   "shape": "build_no_concept",
+   "text": "Swap our keyword filter in the chat widget for Jev."
+  },
+  {
+   "id": "nd-027",
+   "shape": "build_no_concept",
+   "text": "Make the onboarding bot use Jev to figure out what the user wants before it replies."
+  },
+  {
+   "id": "nd-028",
+   "shape": "build_no_concept",
+   "text": "Build the escalation check with Jev: if the customer is threatening to cancel, page a person."
+  },
+  {
+   "id": "nd-029",
+   "shape": "build_no_concept",
+   "text": "Start using Jev for the content policy check in the publish pipeline, small PR is fine."
+  },
+  {
+   "id": "nd-030",
+   "shape": "build_no_concept",
+   "text": "Set up Jev to grade each essay answer from 1 to 5 and store the grade in the db."
+  },
+  {
+   "id": "nd-031",
+   "shape": "review_request",
+   "text": "Review my Jev integration in services/triage.py, I think the questions are too broad. There are five questions on one state, two of them are Choice with six options each, and the threshold is a single number for everything. Tell me what to split and what to keep, with reasons."
+  },
+  {
+   "id": "nd-032",
+   "shape": "review_request",
+   "text": "Can you look over this Jev call and tell me if the criteria are well written?"
+  },
+  {
+   "id": "nd-033",
+   "shape": "review_request",
+   "text": "please review the PR that adds the Jev spam gate, especially how it handles low confidence"
+  },
+  {
+   "id": "nd-034",
+   "shape": "review_request",
+   "text": "Is this Noul question phrased well? 'Is the message good and not rude and relevant?'"
+  },
+  {
+   "id": "nd-035",
+   "shape": "review_request",
+   "text": "Look at my threshold logic for the Jev approval check and say if 0.7 is reasonable."
+  },
+  {
+   "id": "nd-036",
+   "shape": "review_request",
+   "text": "review the state I'm passing to Jev, it feels like I'm sending too much"
+  },
+  {
+   "id": "nd-037",
+   "shape": "review_request",
+   "text": "Check whether my Choice question has overlapping options. Code is in classify.py."
+  },
+  {
+   "id": "nd-038",
+   "shape": "review_request",
+   "text": "Could you audit how we use Jev in the reply reviewer? Looking for design mistakes."
+  },
+  {
+   "id": "nd-039",
+   "shape": "review_request",
+   "text": "does this Jev setup look right to you? one question, one box, one score, all on the same state"
+  },
+  {
+   "id": "nd-040",
+   "shape": "review_request",
+   "text": "Give me feedback on these Jev criteria before I ship them: 'good', 'ok', 'bad'."
+  },
+  {
+   "id": "nd-041",
+   "shape": "review_request",
+   "text": "Rate my Jev project, repo is linked in the README."
+  },
+  {
+   "id": "nd-042",
+   "shape": "review_request",
+   "text": "Review the retry handling around our Jev client, seems fragile"
+  },
+  {
+   "id": "nd-043",
+   "shape": "review_request",
+   "text": "take a look at the fallback path when Jev says unsure, is it sensible?"
+  },
+  {
+   "id": "nd-044",
+   "shape": "review_request",
+   "text": "Review this diff: it adds three more Jev questions to the moderation call. Too many?"
+  },
+  {
+   "id": "nd-045",
+   "shape": "review_request",
+   "text": "sanity check my Jev wrapper, esp the part that parses answers"
+  },
+  {
+   "id": "nd-046",
+   "shape": "debugging",
+   "text": "Why do my Jev calls get 429s?"
+  },
+  {
+   "id": "nd-047",
+   "shape": "debugging",
+   "text": "Jev keeps answering 'no' to a Noul question that should obviously be yes. Here is the question and the state."
+  },
+  {
+   "id": "nd-048",
+   "shape": "debugging",
+   "text": "getting a validation error from Jev, says criteria is invalid for a noul question, why"
+  },
+  {
+   "id": "nd-049",
+   "shape": "debugging",
+   "text": "Why are the probabilities on my Choice answer all near 0.33 even though the text is clear?"
+  },
+  {
+   "id": "nd-050",
+   "shape": "debugging",
+   "text": "After our deploy, the Jev answers started coming back with a different shape than before, and the code that reads the probabilities now throws a KeyError on about one call in ten. I haven't changed the questions. Can you trace through the client code and the response and find what changed and where to fix it?"
+  },
+  {
+   "id": "nd-051",
+   "shape": "debugging",
+   "text": "my jev gate passes everything, even the garbage drafts. no idea why"
+  },
+  {
+   "id": "nd-052",
+   "shape": "debugging",
+   "text": "Jev call times out only on long states, help me figure out why."
+  },
+  {
+   "id": "nd-053",
+   "shape": "debugging",
+   "text": "Debug: after I upgraded the SDK the Jev answers shape changed and my code crashes with KeyError."
+  },
+  {
+   "id": "nd-054",
+   "shape": "debugging",
+   "text": "Same state, same questions, but answers differ between staging and prod Jev calls. Any idea?"
+  },
+  {
+   "id": "nd-055",
+   "shape": "debugging",
+   "text": "why does Jev return 400 when my state has a nested list"
+  },
+  {
+   "id": "nd-056",
+   "shape": "debugging",
+   "text": "The Box question returns an empty result. State is a screenshot. What did I do wrong?"
+  },
+  {
+   "id": "nd-057",
+   "shape": "debugging",
+   "text": "Jev says my model id doesnt exist, I copied it from an old script"
+  },
+  {
+   "id": "nd-058",
+   "shape": "debugging",
+   "text": "Trace why the threshold check never fires, the Jev probability is always 0.99."
+  },
+  {
+   "id": "nd-059",
+   "shape": "debugging",
+   "text": "our Jev wrapper retries forever on 529, find the bug"
+  },
+  {
+   "id": "nd-060",
+   "shape": "debugging",
+   "text": "Score question gives level 5 for everything, I suspect my criteria. Can you debug the call?"
+  }
+ ],
+ "mentions_only": [
+  {
+   "id": "mo-001",
+   "shape": "relayed_note",
+   "text": "Note from the other session: it finished the Jev renames across the repo, ran the full test suite and says everything is green. It also updated the changelog. Nothing for you to do except wait for my word before the next step, and please don't touch the Jev files in the meantime."
+  },
+  {
+   "id": "mo-002",
+   "shape": "relayed_note",
+   "text": "My teammate says the Jev eval run finished overnight, results are in the shared folder."
+  },
+  {
+   "id": "mo-003",
+   "shape": "relayed_note",
+   "text": "FYI the planning session mentioned Jev again in its summary, ignore that part."
+  },
+  {
+   "id": "mo-004",
+   "shape": "relayed_note",
+   "text": "Relaying from the review agent: no blocking findings on the Jev branch, two nits in the changelog."
+  },
+  {
+   "id": "mo-005",
+   "shape": "relayed_note",
+   "text": "Dana's note says the Jev call is done and she moved on to the dashboard."
+  },
+  {
+   "id": "mo-006",
+   "shape": "relayed_note",
+   "text": "Other session reports: the Jev sources index was rebuilt at 3pm. Just logging it here."
+  },
+  {
+   "id": "mo-007",
+   "shape": "relayed_note",
+   "text": "Per the standup, the Jev work is paused until Thursday, no action needed from you."
+  },
+  {
+   "id": "mo-008",
+   "shape": "relayed_note",
+   "text": "Message from the writer agent: README draft for the Jev project is saved, wait for my go before touching it."
+  },
+  {
+   "id": "mo-009",
+   "shape": "relayed_note",
+   "text": "A peer session says it already handled the Jev lint failures, so skip them."
+  },
+  {
+   "id": "mo-010",
+   "shape": "relayed_note",
+   "text": "Quoting the handoff: 'Jev part complete, remaining items are about the logo.' Carry on with the logo."
+  },
+  {
+   "id": "mo-011",
+   "shape": "relayed_note",
+   "text": "The CI bot pinged that the Jev job passed, nothing to fix."
+  },
+  {
+   "id": "mo-012",
+   "shape": "relayed_note",
+   "text": "Teammate wrote in chat that Jev stuff is covered by the other plan, so don't duplicate it."
+  },
+  {
+   "id": "mo-013",
+   "shape": "hook_or_skill_talk",
+   "text": "The hook fires every time I say Jev, even in a commit message. Can we make it quieter?"
+  },
+  {
+   "id": "mo-014",
+   "shape": "hook_or_skill_talk",
+   "text": "Update the jev-sources skill description so it mentions the new trigger words."
+  },
+  {
+   "id": "mo-015",
+   "shape": "hook_or_skill_talk",
+   "text": "Add the new example messages to the hook's bank, then rerun the firing check."
+  },
+  {
+   "id": "mo-016",
+   "shape": "hook_or_skill_talk",
+   "text": "Why did the Jev reminder show up on my last message? I was only talking about the changelog."
+  },
+  {
+   "id": "mo-017",
+   "shape": "hook_or_skill_talk",
+   "text": "Let's rename the jev-sources skill's reference file section headings, keep the hook logic as is."
+  },
+  {
+   "id": "mo-018",
+   "shape": "hook_or_skill_talk",
+   "text": "Check that the hook skips messages that only name Jev in a file path."
+  },
+  {
+   "id": "mo-019",
+   "shape": "hook_or_skill_talk",
+   "text": "The skill's README says the hook is optional. Is that still accurate?"
+  },
+  {
+   "id": "mo-020",
+   "shape": "hook_or_skill_talk",
+   "text": "Mute the Jev hook please."
+  },
+  {
+   "id": "mo-021",
+   "shape": "hook_or_skill_talk",
+   "text": "I want to compare the old and new hook on last week's messages, the Jev ones specifically."
+  },
+  {
+   "id": "mo-022",
+   "shape": "hook_or_skill_talk",
+   "text": "Does the hook read the transcript or only the latest message? Just curious how it was built."
+  },
+  {
+   "id": "mo-023",
+   "shape": "hook_or_skill_talk",
+   "text": "Trim the intro paragraph of the docs-reminder skill, it runs long."
+  },
+  {
+   "id": "mo-024",
+   "shape": "hook_or_skill_talk",
+   "text": "The reminder text from the Jev hook is confusing, rewrite it in plain words."
+  },
+  {
+   "id": "mo-025",
+   "shape": "repo_chore",
+   "text": "Open a PR for the jev-mode branch and fill in the description from the commit log. Group the commits by area, mention the Jev docs fix and the CI change, and leave the checklist unchecked so I can tick it myself after I read the diff."
+  },
+  {
+   "id": "mo-026",
+   "shape": "repo_chore",
+   "text": "Open a PR for the jev-mode branch and fill in the description from the commit log."
+  },
+  {
+   "id": "mo-027",
+   "shape": "repo_chore",
+   "text": "CI failed on the Jev repo because of a flaky lint step, rerun it."
+  },
+  {
+   "id": "mo-028",
+   "shape": "repo_chore",
+   "text": "Rebase the jev branch on main and resolve the conflicts in the changelog."
+  },
+  {
+   "id": "mo-029",
+   "shape": "repo_chore",
+   "text": "push the jev branch when ready"
+  },
+  {
+   "id": "mo-030",
+   "shape": "repo_chore",
+   "text": "Bump the version in pyproject for the Jev package and tag the release."
+  },
+  {
+   "id": "mo-031",
+   "shape": "repo_chore",
+   "text": "Add the new folder to .gitignore, it's where the Jev run outputs land."
+  },
+  {
+   "id": "mo-032",
+   "shape": "repo_chore",
+   "text": "Delete the stale Jev branches that are already merged."
+  },
+  {
+   "id": "mo-033",
+   "shape": "repo_chore",
+   "text": "Run the formatter over the Jev repo and commit only the whitespace changes."
+  },
+  {
+   "id": "mo-034",
+   "shape": "repo_chore",
+   "text": "Update the CODEOWNERS file so the Jev docs folder has a reviewer."
+  },
+  {
+   "id": "mo-035",
+   "shape": "repo_chore",
+   "text": "Cherry-pick the typo fix onto the Jev release branch."
+  },
+  {
+   "id": "mo-036",
+   "shape": "repo_chore",
+   "text": "Draft release notes for the Jev repo from the merged PRs this week."
+  },
+  {
+   "id": "mo-037",
+   "shape": "file_move_rename",
+   "text": "Rename jev_utils.py to jev_helpers.py and fix the imports."
+  },
+  {
+   "id": "mo-038",
+   "shape": "file_move_rename",
+   "text": "Move the jev_ files into a jev/ package folder."
+  },
+  {
+   "id": "mo-039",
+   "shape": "file_move_rename",
+   "text": "git mv jev_client.py src/jev_client.py, then update the test paths."
+  },
+  {
+   "id": "mo-040",
+   "shape": "file_move_rename",
+   "text": "Rename jev_a.py to a.py and fix imports."
+  },
+  {
+   "id": "mo-041",
+   "shape": "file_move_rename",
+   "text": "Move jev_results.json to the archive folder, we don't need it in the root."
+  },
+  {
+   "id": "mo-042",
+   "shape": "file_move_rename",
+   "text": "Can you rename jev_config.yaml to config.jev.yaml and update the loader path?"
+  },
+  {
+   "id": "mo-043",
+   "shape": "file_move_rename",
+   "text": "Put all the jev_*.py scripts under scripts/ and leave the README where it is."
+  },
+  {
+   "id": "mo-044",
+   "shape": "file_move_rename",
+   "text": "The file jev_old_draft.md can go to Archive, just move it."
+  },
+  {
+   "id": "mo-045",
+   "shape": "file_move_rename",
+   "text": "rename test_jev_gate.py to test_gate.py please"
+  },
+  {
+   "id": "mo-046",
+   "shape": "file_move_rename",
+   "text": "Move jev_tmp.py out of the root folder."
+  },
+  {
+   "id": "mo-047",
+   "shape": "file_move_rename",
+   "text": "Move jev_run_01 through jev_run_09 into one runs/ folder."
+  },
+  {
+   "id": "mo-048",
+   "shape": "file_move_rename",
+   "text": "Fix the broken link after I renamed jev_plan.md."
+  },
+  {
+   "id": "mo-049",
+   "shape": "planning_status",
+   "text": "Status check: where are we on the Jev project timeline? I need a short note for the weekly update that says what shipped, what is waiting on review, and what slipped, written so someone who hasn't followed the work can follow it."
+  },
+  {
+   "id": "mo-050",
+   "shape": "planning_status",
+   "text": "Add 'finish Jev write-up' to Friday's list."
+  },
+  {
+   "id": "mo-051",
+   "shape": "planning_status",
+   "text": "Put the Jev project on the roadmap under Next, not Now."
+  },
+  {
+   "id": "mo-052",
+   "shape": "planning_status",
+   "text": "Update the plan status to say the Jev build is done and the review is pending."
+  },
+  {
+   "id": "mo-053",
+   "shape": "planning_status",
+   "text": "Schedule the Jev retro for next week after the other session wraps."
+  },
+  {
+   "id": "mo-054",
+   "shape": "planning_status",
+   "text": "Summarize what got done on the Jev project this week for the weekly note."
+  },
+  {
+   "id": "mo-055",
+   "shape": "planning_status",
+   "text": "Mark the Jev task as blocked on the design review."
+  },
+  {
+   "id": "mo-056",
+   "shape": "planning_status",
+   "text": "List the open tasks across the Jev project, just titles."
+  },
+  {
+   "id": "mo-057",
+   "shape": "planning_status",
+   "text": "Move the Jev deadline to the 20th in the plan."
+  },
+  {
+   "id": "mo-058",
+   "shape": "planning_status",
+   "text": "Who owns the Jev follow-ups after this sprint? Add it to the status page."
+  },
+  {
+   "id": "mo-059",
+   "shape": "planning_status",
+   "text": "Write a two-line status update: Jev project on track, docs pass next."
+  },
+  {
+   "id": "mo-060",
+   "shape": "planning_status",
+   "text": "Reorder the plan so the Jev cleanup comes after the logo work."
+  }
+ ],
+ "criteria_examples": [
+  {
+   "id": "ce-1",
+   "side": "needs_docs",
+   "use": "criteria",
+   "text": "Is it okay to put two conditions into one Jev Choice question, or should I split them?"
+  },
+  {
+   "id": "ce-2",
+   "side": "needs_docs",
+   "use": "criteria",
+   "text": "Hook Jev into the invoice-dispute form so disputes with missing details get bounced back."
+  },
+  {
+   "id": "ce-3",
+   "side": "needs_docs",
+   "use": "criteria",
+   "text": "my Jev yes/no check returns 422 on every call, the body looks fine to me, what's wrong"
+  },
+  {
+   "id": "ce-4",
+   "side": "mentions_only",
+   "use": "criteria",
+   "text": "Rename jev_scratch.py to scratch_jev.py and commit it."
+  },
+  {
+   "id": "ce-5",
+   "side": "mentions_only",
+   "use": "criteria",
+   "text": "The other session says the Jev plan looks fine. Just noting it."
+  },
+  {
+   "id": "ce-6",
+   "side": "mentions_only",
+   "use": "criteria",
+   "text": "Mute the Jev reminder hook for the rest of today."
+  }
+ ]
+}

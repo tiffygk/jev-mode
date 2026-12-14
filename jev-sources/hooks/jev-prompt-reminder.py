@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """UserPromptSubmit: when a message is about Jev, tell the model to read the sources first. Never blocks."""
-import json, os, sys
+import contextlib, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from jev_terms import ROOT, BUILD_LINE, cap_words, log, log_event
 import firing, reminder_state
@@ -21,14 +21,32 @@ def main():
         rule = rule if rule in firing.RULES else firing.DEFAULT_RULE
         sid = p.get("session_id")
         before = reminder_state.load(sid)
-        fire, reason, words, st = firing.step(before, prompt, rule)  # the same function score_rules.py walks
+        try:
+            if rule in firing.INTENT_RULES:  # a rule that asks Jev: the client's fallback line carries this session
+                import hook_rules
+                session = hook_rules.in_session(sid)
+            else:
+                session = contextlib.nullcontext()
+            with session:
+                fire, reason, words, st = firing.step(before, prompt, rule)  # the same function score_rules.py walks
+        except (Exception, SystemExit) as e:
+            if rule == firing.DEFAULT_RULE:
+                raise
+            # a fault in a built rule (a damaged cutoffs file, an unknown setup name) keeps the shipped rule
+            log_event("jev_fallback", session=sid, reason=f"rule fault: {type(e).__name__}", rule=rule, hook="prompt")
+            firing.DETAIL.clear()
+            fire, reason, words, st = firing.step(before, prompt, firing.DEFAULT_RULE)
+        if rule in firing.HOOK_RULES:  # a free rule that fell back (no meaning model) keeps its answer; say so once
+            for why in firing.take_fallbacks():
+                log_event("jev_fallback", session=sid, reason=why, rule=rule, hook="prompt")
         # a build word beside a Jev word in reach adds BUILD_LINE, and fires the reminder when no Jev word is in the message
         build = firing.build_line(prompt, p.get("permission_mode"), firing.recent_words(before))
         if build and not fire:
             fire, reason = True, "build_line"
         reminder_state.save(sid, st)
         reminder_state.prune()
-        log_event("reminder", session=sid, cwd=p.get("cwd"), fire=fire, reason=reason, rule=rule, words=cap_words(words), build=build, chars=len(prompt), prompt=prompt[:120])
+        extra = {"jev": dict(firing.DETAIL)} if firing.DETAIL else {}  # what an intent rule's questions answered
+        log_event("reminder", session=sid, cwd=p.get("cwd"), fire=fire, reason=reason, rule=rule, words=cap_words(words), build=build, chars=len(prompt), prompt=prompt[:120], **extra)
     except Exception:
         return 0
     if not fire:
@@ -41,6 +59,11 @@ def main():
            "marked NEEDS or EXPERIMENTAL.")
     if build:
         ctx += BUILD_LINE
+    if firing.DETAIL.get("area"):  # the intent-router names the docs area when its Choice is sure
+        if firing.DETAIL.get("companion", 1.0) < firing.ROUTER_PLAIN:  # companion only just cleared its cutoff
+            ctx += f" A suggested docs area to start from is `{firing.DETAIL['area']}`; check it against the question."
+        else:
+            ctx += f" The docs area to start from is `{firing.DETAIL['area']}`."
     import refresh_trigger  # background docs check every JEV_CHECK_DAYS, and its notice (shown once)
     refresh_trigger.maybe_start()
     notice = refresh_trigger.notice()

@@ -2,11 +2,10 @@
 """PreToolUse (Agent): an agent brief about Jev must carry the JEV-SOURCES block, so the agent reads and cites sources.
 A brief that mentions Jev but makes no claim about it (a copy edit, a question about other tooling) may instead carry
 `NO-JEV-CLAIMS: <reason>`; each opt-out is logged so misuse shows up in the log (2026-10-06: three such briefs were refused)."""
-import json, os, re, sys
+import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from jev_terms import JEV, JEV_ID, MARKER, BRIEF, topic_text, repo_chore, log, log_event
-
-OPTOUT = re.compile(r"^NO-JEV-CLAIMS:[ \t]*(\S.*)$", re.M)
+import jev_terms
+from jev_terms import OPTOUT, BRIEF, log, log_event
 
 def main():
     try:
@@ -20,22 +19,35 @@ def main():
     if not isinstance(prompt, str):
         return 0
     sid, desc = p.get("session_id"), str(ti.get("description") or "")[:80]
-    topic = topic_text(prompt)
-    if not (JEV.search(topic) or JEV_ID.search(topic)):  # not about Jev: allowed (a jev_ name in code counts, step 4.8)
-        log_event("dispatch", session=sid, decision="not_jev", desc=desc)
+    # The shipped rule, one function shared with the built rules' dispatch base (firing._dispatch_refuses): allowed when
+    # not about Jev (a jev_ name in code counts), when it carries the block or a NO-JEV-CLAIMS line, or for a repo chore.
+    refuses, why = jev_terms.dispatch_refusal(prompt)
+    if not refuses:
+        log_event("dispatch", session=sid, decision=why, desc=desc)
+        if why == "optout":
+            m = OPTOUT.search(prompt)
+            log("jev-dispatch-check", f"OPTOUT session={p.get('session_id')} reason={m.group(1).strip()[:100]!r}")
         return 0
-    if MARKER in prompt:  # about Jev and carries the block: allowed
-        log_event("dispatch", session=sid, decision="allow", desc=desc)
-        return 0
-    m = OPTOUT.search(prompt)
-    if m:
-        log_event("dispatch", session=sid, decision="optout", desc=desc)
-        log("jev-dispatch-check", f"OPTOUT session={p.get('session_id')} reason={m.group(1).strip()[:100]!r}")
-        return 0
-    if repo_chore(prompt):  # a CI, version-control or file-move chore that only mentions Jev (step 4.8): allowed
-        log_event("dispatch", session=sid, decision="chore", desc=desc)
-        return 0
-    log_event("dispatch", session=sid, decision="deny", desc=desc)
+    rule = os.environ.get("JEV_DISPATCH_RULE")  # a built rule filters the briefs this check would refuse
+    seen = {"rule": rule} if rule else {}  # with a rule set the record also holds the decide reason and what Jev answered
+    if rule:
+        try:
+            import firing, hook_rules
+            with hook_rules.in_session(sid):  # a rule that asks Jev: the client's fallback line carries this session
+                quiet = False
+                if rule in firing.HOOK_RULES + firing.INTENT_RULES:
+                    fire, why, _ = firing.decide(prompt, rule, hook="dispatch")
+                    quiet = not fire
+                    seen = {"rule": rule, "reason": why, "jev": dict(firing.DETAIL)}
+            if rule in firing.HOOK_RULES:  # a free rule that fell back (no meaning model) keeps its answer; say so once
+                for why in firing.take_fallbacks():
+                    log_event("jev_fallback", session=sid, reason=why, rule=rule, hook="dispatch")
+            if quiet:
+                log_event("dispatch", session=sid, decision="rule_quiet", desc=desc, **seen)
+                return 0
+        except (Exception, SystemExit) as e:  # a fault in the rule (an unknown setup name exits) keeps today's refusal
+            log_event("jev_fallback", session=sid, reason=f"rule fault: {type(e).__name__}", rule=rule, hook="dispatch")
+    log_event("dispatch", session=sid, decision="deny", desc=desc, **seen)
     log("jev-dispatch-check", f"DENY session={p.get('session_id')} desc={ti.get('description')!r}")
     reason = ("jev-dispatch-check: this agent brief is about Jev but has no source-reading block, so its findings "
               "would rest on memory. Add this line to the brief and dispatch again:\n" + BRIEF

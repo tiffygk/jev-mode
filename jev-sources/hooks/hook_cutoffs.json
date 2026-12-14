@@ -1,0 +1,165 @@
+{
+ "model": "jev-1.14.0",
+ "date": "2026-12-13",
+ "intent_base": "skip_mentions",
+ "fit_on": {
+  "intent-docs": {
+   "prompt": {
+    "intent_docs": {
+     "from": "development tuning sweep (intent-docs)",
+     "fixed": false,
+     "file": "firing.development.json",
+     "origin": "written",
+     "hook": "prompt",
+     "n": 50
+    }
+   },
+   "dispatch": {
+    "intent_docs": {
+     "from": "development tuning sweep (intent-docs)",
+     "fixed": false,
+     "file": "firing.development.json",
+     "origin": "written",
+     "hook": "dispatch",
+     "n": 30
+    }
+   }
+  },
+  "intent-router": {
+   "prompt": {
+    "router_companion": {
+     "from": "development tuning sweep (intent-router)",
+     "fixed": false,
+     "file": "firing.development.json",
+     "origin": "written",
+     "hook": "prompt",
+     "n": 50
+    },
+    "router_top": {
+     "from": "development tuning sweep (router_top_start): set to 0.5, not swept; kept after the end-to-end check",
+     "fixed": true,
+     "hook": "prompt"
+    },
+    "intent_build": {
+     "from": "development tuning sweep (intent; copied from the intent rule's sweep, the router's decision does not use it; on this hook that pick was the sweep's fallback: no candidate met every tuning limit)",
+     "fixed": false,
+     "fallback": true,
+     "file": "firing.development.json",
+     "origin": "written",
+     "hook": "prompt",
+     "n": 50
+    },
+    "intent_how": {
+     "from": "development tuning sweep (intent; copied from the intent rule's sweep, the router's decision does not use it; on this hook that pick was the sweep's fallback: no candidate met every tuning limit)",
+     "fixed": false,
+     "fallback": true,
+     "file": "firing.development.json",
+     "origin": "written",
+     "hook": "prompt",
+     "n": 50
+    }
+   },
+   "dispatch": {
+    "router_companion": {
+     "from": "development tuning sweep (intent-router)",
+     "fixed": false,
+     "file": "firing.development.json",
+     "origin": "written",
+     "hook": "dispatch",
+     "n": 30
+    },
+    "router_top": {
+     "from": "development tuning sweep (router_top_start): set to 0.5, not swept; kept after the end-to-end check",
+     "fixed": true,
+     "hook": "dispatch"
+    },
+    "intent_build": {
+     "from": "development tuning sweep (intent; copied from the intent rule's sweep, the router's decision does not use it)",
+     "fixed": false,
+     "file": "firing.development.json",
+     "origin": "written",
+     "hook": "dispatch",
+     "n": 30
+    },
+    "intent_how": {
+     "from": "development tuning sweep (intent; copied from the intent rule's sweep, the router's decision does not use it)",
+     "fixed": false,
+     "file": "firing.development.json",
+     "origin": "written",
+     "hook": "dispatch",
+     "n": 30
+    }
+   }
+  },
+  "examples": {
+   "prompt": {
+    "examples": {
+     "from": "development tuning sweep (free_rules.examples)",
+     "fixed": false,
+     "file": "firing.development.json",
+     "origin": "written",
+     "hook": "prompt",
+     "n": 50
+    }
+   },
+   "dispatch": {
+    "examples": {
+     "from": "development tuning sweep (free_rules.examples)",
+     "fixed": false,
+     "file": "firing.development.json",
+     "origin": "written",
+     "hook": "dispatch",
+     "n": 30
+    }
+   }
+  }
+ },
+ "cutoffs": {
+  "intent-docs": {
+   "prompt": {
+    "intent_docs": 0.3
+   },
+   "dispatch": {
+    "intent_docs": 0.7
+   }
+  },
+  "intent-router": {
+   "prompt": {
+    "router_companion": 0.3,
+    "router_top": 0.5,
+    "intent_build": 0.3,
+    "intent_how": 0.3
+   },
+   "dispatch": {
+    "router_companion": 0.7,
+    "router_top": 0.5,
+    "intent_build": 0.7,
+    "intent_how": 0.7
+   }
+  },
+  "examples": {
+   "prompt": {
+    "examples": -0.055181
+   },
+   "dispatch": {
+    "examples": -0.046027
+   }
+  }
+ },
+ "settings": {
+  "intent-docs": {
+   "arms": []
+  },
+  "intent-router": {
+   "arms": []
+  },
+  "examples": {
+   "arms": []
+  }
+ },
+ "freeze_hash": {
+  "intent-docs": "37399071302a0097fc922d8b3fd76a295d8d2920f7da9e74747cf734f02f8474",
+  "intent-router": "784f139b5dacb1adf82d533c83b70d0f531551a0b0161e3efab7cf3dc57341b2",
+  "examples": "9ca11e936b5cb8871e34563a119cc56736ab0f7d5367e56b912215943e735631"
+ }
+}

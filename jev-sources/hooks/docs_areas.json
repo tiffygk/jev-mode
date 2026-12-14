@@ -1,0 +1,14 @@
+{
+  "_note": "One option per top-level group of the docs index as sources.py lists them (the folders under the docs site, plus the single pages at its top level, grouped as reference). Each definition is built from its pages' titles and written so a message has one best area.",
+  "areas": {
+    "primitives": "How to write the questions: the Noul, Choice, Score and Box question types, their fields, criteria and structured instructions.",
+    "api": "The HTTP API itself: the System One endpoint and its request and response fields, request rules, errors and listing models.",
+    "sdk": "The Python and JavaScript client libraries: their classes, methods and error types.",
+    "concepts": "How to think about building with Jev: the state, what System One is, how to build with it and which use cases fit.",
+    "patterns": "Published designs that combine questions: companion Noul, composite scoring, routing by confidence or probability, speculative fan-out, screening with a Noul first.",
+    "cookbooks": "Worked example builds, one per task, with their code: classification, extraction, re-ranking, triage, tuning a threshold and similar.",
+    "demos": "Finished products made with Jev: the Airbnb listing search, content audits and the smart home assistant.",
+    "introduction": "Getting started: the quick start, using Jev with coding agents and the AI primer.",
+    "reference": "Reference pages on how the models behave: confidence, the models and their limits and prices, model jaggedness, images, integrations, the changelog, the agent skill and legal terms."
+  }
+}

@@ -1,0 +1,1883 @@
+[
+ {
+  "q": "What fields go in the body of a systemone request?",
+  "sections": [
+   "docs/concepts__state#0",
+   "docs/concepts__how-to-build-with-system-one#6",
+   "docs/primitives__box#1",
+   "docs/images#6",
+   "docs/primitives__score#1",
+   "docs/primitives__choice#1",
+   "docs/primitives__noul#1",
+   "docs/images#0",
+   "cookbooks/cart_from_primitives#3",
+   "docs/api__list-models#0"
+  ],
+  "definitions": [],
+  "topics": [
+   "state structure"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I send two yes/no questions about the same support ticket in one call?",
+  "sections": [
+   "docs/primitives__noul#7",
+   "docs/primitives__noul#5",
+   "docs/concepts__state#0",
+   "docs/primitives#7",
+   "patterns/fan-out#1",
+   "cookbooks/parallel_questions#0",
+   "cookbooks/rerank_typesafe#13",
+   "docs/primitives#8",
+   "cookbooks/semantic_find#5",
+   "patterns/noul-screen#1"
+  ],
+  "definitions": [],
+  "topics": [
+   "batching / many questions per call"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What does a Noul answer look like in the response JSON?",
+  "sections": [
+   "docs/concepts__state#1",
+   "docs/concepts__how-to-build-with-system-one#11",
+   "patterns/noul-screen#4",
+   "patterns/noul-screen#0",
+   "docs/primitives__noul#0",
+   "cookbooks/verify_llm_outputs#4",
+   "docs/api__system-one#1",
+   "docs/primitives#3",
+   "cookbooks/verify_llm_outputs#6",
+   "cookbooks/consistency_noul_cookbook#4"
+  ],
+  "definitions": [],
+  "topics": [
+   "state structure"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Which status code means my API key is wrong?",
+  "sections": [
+   "docs/primitives__choice#1",
+   "docs/primitives__choice#4",
+   "docs/api__errors#3",
+   "docs/primitives__noul#4",
+   "docs/introduction__quickstart#3",
+   "docs/agent-skill#3",
+   "docs/sdk__javascript__api__variables__ENV#2",
+   "docs/sdk__javascript__api__interfaces__TypeSafeClientConfig#2"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Should I retry when the API says it is overloaded?",
+  "sections": [
+   "docs/api__errors#4",
+   "docs/api__errors#3",
+   "docs/models#4",
+   "docs/sdk__javascript__api__classes__RateLimitError#14",
+   "docs/sdk__python__api__retries#9",
+   "docs/sdk__python__api__clients__sync#1",
+   "docs/sdk__javascript__api__interfaces__RetryPolicy#3",
+   "docs/sdk__python__usage__basic#10"
+  ],
+  "definitions": [],
+  "topics": [
+   "Request rules and errors (page: docs/api__errors.md)"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How long should I wait before retrying after a 429?",
+  "sections": [
+   "docs/models#4",
+   "docs/api__errors#4",
+   "docs/api__errors#3",
+   "blog/jack-jill-jev-case-study#2",
+   "docs/models#3",
+   "cookbooks/langchain_safety_gate#5",
+   "patterns/noul-screen#3",
+   "cookbooks/autoresearch_feature_discovery#4"
+  ],
+  "definitions": [],
+  "topics": [
+   "rate limits"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What is the per-question context limit for jev-1.14.0?",
+  "sections": [
+   "docs/concepts__state#0",
+   "docs/concepts__how-to-build-with-system-one#10",
+   "docs/models#1",
+   "docs/models#5",
+   "docs/model-jaggedness#9",
+   "docs/models#2",
+   "docs/models#3",
+   "docs/primitives#8",
+   "cookbooks/pre_parsed_value_extraction_cookbook#7",
+   "docs/changelog#0"
+  ],
+  "definitions": [],
+  "topics": [
+   "state structure",
+   "model version",
+   "size limits"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How many tokens can one request hold in total?",
+  "sections": [
+   "docs/primitives__noul#7",
+   "docs/primitives__noul#5",
+   "docs/concepts__state#0",
+   "docs/primitives#8",
+   "patterns/fan-out#0",
+   "cookbooks/parallel_questions#4",
+   "cookbooks/rerank_typesafe#10",
+   "docs/models#4",
+   "docs/model-jaggedness#9",
+   "docs/models#2",
+   "docs/images#15",
+   "docs/demos__content-audit#3"
+  ],
+  "definitions": [],
+  "topics": [
+   "batching / many questions per call",
+   "size limits"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What does max_tokens_exceeded mean and how do I fix it?",
+  "sections": [
+   "docs/api__errors#3",
+   "docs/images#16",
+   "docs/sdk__javascript__api__classes__RateLimitError#0",
+   "cookbooks/parallel_questions#4",
+   "cookbooks/verify_llm_outputs#3",
+   "docs/sdk__python__api__exceptions#15",
+   "docs/primitives__noul#6",
+   "docs/primitives__noul#4"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Is there a model alias that always points at the newest Jev?",
+  "sections": [
+   "docs/models#5",
+   "docs/models#1",
+   "docs/models#8",
+   "docs/primitives__score#1",
+   "patterns/companion-noul#4",
+   "docs/concepts__use-case-map#9",
+   "docs/introduction__coding-agents#1",
+   "blog/introducing-system-one-models-and-jev#0",
+   "blog/jev-1-14#6"
+  ],
+  "definitions": [],
+  "topics": [
+   "model version"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I pin my code to one Jev version so it never changes under me?",
+  "sections": [
+   "docs/models#5",
+   "docs/models#1",
+   "blog/jev-1-14#6",
+   "docs/changelog#0",
+   "docs/concepts__how-to-build-with-system-one#2",
+   "docs/primitives__noul#2",
+   "docs/model-jaggedness#7",
+   "cookbooks/langchain_quickstart#4",
+   "docs/introduction__coding-agents#1"
+  ],
+  "definitions": [],
+  "topics": [
+   "model version"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What does a Jev call cost per million input tokens?",
+  "sections": [
+   "blog/introducing-system-one-models-and-jev#1",
+   "blog/introducing-system-one-models-and-jev#4",
+   "blog/introducing-system-one-models-and-jev#0",
+   "blog/introducing-system-one-models-and-jev#2",
+   "blog/introducing-system-one-models-and-jev#3",
+   "blog/jev-1-14#7",
+   "docs/models#1",
+   "docs/model-jaggedness#9",
+   "docs/models#2",
+   "docs/models#3",
+   "docs/images#15",
+   "blog/jack-jill-jev-case-study#9"
+  ],
+  "definitions": [],
+  "topics": [
+   "speed, cost and accuracy claims: launch post (vendor claims, TypeSafe's blog)",
+   "speed, cost and accuracy claims: Jev 1.14 post (vendor claims, TypeSafe's blog)",
+   "pricing",
+   "size limits",
+   "cascades / cost"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Do I pay anything for the tokens Jev sends back?",
+  "sections": [
+   "docs/models#1",
+   "docs/model-jaggedness#3",
+   "docs/models#2",
+   "docs/models#3",
+   "docs/primitives#8",
+   "patterns/noul-screen#5",
+   "patterns/noul-screen#3",
+   "cookbooks/langchain_quickstart#4",
+   "cookbooks/langchain_quickstart#5",
+   "docs/images#15"
+  ],
+  "definitions": [],
+  "topics": [
+   "size limits"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Can I send a PNG screenshot as the state?",
+  "sections": [
+   "docs/concepts__state#1",
+   "docs/concepts__how-to-build-with-system-one#5",
+   "docs/images#6",
+   "docs/primitives__box#1",
+   "docs/images#3",
+   "docs/models#1",
+   "docs/model-jaggedness#9",
+   "cookbooks/llm_guardrails#5",
+   "cookbooks/twitch_chat_filter#4"
+  ],
+  "definitions": [
+   "docs/concepts__state#0"
+  ],
+  "topics": [
+   "state structure",
+   "images"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What is the largest image Jev accepts?",
+  "sections": [
+   "docs/images#0",
+   "docs/primitives__box#1",
+   "docs/images#2",
+   "docs/api__system-one#1",
+   "cookbooks/reading_scanned_documents#2",
+   "docs/models#1",
+   "blog/dont-call-it-a-decision-model#1",
+   "cookbooks/sde_cascade#4"
+  ],
+  "definitions": [],
+  "topics": [
+   "images"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I compress a request body before sending it?",
+  "sections": [
+   "docs/api__errors#2",
+   "docs/images#2",
+   "docs/primitives__noul#1",
+   "docs/api__errors#3",
+   "cookbooks/cart_from_primitives#10",
+   "docs/primitives__score#1",
+   "cookbooks/semantic_find#5",
+   "cookbooks/langchain_quickstart#5"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "What happens when the request body is larger than 32 MiB?",
+  "sections": [
+   "docs/api__errors#2",
+   "docs/images#13",
+   "docs/api__errors#1",
+   "docs/images#6",
+   "docs/concepts__system-one#2",
+   "cookbooks/reading_scanned_documents#2",
+   "docs/primitives#8",
+   "docs/models#2"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I write criteria that say what counts as yes and what counts as no?",
+  "sections": [
+   "docs/primitives__noul#1",
+   "patterns/noul-screen#4",
+   "docs/primitives#2",
+   "docs/images#15",
+   "docs/primitives__noul#4",
+   "docs/model-jaggedness#11",
+   "docs/model-jaggedness#4",
+   "cookbooks/reading_scanned_documents#5"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "When should I pick a Choice question instead of a Noul?",
+  "sections": [
+   "docs/primitives#3",
+   "docs/primitives__noul#0",
+   "patterns/companion-noul#5",
+   "docs/primitives#2",
+   "patterns/companion-noul#3",
+   "cookbooks/pre_parsed_value_extraction_cookbook#2",
+   "cookbooks/infinite_cardinality_choice#5",
+   "docs/primitives__choice#3"
+  ],
+  "definitions": [
+   "docs/primitives__choice#0"
+  ],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I tell when none of my Choice options fit the input?",
+  "sections": [
+   "docs/primitives__choice#3",
+   "docs/primitives#3",
+   "patterns/companion-noul#0",
+   "docs/primitives__choice#5",
+   "docs/primitives__box#5",
+   "docs/primitives__advanced#6",
+   "cookbooks/semantic_find#3",
+   "docs/primitives__score#0"
+  ],
+  "definitions": [
+   "docs/primitives__choice#0"
+  ],
+  "topics": [
+   "options cover every case / other option"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What is the companion Noul pattern for?",
+  "sections": [
+   "docs/patterns#1",
+   "docs/primitives#3",
+   "docs/patterns#2",
+   "patterns/companion-noul#5",
+   "patterns/companion-noul#0",
+   "docs/primitives__advanced#8",
+   "docs/primitives#0"
+  ],
+  "definitions": [
+   "docs/primitives__noul#0"
+  ],
+  "topics": [
+   "Patterns (page: docs/patterns.md)"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I rank twenty search results by how well they answer a query?",
+  "sections": [
+   "cookbooks/rerank_typesafe#3",
+   "cookbooks/classifying_rag_passages#0",
+   "cookbooks/semantic_find#0",
+   "docs/primitives__noul#7",
+   "docs/cookbooks#4",
+   "docs/concepts__use-case-map#5",
+   "cookbooks/infinite_cardinality_choice#5",
+   "docs/concepts__use-case-map#10",
+   "cookbooks/skill_suggestion#6",
+   "cookbooks/rerank_typesafe#8"
+  ],
+  "definitions": [],
+  "topics": [
+   "re-ranking / retrieval"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Can Jev rerank passages for a RAG pipeline?",
+  "sections": [
+   "cookbooks/rerank_typesafe#0",
+   "cookbooks/classifying_rag_passages#0",
+   "cookbooks/semantic_find#6",
+   "docs/primitives__noul#7",
+   "cookbooks/rerank_typesafe#11",
+   "docs/concepts__use-case-map#10",
+   "docs/cookbooks#4",
+   "docs/model-jaggedness#9",
+   "cookbooks/autoresearch_feature_discovery#4",
+   "docs/demos#0"
+  ],
+  "definitions": [],
+  "topics": [
+   "re-ranking / retrieval",
+   "re-ranking results"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I check whether a retrieved passage contains a prompt injection?",
+  "sections": [
+   "cookbooks/rerank_typesafe#9",
+   "cookbooks/classifying_rag_passages#4",
+   "cookbooks/semantic_find#0",
+   "docs/primitives__noul#7",
+   "cookbooks/rerank_typesafe#11",
+   "docs/model-jaggedness#10",
+   "cookbooks/llm_guardrails#0",
+   "cookbooks/classifying_rag_passages#5",
+   "docs/concepts__use-case-map#6",
+   "cookbooks/reading_scanned_documents#5"
+  ],
+  "definitions": [],
+  "topics": [
+   "re-ranking / retrieval",
+   "re-ranking results",
+   "untrusted text / injection"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I ask whether a passage contradicts the user's claim?",
+  "sections": [
+   "cookbooks/rerank_typesafe#10",
+   "cookbooks/classifying_rag_passages#4",
+   "cookbooks/semantic_find#0",
+   "docs/primitives__noul#7",
+   "cookbooks/rerank_typesafe#11",
+   "docs/concepts__use-case-map#6",
+   "cookbooks/citation_check#4",
+   "patterns/probability-routing#2",
+   "cookbooks/classifying_rag_passages#0",
+   "cookbooks/langchain_safety_gate#4"
+  ],
+  "definitions": [],
+  "topics": [
+   "re-ranking / retrieval",
+   "re-ranking results"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What should I do when one question only matters if another one says yes?",
+  "sections": [
+   "patterns/companion-noul#3",
+   "docs/primitives#3",
+   "docs/primitives#4",
+   "patterns/fan-out#2",
+   "docs/primitives__noul#6",
+   "patterns/noul-screen#0",
+   "docs/primitives__choice#3",
+   "patterns/noul-screen#4"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Should dependent questions go in one request or two?",
+  "sections": [
+   "docs/primitives#10",
+   "cookbooks/hierarchical_classification#2",
+   "cookbooks/autoformat#0",
+   "cookbooks/skill_suggestion#5",
+   "docs/primitives__noul#7",
+   "docs/primitives__noul#5",
+   "docs/concepts__state#0",
+   "patterns/fan-out#0",
+   "cookbooks/parallel_questions#4",
+   "cookbooks/rerank_typesafe#11",
+   "patterns/fan-out#2",
+   "docs/primitives__choice#3"
+  ],
+  "definitions": [],
+  "topics": [
+   "dependent questions / chains (added 2026-10-05)",
+   "batching / many questions per call"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What does a Score question return?",
+  "sections": [
+   "docs/confidence#6",
+   "docs/primitives__score#5",
+   "cookbooks/intelliprompter#3",
+   "docs/primitives__score#0",
+   "docs/primitives#4",
+   "docs/primitives__noul#3",
+   "docs/primitives#2",
+   "cookbooks/entity_alignment#3"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I route low-confidence Score answers to a human reviewer?",
+  "sections": [
+   "docs/confidence#4",
+   "patterns/confidence-routing#3",
+   "docs/primitives__noul#3",
+   "docs/primitives__noul#6",
+   "docs/concepts__how-to-build-with-system-one#11",
+   "patterns/probability-routing#3",
+   "patterns/confidence-routing#0",
+   "docs/patterns#1"
+  ],
+  "definitions": [
+   "docs/confidence#0",
+   "docs/primitives__score#0"
+  ],
+  "topics": [
+   "thresholds / confidence routing"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What threshold should I use before taking a risky action on a Noul probability?",
+  "sections": [
+   "docs/confidence#5",
+   "patterns/confidence-routing#4",
+   "patterns/probability-routing#0",
+   "patterns/probability-routing#3",
+   "docs/confidence#4",
+   "docs/patterns#1",
+   "docs/primitives#3",
+   "cookbooks/llm_guardrails#4",
+   "docs/agent-skill#8"
+  ],
+  "definitions": [
+   "docs/primitives__noul#0"
+  ],
+  "topics": [
+   "thresholds / confidence routing"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I combine several scores into one overall rating?",
+  "sections": [
+   "patterns/composite-scoring#0",
+   "docs/primitives#9",
+   "docs/primitives__score#5",
+   "docs/patterns#2",
+   "patterns/composite-scoring#3",
+   "docs/concepts__how-to-build-with-system-one#7",
+   "docs/primitives__score#6",
+   "docs/demos__airbnb-listing-search#7"
+  ],
+  "definitions": [
+   "docs/primitives__score#0"
+  ],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "What is a Box question and which model supports it?",
+  "sections": [
+   "docs/primitives__box#1",
+   "docs/primitives__box#0",
+   "docs/images#1",
+   "docs/changelog#0",
+   "docs/primitives#0",
+   "docs/api__system-one#1",
+   "docs/primitives__noul#1",
+   "docs/concepts__state#2"
+  ],
+  "definitions": [],
+  "topics": [
+   "box / locating things"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Can I draw bounding boxes on an image with Jev?",
+  "sections": [
+   "docs/images#2",
+   "docs/primitives__box#3",
+   "docs/primitives__box#0",
+   "docs/images#1",
+   "docs/cookbooks#6",
+   "cookbooks/ocr_confidence_bounding_boxes#1",
+   "cookbooks/ocr_confidence_bounding_boxes#6",
+   "docs/changelog#0",
+   "docs/demos#0",
+   "docs/models#1"
+  ],
+  "definitions": [],
+  "topics": [
+   "images",
+   "box / locating things"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I install the TypeSafe Python SDK?",
+  "sections": [
+   "docs/sdk__python#0",
+   "docs/introduction__quickstart#3",
+   "docs/sdk#0",
+   "docs/introduction__quickstart#2",
+   "docs/primitives__score#2",
+   "docs/agent-skill#1",
+   "docs/sdk__python__usage__basic#0",
+   "docs/sdk__python__api__types__questions#9"
+  ],
+  "definitions": [],
+  "topics": [
+   "TypeSafe Python SDK (page: docs/sdk__python.md)"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Does the Python SDK retry rate-limited requests for me?",
+  "sections": [
+   "docs/models#4",
+   "docs/api__errors#4",
+   "docs/sdk__python__api__retries#1",
+   "docs/sdk__python__usage__basic#10",
+   "docs/api__errors#3",
+   "docs/sdk__python__api__clients__sync#4",
+   "docs/sdk__python__api__clients__async#4",
+   "docs/introduction__quickstart#3",
+   "docs/sdk#0"
+  ],
+  "definitions": [],
+  "topics": [
+   "rate limits",
+   "Retries (page: docs/sdk__python__api__retries.md)"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I set my API key for the SDK?",
+  "sections": [
+   "docs/introduction__quickstart#3",
+   "docs/images#6",
+   "docs/sdk__python__api__clients__sync#1",
+   "docs/sdk__python__api__clients__async#1",
+   "cookbooks/semantic_find#1",
+   "docs/sdk__python__usage__basic#13",
+   "docs/sdk#0",
+   "docs/sdk__javascript__api__interfaces__TypeSafeClientConfig#2"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Is there a TypeScript client?",
+  "sections": [
+   "docs/images#5",
+   "docs/models#8",
+   "docs/introduction__quickstart#3",
+   "docs/sdk__javascript#0",
+   "docs/sdk#0",
+   "docs/sdk__javascript#1",
+   "docs/sdk__javascript__changelog#7",
+   "docs/sdk__javascript__api__type-aliases__EntryType#0"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Where do I find my organization's rate limits?",
+  "sections": [
+   "docs/models#4",
+   "docs/api__errors#4",
+   "docs/models#1",
+   "docs/images#13",
+   "docs/primitives#8",
+   "docs/changelog#0",
+   "docs/model-jaggedness#9",
+   "cookbooks/rerank_typesafe#1",
+   "docs/concepts__use-case-map#3"
+  ],
+  "definitions": [],
+  "topics": [
+   "rate limits"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I ask for a higher rate limit?",
+  "sections": [
+   "docs/models#4",
+   "docs/api__errors#4",
+   "docs/models#1",
+   "docs/primitives#8",
+   "docs/images#13",
+   "docs/model-jaggedness#9",
+   "docs/api__errors#3",
+   "docs/primitives__noul#5",
+   "docs/primitives__choice#3"
+  ],
+  "definitions": [],
+  "topics": [
+   "rate limits"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What is the speculative fan-out pattern?",
+  "sections": [
+   "docs/primitives__noul#7",
+   "docs/primitives__noul#5",
+   "docs/concepts__state#0",
+   "docs/primitives#7",
+   "patterns/fan-out#0",
+   "cookbooks/parallel_questions#4",
+   "cookbooks/rerank_typesafe#11",
+   "docs/primitives#8",
+   "docs/patterns#1",
+   "cookbooks/skill_suggestion#10",
+   "docs/demos__smart-home#3"
+  ],
+  "definitions": [],
+  "topics": [
+   "batching / many questions per call",
+   "Patterns (page: docs/patterns.md)"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Is it cheaper to put thirteen questions in one call or thirteen calls?",
+  "sections": [
+   "docs/primitives__noul#7",
+   "docs/primitives__noul#5",
+   "docs/concepts__state#0",
+   "docs/primitives#7",
+   "patterns/fan-out#0",
+   "cookbooks/parallel_questions#6",
+   "cookbooks/rerank_typesafe#11",
+   "docs/primitives#8",
+   "cookbooks/date_extraction_cookbook#2",
+   "cookbooks/langchain_safety_gate#0"
+  ],
+  "definitions": [],
+  "topics": [
+   "batching / many questions per call"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How should I structure state that has many fields?",
+  "sections": [
+   "docs/concepts__state#1",
+   "docs/concepts__how-to-build-with-system-one#6",
+   "docs/primitives__score#1",
+   "docs/model-jaggedness#9",
+   "docs/primitives#8",
+   "docs/primitives__noul#1",
+   "docs/primitives__box#1",
+   "docs/primitives#5"
+  ],
+  "definitions": [
+   "docs/concepts__state#0"
+  ],
+  "topics": [
+   "state structure"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Does Jev do worse when the state is full of irrelevant detail?",
+  "sections": [
+   "docs/model-jaggedness#9",
+   "docs/concepts__state#1",
+   "docs/concepts__how-to-build-with-system-one#6",
+   "docs/model-jaggedness#1",
+   "docs/images#12",
+   "docs/api__list-models#1",
+   "cookbooks/intelliprompter#3",
+   "patterns/noul-screen#1",
+   "patterns/confidence-routing#2",
+   "cookbooks/basic_memory#4"
+  ],
+  "definitions": [
+   "docs/concepts__state#0"
+  ],
+  "topics": [
+   "input full of irrelevant detail",
+   "state structure"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Can instructions be a JSON object instead of a string?",
+  "sections": [
+   "docs/concepts__state#1",
+   "docs/concepts__how-to-build-with-system-one#8",
+   "docs/primitives__advanced#1",
+   "docs/primitives__choice#5",
+   "docs/api__system-one#1",
+   "docs/api__list-models#1",
+   "docs/primitives__advanced#2",
+   "docs/primitives__choice#1",
+   "docs/primitives__noul#1"
+  ],
+  "definitions": [],
+  "topics": [
+   "state structure"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I put a record to compare against inside the question?",
+  "sections": [
+   "docs/concepts__how-to-build-with-system-one#8",
+   "docs/primitives__noul#7",
+   "docs/images#0",
+   "docs/introduction__coding-agents#3",
+   "docs/images#9",
+   "docs/primitives__advanced#3",
+   "cookbooks/verify_llm_outputs#7",
+   "cookbooks/parallel_questions#0"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How should I word a Noul question so it asks only one thing?",
+  "sections": [
+   "docs/primitives__noul#0",
+   "docs/patterns#1",
+   "docs/primitives#3",
+   "patterns/companion-noul#0",
+   "docs/primitives__noul#3",
+   "patterns/noul-screen#0",
+   "patterns/companion-noul#5",
+   "cookbooks/consistency_noul_cookbook#3"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Should I give examples on both sides of the criteria?",
+  "sections": [
+   "docs/primitives__choice#5",
+   "docs/images#10",
+   "docs/primitives__advanced#8",
+   "docs/concepts__how-to-build-with-system-one#12",
+   "docs/primitives__score#7",
+   "cookbooks/feeder_watch#6",
+   "cookbooks/langchain_quickstart#2",
+   "docs/images#12"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I classify support tickets into a fixed list of categories?",
+  "sections": [
+   "docs/primitives__advanced#6",
+   "cookbooks/hierarchical_classification#1",
+   "docs/cookbooks#2",
+   "docs/primitives__choice#3",
+   "docs/concepts__use-case-map#8",
+   "patterns/fan-out#1",
+   "docs/concepts__use-case-map#5",
+   "docs/primitives__score#2",
+   "docs/demos__airbnb-listing-search#7"
+  ],
+  "definitions": [],
+  "topics": [
+   "large option lists / taxonomies"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What does the probabilities field in a Choice answer mean?",
+  "sections": [
+   "docs/agent-skill#8",
+   "docs/confidence#1",
+   "docs/confidence#8",
+   "docs/primitives#2",
+   "docs/primitives__choice#0",
+   "docs/primitives#4",
+   "cookbooks/hierarchical_classification#2",
+   "cookbooks/semantic_find#4"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How many options can a Choice question have?",
+  "sections": [
+   "docs/primitives__advanced#4",
+   "cookbooks/hierarchical_classification#0",
+   "docs/confidence#8",
+   "docs/primitives__choice#3",
+   "docs/primitives__choice#0",
+   "patterns/companion-noul#5",
+   "docs/images#12",
+   "docs/confidence#1",
+   "cookbooks/infinite_cardinality_choice#5",
+   "patterns/companion-noul#0"
+  ],
+  "definitions": [],
+  "topics": [
+   "large option lists / taxonomies"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I evaluate whether my questions are accurate on my own data?",
+  "sections": [
+   "cookbooks/classification_using_confidence#4",
+   "docs/confidence#4",
+   "docs/introduction#0",
+   "docs/model-jaggedness#10",
+   "docs/concepts__use-case-map#8",
+   "docs/primitives__noul#1",
+   "docs/concepts__how-to-build-with-system-one#7",
+   "docs/primitives__noul#0",
+   "docs/confidence#6",
+   "cookbooks/verify_llm_outputs#7"
+  ],
+  "definitions": [],
+  "topics": [
+   "measuring / evals"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What is model jaggedness and why does it matter for production?",
+  "sections": [
+   "docs/model-jaggedness#0",
+   "blog/jev-1-14#4",
+   "docs/models#2",
+   "docs/changelog#0",
+   "docs/model-jaggedness#4",
+   "docs/introduction__machine-learning-primer#1",
+   "docs/confidence#6",
+   "cookbooks/consistency_choice_cookbook#0"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Which Jev features are marked experimental?",
+  "sections": [
+   "blog/jev-1-14#0",
+   "docs/concepts__use-case-map#5",
+   "docs/concepts__use-case-map#6",
+   "blog/jack-jill-jev-case-study#10",
+   "docs/cookbooks#5",
+   "blog/series-ai#2",
+   "docs/demos#0",
+   "cookbooks/intelliprompter#2"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Is long context available on Jev 1.14?",
+  "sections": [
+   "docs/concepts__state#0",
+   "docs/concepts__how-to-build-with-system-one#10",
+   "docs/models#1",
+   "docs/model-jaggedness#9",
+   "docs/models#2",
+   "docs/models#3",
+   "docs/primitives#8",
+   "docs/changelog#0",
+   "docs/images#2",
+   "blog/jev-1-14#6"
+  ],
+  "definitions": [],
+  "topics": [
+   "state structure",
+   "size limits"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I turn on long context and what does it cost?",
+  "sections": [
+   "docs/models#1",
+   "docs/concepts__state#0",
+   "docs/concepts__how-to-build-with-system-one#5",
+   "docs/model-jaggedness#13",
+   "docs/models#2",
+   "docs/models#3",
+   "docs/primitives#8",
+   "cookbooks/sde_cascade#7",
+   "cookbooks/parallel_questions#6",
+   "docs/images#9",
+   "docs/model-jaggedness#9"
+  ],
+  "definitions": [],
+  "topics": [
+   "pricing",
+   "state structure",
+   "size limits",
+   "cascades / cost"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What changed between Jev 1.13 and Jev 1.14?",
+  "sections": [
+   "docs/changelog#0",
+   "docs/models#1",
+   "docs/images#2",
+   "docs/models#3",
+   "blog/jev-1-14#6",
+   "docs/primitives__choice#2",
+   "cookbooks/consistency_choice_cookbook#0",
+   "docs/demos#0"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "When was Jev 1.14 released?",
+  "sections": [
+   "docs/models#8",
+   "docs/models#5",
+   "docs/changelog#0",
+   "docs/images#2",
+   "docs/primitives__choice#5",
+   "patterns/confidence-routing#2",
+   "blog/jev-1-14#6",
+   "cookbooks/consistency_noul_cookbook#0"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "What does System One mean in TypeSafe's naming?",
+  "sections": [
+   "docs/concepts__system-one#0",
+   "docs/primitives__noul#1",
+   "docs/models#0",
+   "docs/introduction__quickstart#0",
+   "docs/primitives__score#2",
+   "docs/agent-skill#3",
+   "docs/patterns#0",
+   "docs/concepts__how-to-build-with-system-one#0"
+  ],
+  "definitions": [],
+  "topics": [
+   "System One (page: docs/concepts__system-one.md)"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Where in my code should I use Jev instead of a chat model?",
+  "sections": [
+   "docs/concepts__use-case-map#0",
+   "docs/introduction__coding-agents#1",
+   "docs/introduction__coding-agents#0",
+   "docs/concepts__how-to-build-with-system-one#0",
+   "docs/concepts__use-case-map#4",
+   "docs/introduction#0",
+   "cookbooks/langchain_quickstart#4",
+   "docs/changelog#0"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Can Jev write text or only answer questions?",
+  "sections": [
+   "docs/introduction__coding-agents#1",
+   "cookbooks/basic_memory#4",
+   "docs/model-jaggedness#1",
+   "docs/images#2",
+   "docs/cookbooks#5",
+   "docs/primitives#2",
+   "cookbooks/verify_llm_outputs#4",
+   "cookbooks/autoresearch_feature_discovery#3"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I moderate user comments for personal data with Jev?",
+  "sections": [
+   "docs/primitives__noul#4",
+   "docs/primitives__noul#0",
+   "cookbooks/parallel_questions#3",
+   "docs/concepts__use-case-map#8",
+   "patterns/confidence-routing#2",
+   "docs/models#7",
+   "docs/concepts__how-to-build-with-system-one#2",
+   "cookbooks/langchain_quickstart#4"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I screen a resume for a required skill?",
+  "sections": [
+   "patterns/composite-scoring#1",
+   "docs/primitives#3",
+   "docs/introduction__coding-agents#2",
+   "docs/primitives__noul#7",
+   "docs/cookbooks#1",
+   "docs/introduction__quickstart#2",
+   "cookbooks/skill_suggestion#0",
+   "cookbooks/skill_suggestion#4"
+  ],
+  "definitions": [],
+  "topics": [
+   "Composite scoring (page: patterns/composite-scoring.md)"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I detect whether a customer is asking for a human agent?",
+  "sections": [
+   "docs/concepts__use-case-map#8",
+   "docs/primitives__noul#6",
+   "docs/primitives__noul#1",
+   "docs/concepts__use-case-map#6",
+   "docs/concepts__state#2",
+   "cookbooks/langchain_safety_gate#6",
+   "cookbooks/langchain_safety_gate#4",
+   "docs/primitives#1"
+  ],
+  "definitions": [],
+  "topics": [
+   "Use cases (page: docs/concepts__use-case-map.md)"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Can I use Jev as a guardrail before an LLM reply is sent?",
+  "sections": [
+   "docs/model-jaggedness#10",
+   "cookbooks/classifying_rag_passages#0",
+   "cookbooks/llm_guardrails#3",
+   "patterns/noul-screen#3",
+   "docs/primitives__noul#1",
+   "docs/introduction__coding-agents#0",
+   "docs/images#9",
+   "docs/introduction__coding-agents#2",
+   "cookbooks/llm_guardrails#0",
+   "docs/demos__smart-home#5"
+  ],
+  "definitions": [],
+  "topics": [
+   "untrusted text / injection"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I check an LLM draft for made-up facts?",
+  "sections": [
+   "docs/cookbooks#1",
+   "cookbooks/verify_llm_outputs#4",
+   "docs/concepts__use-case-map#6",
+   "docs/concepts__use-case-map#1",
+   "cookbooks/verify_llm_outputs#0",
+   "cookbooks/consistency_choice_cookbook#8",
+   "cookbooks/skill_suggestion#5",
+   "cookbooks/autoresearch_feature_discovery#8"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "What does the 422 error body tell me?",
+  "sections": [
+   "docs/api__errors#3",
+   "docs/api__list-models#1",
+   "cookbooks/hierarchical_classification#10",
+   "cookbooks/hierarchical_classification#1",
+   "docs/images#0",
+   "docs/api__errors#2",
+   "docs/introduction__quickstart#3",
+   "docs/primitives__noul#1"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "What request rules can cause a 400 error?",
+  "sections": [
+   "docs/api__errors#1",
+   "docs/images#16",
+   "docs/api__errors#3",
+   "docs/agent-skill#10",
+   "docs/images#6",
+   "docs/api__list-models#1",
+   "docs/models#4",
+   "docs/introduction__quickstart#3"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Can I send a number that is NaN in the state?",
+  "sections": [
+   "docs/concepts__state#1",
+   "docs/concepts__how-to-build-with-system-one#5",
+   "docs/api__errors#1",
+   "cookbooks/consistency_choice_cookbook#4",
+   "docs/model-jaggedness#9",
+   "docs/models#2",
+   "cookbooks/twitch_chat_filter#4",
+   "cookbooks/parallel_questions#6"
+  ],
+  "definitions": [
+   "docs/concepts__state#0"
+  ],
+  "topics": [
+   "state structure"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How deeply can I nest JSON in a request?",
+  "sections": [
+   "docs/concepts__state#1",
+   "docs/concepts__how-to-build-with-system-one#9",
+   "docs/primitives__box#1",
+   "patterns/noul-screen#1",
+   "docs/models#2",
+   "docs/images#6",
+   "docs/introduction__quickstart#5",
+   "docs/api__errors#1",
+   "docs/concepts__how-to-build-with-system-one#6"
+  ],
+  "definitions": [],
+  "topics": [
+   "state structure"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Does the API accept gzip and brotli at the same time?",
+  "sections": [
+   "docs/api__errors#2",
+   "docs/images#11",
+   "docs/sdk__javascript#7",
+   "docs/primitives__score#1",
+   "cookbooks/consistency_choice_cookbook#0",
+   "docs/images#2",
+   "docs/sdk__python#1",
+   "docs/sdk__python__usage__basic#13"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How do question ids work, and does the model see them?",
+  "sections": [
+   "docs/primitives#2",
+   "docs/primitives__choice#1",
+   "docs/models#2",
+   "docs/primitives#3",
+   "docs/primitives__noul#4",
+   "docs/models#8",
+   "docs/primitives__noul#1",
+   "docs/primitives__score#1"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Can I mix Choice, Score and Noul questions in one request?",
+  "sections": [
+   "docs/primitives__noul#7",
+   "docs/primitives__noul#5",
+   "docs/concepts__state#0",
+   "docs/primitives#6",
+   "patterns/fan-out#3",
+   "cookbooks/parallel_questions#0",
+   "cookbooks/rerank_typesafe#5",
+   "docs/primitives#8",
+   "docs/introduction__quickstart#5",
+   "docs/models#1"
+  ],
+  "definitions": [
+   "docs/primitives__choice#0",
+   "docs/primitives__noul#0",
+   "docs/primitives__score#0"
+  ],
+  "topics": [
+   "batching / many questions per call"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Do all questions in a request see the same state?",
+  "sections": [
+   "docs/concepts__state#0",
+   "docs/concepts__how-to-build-with-system-one#9",
+   "docs/models#2",
+   "docs/primitives#8",
+   "patterns/noul-screen#1",
+   "docs/images#2",
+   "patterns/fan-out#2",
+   "docs/primitives#6"
+  ],
+  "definitions": [],
+  "topics": [
+   "state structure"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Is each question answered independently of the others?",
+  "sections": [
+   "docs/concepts__state#0",
+   "docs/introduction#1",
+   "docs/primitives#0",
+   "docs/integrations#1",
+   "docs/primitives#2",
+   "docs/primitives__choice#3",
+   "cookbooks/parallel_questions#5",
+   "docs/primitives__choice#4"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I use the Playground to try a request?",
+  "sections": [
+   "docs/introduction__quickstart#0",
+   "docs/introduction__quickstart#5",
+   "docs/concepts__how-to-build-with-system-one#6",
+   "docs/concepts__how-to-build-with-system-one#7",
+   "docs/primitives__choice#1",
+   "docs/primitives__score#1",
+   "patterns/probability-routing#2",
+   "patterns/fan-out#2"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Is there an OpenAPI spec for the systemone endpoint?",
+  "sections": [
+   "docs/api__list-models#1",
+   "docs/api__system-one#1",
+   "cookbooks/function_calling#3",
+   "docs/models#0",
+   "docs/introduction__quickstart#4",
+   "docs/images#5",
+   "docs/images#6",
+   "cookbooks/intelliprompter#0",
+   "docs/primitives__noul#1"
+  ],
+  "definitions": [],
+  "topics": [
+   "List models (page: docs/api__list-models.md)",
+   "System One (page: docs/api__system-one.md)",
+   "Function calling (page: cookbooks/function_calling.md)"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Which fields are required by the OpenAPI schema?",
+  "sections": [
+   "docs/concepts__state#2",
+   "docs/concepts__how-to-build-with-system-one#12",
+   "docs/api__list-models#1",
+   "docs/api__system-one#1",
+   "docs/images#10",
+   "docs/images#3",
+   "docs/sdk__python__api__types__responses#49",
+   "docs/sdk__python__api__types__responses#44",
+   "cookbooks/cart_from_primitives#3",
+   "cookbooks/cart_from_primitives#5"
+  ],
+  "definitions": [],
+  "topics": [
+   "state structure",
+   "List models (page: docs/api__list-models.md)",
+   "System One (page: docs/api__system-one.md)"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I install the TypeSafe agent skill for my coding agent?",
+  "sections": [
+   "docs/introduction__quickstart#2",
+   "docs/agent-skill#1",
+   "docs/agent-skill#0",
+   "docs/introduction__coding-agents#2",
+   "docs/introduction__coding-agents#4",
+   "docs/primitives#7",
+   "docs/primitives__noul#1",
+   "docs/primitives__score#2"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "My coding agent invents response fields, what should I do?",
+  "sections": [
+   "docs/concepts__state#1",
+   "docs/concepts__how-to-build-with-system-one#6",
+   "docs/agent-skill#10",
+   "docs/introduction__coding-agents#0",
+   "docs/agent-skill#4",
+   "docs/introduction__quickstart#2",
+   "docs/introduction__coding-agents#2",
+   "docs/primitives__noul#1",
+   "docs/primitives#7",
+   "docs/concepts__use-case-map#10"
+  ],
+  "definitions": [],
+  "topics": [
+   "state structure"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I tag documents with topics using Noul questions?",
+  "sections": [
+   "docs/primitives__noul#4",
+   "docs/primitives__noul#1",
+   "docs/cookbooks#2",
+   "docs/primitives__advanced#8",
+   "docs/model-jaggedness#11",
+   "docs/concepts__use-case-map#3",
+   "cookbooks/reading_scanned_documents#8",
+   "docs/concepts__state#2"
+  ],
+  "definitions": [
+   "docs/primitives__noul#0"
+  ],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I pick the best page out of a long list of options?",
+  "sections": [
+   "docs/primitives#2",
+   "cookbooks/pre_parsed_value_extraction_cookbook#2",
+   "docs/confidence#8",
+   "docs/model-jaggedness#13",
+   "docs/primitives__choice#3",
+   "cookbooks/infinite_cardinality_choice#0",
+   "docs/primitives#11",
+   "cookbooks/infinite_cardinality_choice#5"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "What happens if I send more Choice options than allowed?",
+  "sections": [
+   "docs/primitives__choice#3",
+   "docs/model-jaggedness#13",
+   "docs/images#12",
+   "docs/primitives__choice#0",
+   "docs/primitives__advanced#1",
+   "docs/confidence#1",
+   "docs/model-jaggedness#12",
+   "docs/primitives#3"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Should I screen with a cheap Noul first before an expensive step?",
+  "sections": [
+   "patterns/noul-screen#6",
+   "patterns/noul-screen#0",
+   "docs/patterns#1",
+   "patterns/companion-noul#5",
+   "docs/patterns#2",
+   "cookbooks/sde_cascade#0",
+   "cookbooks/sde_cascade#3",
+   "cookbooks/infinite_cardinality_choice#3"
+  ],
+  "definitions": [
+   "docs/primitives__noul#0"
+  ],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I score a document on several dimensions at once?",
+  "sections": [
+   "docs/primitives__noul#7",
+   "docs/primitives__noul#5",
+   "docs/concepts__state#2",
+   "docs/primitives#0",
+   "patterns/fan-out#1",
+   "cookbooks/parallel_questions#0",
+   "cookbooks/rerank_typesafe#13",
+   "docs/primitives#8",
+   "patterns/composite-scoring#0",
+   "patterns/composite-scoring#2",
+   "cookbooks/rerank_typesafe#1"
+  ],
+  "definitions": [
+   "docs/primitives__score#0"
+  ],
+  "topics": [
+   "batching / many questions per call",
+   "Composite scoring (page: patterns/composite-scoring.md)"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What does the confidence value on a Choice answer measure?",
+  "sections": [
+   "docs/confidence#6",
+   "patterns/confidence-routing#0",
+   "cookbooks/classification_using_confidence#4",
+   "docs/confidence#1",
+   "docs/primitives#4",
+   "docs/primitives__choice#0",
+   "docs/primitives__score#0",
+   "docs/agent-skill#8",
+   "patterns/probability-routing#3",
+   "cookbooks/infinite_cardinality_choice#6"
+  ],
+  "definitions": [
+   "docs/confidence#0"
+  ],
+  "topics": [
+   "thresholds / confidence routing",
+   "measuring / evals"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Can Jev read text in other languages?",
+  "sections": [
+   "docs/concepts__state#1",
+   "docs/model-jaggedness#5",
+   "cookbooks/infinite_cardinality_choice#2",
+   "docs/introduction__coding-agents#2",
+   "cookbooks/reading_scanned_documents#4",
+   "docs/model-jaggedness#13",
+   "patterns/companion-noul#5",
+   "docs/introduction__coding-agents#1",
+   "docs/concepts__use-case-map#9"
+  ],
+  "definitions": [],
+  "topics": [
+   "non-English"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Does Jev accept audio or video input?",
+  "sections": [
+   "docs/images#2",
+   "docs/primitives__box#2",
+   "docs/models#1",
+   "docs/concepts__use-case-map#7",
+   "docs/concepts__state#1",
+   "docs/concepts__use-case-map#1",
+   "cookbooks/feeder_watch#9",
+   "cookbooks/citation_check#4",
+   "cookbooks/langchain_quickstart#4",
+   "docs/introduction__coding-agents#1"
+  ],
+  "definitions": [],
+  "topics": [
+   "images"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I reference one image several times in a request?",
+  "sections": [
+   "docs/images#13",
+   "docs/primitives__box#5",
+   "docs/images#16",
+   "docs/concepts__state#2",
+   "docs/primitives__box#1",
+   "docs/primitives#9",
+   "docs/primitives#8",
+   "cookbooks/parallel_questions#0"
+  ],
+  "definitions": [],
+  "topics": [
+   "images"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Why would a request with small images still go over the size limit?",
+  "sections": [
+   "docs/images#13",
+   "docs/models#1",
+   "docs/model-jaggedness#9",
+   "docs/models#2",
+   "docs/models#3",
+   "docs/primitives#8",
+   "docs/primitives__box#5",
+   "docs/images#16",
+   "docs/concepts__use-case-map#3",
+   "docs/primitives__choice#3"
+  ],
+  "definitions": [],
+  "topics": [
+   "images: limits",
+   "size limits",
+   "images"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I count tokens before sending a request?",
+  "sections": [
+   "docs/model-jaggedness#4",
+   "cookbooks/date_extraction_cookbook#3",
+   "cookbooks/pre_parsed_value_extraction_cookbook#2",
+   "docs/models#2",
+   "docs/models#3",
+   "docs/primitives#8",
+   "docs/images#15",
+   "docs/model-jaggedness#7",
+   "cookbooks/langchain_quickstart#5",
+   "cookbooks/semantic_find#5"
+  ],
+  "definitions": [],
+  "topics": [
+   "no invented values (counting, dates, math)",
+   "size limits"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "What request id should I log for support?",
+  "sections": [
+   "patterns/fan-out#3",
+   "patterns/fan-out#1",
+   "docs/primitives#5",
+   "docs/primitives__choice#1",
+   "patterns/probability-routing#3",
+   "cookbooks/langchain_safety_gate#8",
+   "docs/primitives__score#1",
+   "docs/introduction__quickstart#3"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I handle a timeout from the API?",
+  "sections": [
+   "docs/primitives__choice#1",
+   "docs/introduction__quickstart#3",
+   "docs/sdk__python__api__retries#9",
+   "cookbooks/langchain_safety_gate#2",
+   "docs/sdk__javascript__api__interfaces__RetryPolicy#3",
+   "docs/sdk__python__api__exceptions#20",
+   "docs/sdk__javascript__api__classes__APITimeoutError#0",
+   "docs/sdk__python__api__exceptions#21"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Is there a batch endpoint for many states at once?",
+  "sections": [
+   "docs/primitives__noul#7",
+   "docs/primitives__noul#5",
+   "docs/concepts__state#1",
+   "docs/primitives#8",
+   "patterns/fan-out#0",
+   "cookbooks/parallel_questions#3",
+   "cookbooks/rerank_typesafe#11",
+   "docs/models#2",
+   "cookbooks/parallel_questions#5",
+   "docs/introduction__quickstart#4"
+  ],
+  "definitions": [
+   "docs/concepts__state#0"
+  ],
+  "topics": [
+   "batching / many questions per call"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I cache answers for repeated inputs?",
+  "sections": [
+   "docs/primitives#7",
+   "cookbooks/skill_suggestion#2",
+   "docs/primitives__score#7",
+   "docs/cookbooks#2",
+   "docs/concepts__how-to-build-with-system-one#2",
+   "patterns/noul-screen#5",
+   "cookbooks/parallel_questions#4",
+   "docs/cookbooks#5"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "What is the price of a billion input tokens?",
+  "sections": [
+   "docs/models#1",
+   "docs/model-jaggedness#9",
+   "docs/models#2",
+   "docs/models#3",
+   "docs/primitives#8",
+   "docs/images#15",
+   "cookbooks/parallel_questions#4",
+   "docs/primitives__noul#2",
+   "blog/introducing-system-one-models-and-jev#1",
+   "blog/jack-jill-jev-case-study#9"
+  ],
+  "definitions": [],
+  "topics": [
+   "pricing",
+   "size limits"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I write a yes/no question that compares the state with a policy?",
+  "sections": [
+   "docs/concepts__state#1",
+   "docs/concepts__how-to-build-with-system-one#8",
+   "docs/primitives__noul#0",
+   "docs/primitives#2",
+   "docs/primitives#3",
+   "patterns/noul-screen#0",
+   "docs/primitives__noul#1",
+   "cookbooks/parallel_questions#0",
+   "docs/cookbooks#5"
+  ],
+  "definitions": [
+   "docs/concepts__state#0"
+  ],
+  "topics": [
+   "state structure"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How should I order Choice options so the model is not biased by position?",
+  "sections": [
+   "cookbooks/consistency_choice_cookbook#7",
+   "cookbooks/consistency_noul_cookbook#5",
+   "docs/model-jaggedness#12",
+   "docs/primitives#3",
+   "docs/primitives__choice#0",
+   "docs/primitives__score#0",
+   "cookbooks/cart_from_primitives#2",
+   "docs/primitives__choice#5",
+   "docs/confidence#8",
+   "docs/model-jaggedness#1"
+  ],
+  "definitions": [],
+  "topics": [
+   "choice option order / consistency"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "Can a Noul question take an array of instructions?",
+  "sections": [
+   "docs/primitives#2",
+   "docs/api__system-one#1",
+   "docs/primitives__noul#1",
+   "docs/primitives__advanced#1",
+   "docs/primitives__noul#0",
+   "docs/concepts__how-to-build-with-system-one#12",
+   "patterns/companion-noul#5",
+   "docs/images#9"
+  ],
+  "definitions": [],
+  "topics": [],
+  "semantic": "on"
+ },
+ {
+  "q": "Where is the cookbook on classifying RAG passages?",
+  "sections": [
+   "cookbooks/rerank_typesafe#0",
+   "cookbooks/classifying_rag_passages#1",
+   "cookbooks/semantic_find#3",
+   "docs/primitives__noul#7",
+   "cookbooks/rerank_typesafe#11",
+   "docs/primitives__box#0",
+   "docs/images#1",
+   "docs/model-jaggedness#9",
+   "cookbooks/classifying_rag_passages#0",
+   "docs/cookbooks#2"
+  ],
+  "definitions": [],
+  "topics": [
+   "re-ranking / retrieval",
+   "re-ranking results",
+   "box / locating things"
+  ],
+  "semantic": "on"
+ },
+ {
+  "q": "How do I migrate code from jev-1.13.0 to jev-1.14.0?",
+  "sections": [
+   "docs/models#1",
+   "docs/models#5",
+   "docs/changelog#0",
+   "blog/jev-1-14#6",
+   "docs/primitives__noul#2",
+   "docs/images#2",
+   "docs/demos#0",
+   "docs/primitives__box#2"
+  ],
+  "definitions": [],
+  "topics": [
+   "model version"
+  ],
+  "semantic": "on"
+ }
+]

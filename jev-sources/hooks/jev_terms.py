@@ -4,6 +4,7 @@ import re
 from datetime import datetime, timezone
 import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # this install's jev-sources folder; realpath, since hooks are often symlinked into ~/.claude/hooks
 
@@ -52,6 +53,8 @@ def source_read(name, inp):
 def strip_code(text):
     return re.sub(r"```.*?```|`[^`\n]*`", " ", text, flags=re.S)
 MARKER = "JEV-SOURCES:"
+# A brief that makes no claim about Jev may carry this line instead (the dispatch check allows it and logs it).
+OPTOUT = re.compile(r"^NO-JEV-CLAIMS:[ \t]*(\S.*)$", re.M)
 BRIEF = ("JEV-SOURCES: before any finding, run "
          f"`python3 {ROOT}/scripts/jev.py \"<the question, in your words>\" --docs-words \"<the same question in the docs' words>\"` "
          "(it routes the question twice) and read what it prints; quote verbatim, give path#heading, label reference rule, pattern, cookbook example, "
@@ -96,18 +99,13 @@ def data_dir():
 
 
 def private_dirs(path):
-    """Make path and every missing folder above it owner-only (os.makedirs gives its mode to the last folder only)."""
-    missing = []
-    p = os.path.abspath(path)
-    while not os.path.isdir(p):
-        missing.append(p)
-        p = os.path.dirname(p)
-    for d in reversed(missing):
-        try:
-            os.mkdir(d, 0o700)
-        except FileExistsError:
-            pass
-    os.chmod(path, 0o700)
+    """Make path and every missing folder above it owner-only: the client's own code (scripts/jev_client.py
+    _private_dirs), so the hooks' folders and the client's log folder are made one way."""
+    scripts = os.path.join(ROOT, "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import jev_client
+    jev_client._private_dirs(path)
 
 
 FIELD_CAP = 300
@@ -145,7 +143,7 @@ TOOLING = re.compile(r"route\.py|read\.py|refresh\.sh|build_index|topics\.json|s
                      r"\b(stop|dispatch|reminder|claim)[- ]hook|\bhooks?\b.{0,40}\b(fired|held|false alarm)", re.I)
 
 
-# Step 4.8 (2026-11-30), tuned on the firing set's development half. A snake-case jev_ name in code (jev_client,
+# Tuned (2026-11-30) on the firing set's development half. A snake-case jev_ name in code (jev_client,
 # jev_tagger) names Jev code; an all-caps setting (JEV_LOG) names this skill's tooling and doesn't count.
 JEV_ID = re.compile(r"\bjev_[a-z]\w*")
 # A repo chore (fix rounds 2 and 3): the message's main ask is a chore verb, and nothing else in it asks for work on
@@ -342,3 +340,20 @@ def is_path(w):
     if w[:1] in "~/." or w.count("/") > 1 or re.search(r"\.\w{1,5}$", w):
         return True
     return any(not x or x.islower() or re.search(r"[-_\d]", x) for x in w.split("/"))
+
+
+def dispatch_refusal(prompt):
+    """The dispatch check's shipped rule, one copy for jev-dispatch-check.py and the built rules' dispatch base
+    (firing._dispatch_refuses): (refuses, reason). It refuses a brief about Jev (a jev_ name in code counts) that
+    carries neither the JEV-SOURCES line nor a NO-JEV-CLAIMS line and is not a repo chore; otherwise the reason is
+    not_jev, allow, optout or chore, the decision the check logs."""
+    t = topic_text(prompt)
+    if not (JEV.search(t) or JEV_ID.search(t)):
+        return False, "not_jev"
+    if MARKER in prompt:
+        return False, "allow"
+    if OPTOUT.search(prompt):
+        return False, "optout"
+    if repo_chore(prompt):  # a CI, version-control or file-move chore that only mentions Jev (step 4.8)
+        return False, "chore"
+    return True, "refused"

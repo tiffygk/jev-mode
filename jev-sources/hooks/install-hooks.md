@@ -14,6 +14,8 @@ Five hooks go with the skill: a reminder and a dispatch check that keep Claude r
 - `jev-prompt-reminder.py` adds a reminder to route and read when a message mentions Jev, and passes on any new-page notice from `check_new.py`. It never blocks.
 - `jev-dispatch-check.py` refuses a subagent brief about Jev that lacks the `JEV-SOURCES:` line, and prints the line to add. A brief that makes no claim about Jev can carry `NO-JEV-CLAIMS: <why>` on its own line instead; each opt-out is logged.
 
+The hooks need the skill's `jev-sources/scripts/` folder beside `hooks/` (a copy install keeps both): their log folders and reminder state are made by `scripts/jev_client.py`.
+
 Each hook logs what it did to `~/.claude/hooks/<name>.log` (or `$JEV_HOOK_LOG_DIR`).
 
 A third hook, `jev-ledger.py`, keeps a record of which sections were routed and read. After each Bash command that runs `route.py`, `read.py` or `jev.py`, it appends one line to `<data>/logs/ledger/<hash of the session id>.jsonl`, with the time, session, folder, the event (`routed` or `read`) and the `path#heading` of each section. It stays on this machine, sends nothing, prints nothing and never blocks; `JEV_LOG=off` turns it off. The plugin install adds it. For a copy install, add it by hand to `~/.claude/settings.json` under `"hooks"`:
@@ -46,6 +48,7 @@ The reminder logs every decision, fire or skip, to `<data>/logs/reminder.jsonl`:
 
 - `JEV_LOG=off` turns these logs off.
 - `JEV_FIRE_RULE=<rule>` runs another rule from `hooks/firing.py`, for testing. An unknown name falls back to the default. The session state keeps at most 10 Jev words of 40 characters from each fire, so under `once_per_topic` or `combined` a repeat with more words than that fires again.
+- `JEV_FIRE_RULE` and `JEV_DISPATCH_RULE` each take `examples`, `intent-docs` or `intent-router` (the built rules; `JEV_FIRE_RULE` also takes the older rules above). `JEV_DISPATCH_RULE` is read by the dispatch check only: set, the rule decides which refused briefs are allowed anyway, and a brief the check allows is never touched. Each rule runs only where the hook's shipped rule acts (on the prompt hook where `skip_mentions`, the file's `intent_base`, fires; on the dispatch check where it refuses) and reads its cutoffs from `hooks/hook_cutoffs.json`; `intent-docs` and `intent-router` ask Jev and need `TYPESAFE_API_KEY`, `examples` asks Jev nothing. Unset, both hooks keep the shipped rule, and any Jev failure keeps its answer and logs one line to `<data>/logs/jev_fallback.jsonl`. `examples` falls back the same way, to the shipped rule with one line there, when its meaning model is missing (for example when `HF_HOME` points elsewhere). With `intent-docs` or `intent-router` on, the hook sends the first 2000 characters of the message (on the dispatch check, of the brief) to TypeSafe's API. Only email addresses and key-shaped strings are removed first; anything else in it, such as a password, a file path or code, is sent as written.
 - `python3 scripts/firing_report.py [--since YYYY-MM-DD]` reports prompts, fires and reasons per day.
 
 ## In Codex
