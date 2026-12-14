@@ -138,18 +138,32 @@ def _fallback(part, reason=None):
     return None
 
 
-def retrieval(group, model, today):
+def retrieval(group, model, today, log=True, routes=None, cut_ids=None):
     """The sections the back end prints, in its order, or None for today's list. group: the question and its
-    docs-words phrasing; today: today's route results for them (rerank-narrow's candidates)."""
+    docs-words phrasing; today: today's route results for them (rerank-narrow's candidates). log=False writes no
+    usage-log line; routes, when a list, gets each wide route call rerank scores (question, semantic, trace);
+    cut_ids, when a list, gets the ids of the candidates Jev cut, in routing order."""
     back = arm()
     q, dw = group[0], (group[1] if len(group) > 1 else None)
-    cut = rerank.load(back)[1]
     start = time.monotonic()
     try:
+        try:
+            cut = rerank.load(back)[1]
+        except (OSError, ValueError, KeyError):  # missing, damaged, or no entry for this part
+            if log:
+                usage_log.write("jev_fallback", reason="cutoffs file")
+            return _fallback(back, "cutoffs file")
         if back == "rerank-narrow":
             cands, forced = _merge(today)
         else:
-            cands, forced = _merge([R.route(p, model=model, wide=True) for p in group])
+            wide = []
+            for p in group:
+                res = R.route(p, model=model, wide=True, trace=True) if routes is not None else \
+                    R.route(p, model=model, wide=True)
+                wide.append(res)
+                if routes is not None:
+                    routes.append({"question": p, "semantic": res["semantic"], "trace": res["trace"]})
+            cands, forced = _merge(wide)
         rest = [s for s in cands.values() if s["id"] not in forced]
         sc = rerank.score(back, q, dw, rest, deadline_s=rerank.DEADLINE_S - (time.monotonic() - start))
         rids = dict(rerank.LAST["ids"])
@@ -161,9 +175,12 @@ def retrieval(group, model, today):
         kept, dropped, why = rerank.order(list(cands.values()), sc, cut[SLOT[back]], forced)
     except jev_client.Unavailable as e:  # the client logged the one fallback line
         return _fallback(back, e.reason)
-    if why:  # layer 2 bounds: the router's order, logged
-        usage_log.write("jev_fallback", reason=why)
+    if why:  # layer 2 bounds: the router's order, logged unless the caller turned logging off
+        if log:
+            usage_log.write("jev_fallback", reason=why)
         return _fallback(back, why)
+    if cut_ids is not None:
+        cut_ids.extend(s["id"] for s in dropped)
     for s in kept:
         outcome = "forced" if s["id"] in forced else "kept"
         jev_client.note(s["id"], rids.get(s["id"]), "needed", s["id"] not in forced,
@@ -181,7 +198,9 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
     With a switch that calls Jev on (setups.JEV), the back end picks and orders the sections (retrieval), and the
     result also gets December's bundle keys, path ("jev" when any Jev answer was used, else "no-jev"), jev_reason (why
     not, else None), jev_input_tokens and jev_unsure; with trace=True also trace["jev"] (one entry per answer a part
-    acted on) and trace["jev_calls"] (one record per request)."""
+    acted on), trace["jev_calls"] (one record per request) and trace["jev_routes"] (each wide route call rerank
+    scored, as in trace["calls"]). When the back end's picks print, coverage is built from what it kept for each
+    question, and each coverage entry also has "cut": the candidates Jev cut for that question."""
     jev_on = setups.jev_on()
     if jev_on:
         jev_client.start_run()
@@ -216,18 +235,22 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
     # a section the model in use is too old for goes after every applicable one, then by kind; with no model, none is demoted
     def too_new(s):
         return bool(s.get("needs_newer")) or (used_model is not None and not applicability.allowed(s, used_model))
-    picked = None
+    picked, jev_routes, cut_for = None, [], [[] for _ in groups]
     if jev_on:
         spans.append(len(routed))
         got = []
         for i, g in enumerate(groups):  # stop at the first fallback: the later questions would be paid for and unused
-            got.append(retrieval(g, model, routed[spans[i]:spans[i + 1]]))
+            got.append(retrieval(g, model, routed[spans[i]:spans[i + 1]], log=log,
+                                 routes=jev_routes if trace else None, cut_ids=cut_for[i]))
             if got[-1] is None:
                 break
         if all(p is not None for p in got):  # each --also question gets the main question's handling
             picked, ids = [], set()
             for p in got:
                 picked += [s for s in p if s["id"] not in ids and not ids.add(s["id"])]
+            # coverage follows the back end's picks: what it kept for each question is what that question reached
+            reached = [[s["id"] for s in p] for p in got]
+            full_for = [{s["id"] for s in p if s.get("depth", "READ FULL") == "READ FULL"} for p in got]
         else:  # one fell back: today's list prints, and no answer is used
             for e in jev_client.RUN["jev"]:
                 e["outcome"] = "fallback"
@@ -265,11 +288,16 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
         out["coverage"] = [{"q": g[0], "read": [i for i in ids if i in rd and i in ff], "planned": [i for i in ids if i in nr and i in ff],
                             "extract": [i for i in ids if i not in ff]}
                            for g, ids, ff in zip(groups, reached, full_for)]
+        if picked is not None:  # with the back end's picks, each question also lists what Jev cut for it
+            for c, cut in zip(out["coverage"], cut_for):
+                c["cut"] = list(cut)
     if trace:
         where = {i: "printed" for i in read_ids}
         where.update({s["id"]: "not_read" for s in not_read})
         where.update({s["id"]: "extract" for s in extract})
         out["trace"] = {"calls": calls, "cap": where}
+        if jev_on:
+            out["trace"]["jev_routes"] = jev_routes  # the wide route calls rerank scored; none for rerank-narrow
     if jev_on:
         run = jev_client.RUN
         used = any(e["outcome"] != "fallback" for e in run["jev"])
