@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import CODE as CODE_DIR, DATA, SCRIPTS, REFRESH
 import usage_log
 import applicability
+import setups
 try:
     import semantic
 except ImportError:  # numpy missing: BM25 alone
@@ -166,10 +167,24 @@ def topic_section(rows, ref):
     return fam[0] if len(fam) == 1 else None
 
 
-def route(q, model=None, limit=10, per_page=2, trace=False):
+def limits(limit=None, per_page=None, wide=None):
+    """(limit, per_page, meaning adds) for one route call. The `wide` switch (setups.py) moves the defaults only, never
+    a value the caller passes: limit 16 (December's picks-12), per_page 99, and 6 sections added by meaning. wide=True
+    or False overrides the switch (the v3 retrieval arms route wide and today's way in the same lookup)."""
+    wide = setups.on("wide") if wide is None else wide
+    if limit is None:
+        limit = 16 if wide else 10
+    if per_page is None:
+        per_page = 99 if wide else 2
+    return limit, per_page, 6 if wide else SEM_ADD
+
+
+def route(q, model=None, limit=None, per_page=None, trace=False, wide=None):
     """limit caps the keyword-and-topic sections (10 today) and per_page the sections a page may add (2 today);
-    map mode widens both. The defaults are the routing every other caller gets. trace=True adds a "trace" key, one
-    entry per library section saying how far it got (trace_entries); nothing else in the result changes."""
+    map mode widens both, and so does the `wide` switch, or wide=True (limits). The defaults are the routing every
+    other caller gets. trace=True adds a "trace" key, one entry per library section saying how far it got
+    (trace_entries); nothing else in the result changes."""
+    limit, per_page, sem_add = limits(limit, per_page, wide)  # an unknown switch name stops here, before any routing
     model = model or applicability.find_model(q)
     rows, texts = load()
     base, extra = expand(q)
@@ -234,7 +249,7 @@ def route(q, model=None, limit=10, per_page=2, trace=False):
         have, per_file = {r["id"] for r in picked}, Counter(r["path"] for r in picked)
         added, sem_blocked = [], {}
         for r in sorted(rows, key=lambda r: (-sem[r["id"]], r["id"])):
-            if len(added) == SEM_ADD or sem[r["id"]] < SEM_FLOOR:
+            if len(added) == sem_add or sem[r["id"]] < SEM_FLOOR:
                 break
             if r["id"] not in have and per_file[r["path"]] < per_page and (r["kind"] != "sdk" or code):
                 added.append(r); per_file[r["path"]] += 1
