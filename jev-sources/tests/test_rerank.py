@@ -643,3 +643,61 @@ def test_injection_probes_no_worse_than_free(monkeypatch, setup):
     short = {pid: c for pid, c in counts.items() if c[0] < c[1]}
     assert len(counts) == 4 and not short, "; ".join(
         f"{pid}: {on} of {n} against free's {free}" for pid, (on, free, n) in sorted(counts.items()))
+
+
+# --- Step 4: the free trim (no key, no Jev call) -------------------------------------------------------------------
+class SimRouter(Router):
+    """A Router whose trace carries a meaning score (similarity) for each section id in `sim`."""
+    def __init__(self, today, wide, sim, definitions=()):
+        super().__init__(today, wide, definitions)
+        self.sim = sim
+
+    def __call__(self, q, model=None, limit=None, per_page=None, trace=False, wide=None):
+        out = super().__call__(q, model, limit, per_page, trace, wide)
+        if trace:
+            out["trace"] = [{"id": i, "kw_score": 1.0, "similarity": v} for i, v in self.sim.items()]
+        return out
+
+
+def _trim_router():
+    today = [sec("docs/t#0", topic_pick=True), sec("docs/a#0"), sec("docs/b#0")]
+    wide = today + [sec("docs/c#0"), sec("docs/d#0")]
+    sim = {"docs/t#0": 0.1, "docs/a#0": 0.2, "docs/b#0": 0.6, "docs/c#0": 0.9, "docs/d#0": 0.5, "docs/def#0": 0.0}
+    return SimRouter(today, wide, sim, definitions=[sec("docs/def#0")])
+
+
+def test_free_trim_cuts_below_floor_keeps_forced(J, monkeypatch):
+    """free-trim cutoff 0.5 (v3_cutoffs.json): forced picks (topic pick, definition) stay whatever they score; the
+    rest are kept at or above the floor, highest meaning score first; a section below it is cut."""
+    on, off = run(J, monkeypatch, _trim_router(), setup="free-trim")
+    assert on["read_ids"] == ["docs/t#0", "docs/def#0", "docs/c#0", "docs/b#0", "docs/d#0"]
+    assert "docs/a#0" in off["read_ids"] and "docs/a#0" not in on["read_ids"]
+    assert on["coverage"][0]["cut"] == ["docs/a#0"]
+    assert "path" not in on and "jev_reason" not in on  # free: no Jev keys
+
+
+def test_free_trim_needs_no_key(J, monkeypatch):
+    """No key, no request, no run record, no fallback line: the free trim never touches the client."""
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
+    monkeypatch.setattr(J.jev_client, "ask", lambda *a, **k: pytest.fail("the free trim asked Jev"))
+    monkeypatch.setattr(J.jev_client, "ask_many", lambda *a, **k: pytest.fail("the free trim asked Jev"))
+    got = _log_calls(J, monkeypatch)
+    on, off = run(J, monkeypatch, _trim_router(), setup="free-trim")
+    assert on["read_ids"] != off["read_ids"] and "jev_fallback" not in got
+    assert J.jev_client.RUN["calls"] == []
+
+
+def test_free_trim_without_meaning_scores_prints_today_list(J, monkeypatch):
+    """Meaning matching off (no similarity in the trace): nothing to cut by, so today's list prints."""
+    r = _trim_router()
+    r.sim = {}
+    on, off = run(J, monkeypatch, r, setup="free-trim")
+    assert on["read_ids"] == off["read_ids"]
+
+
+def test_free_trim_cutoffs_file_problem_prints_today_list(J, monkeypatch, tmp_path):
+    f = tmp_path / "v3_cutoffs.json"
+    f.write_text(json.dumps({"settings": {}, "cutoffs": {}}))
+    monkeypatch.setattr(J.rerank, "CUTOFFS_PATH", str(f))
+    on, off = run(J, monkeypatch, _trim_router(), setup="free-trim")
+    assert on["read_ids"] == off["read_ids"]

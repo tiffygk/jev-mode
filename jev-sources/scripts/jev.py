@@ -131,6 +131,32 @@ def _merge(results):
     return cands, forced
 
 
+def _free_trim(group, model, log, cut_ids):
+    """The free trim's sections (forced picks first, then the wide list cut at the free_trim cutoff, best meaning
+    score first), or None for today's list: no cutoffs entry, or no meaning scores. It asks Jev nothing."""
+    try:
+        cut = rerank.load("free-trim")[1]["free_trim"]
+    except (OSError, ValueError, KeyError):
+        if log:
+            usage_log.write("jev_fallback", reason="cutoffs file")
+        return None
+    results = [R.route(p, model=model, wide=True, trace=True) for p in group]
+    cands, forced = _merge(results)
+    sem = {}
+    for res in results:
+        for e in res["trace"]:
+            if e.get("similarity") is not None:
+                sem[e["id"]] = max(sem.get(e["id"], -1.0), e["similarity"])
+    if not sem:  # meaning scores off: nothing to cut by
+        return None
+    rest = [s for s in cands.values() if s["id"] not in forced]
+    kept = rerank.free_trim(rest, sem, cut)
+    if cut_ids is not None:
+        keep = {s["id"] for s in kept}
+        cut_ids.extend(s["id"] for s in rest if s["id"] not in keep)
+    return [s for s in cands.values() if s["id"] in forced] + kept
+
+
 def _fallback(part, reason=None):
     jev_client.note(None, None, part, False, None, "fallback")
     if reason:
@@ -144,6 +170,8 @@ def retrieval(group, model, today, log=True, routes=None, cut_ids=None):
     usage-log line; routes, when a list, gets each wide route call rerank scores (question, semantic, trace);
     cut_ids, when a list, gets the ids of the candidates Jev cut, in routing order."""
     back = arm()
+    if back is None and setups.on("free-trim"):
+        return _free_trim(group, model, log, cut_ids)
     q, dw = group[0], (group[1] if len(group) > 1 else None)
     start = time.monotonic()
     try:
@@ -236,7 +264,7 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
     def too_new(s):
         return bool(s.get("needs_newer")) or (used_model is not None and not applicability.allowed(s, used_model))
     picked, jev_routes, cut_for = None, [], [[] for _ in groups]
-    if jev_on:
+    if jev_on or setups.on("free-trim"):
         spans.append(len(routed))
         got = []
         for i, g in enumerate(groups):  # stop at the first fallback: the later questions would be paid for and unused
@@ -251,7 +279,7 @@ def bundle(questions, model=None, cap=CAP, log=True, coverage=True, trace=False)
             # coverage follows the back end's picks: what it kept for each question is what that question reached
             reached = [[s["id"] for s in p] for p in got]
             full_for = [{s["id"] for s in p if s.get("depth", "READ FULL") == "READ FULL"} for p in got]
-        else:  # one fell back: today's list prints, and no answer is used
+        elif jev_on:  # one fell back: today's list prints, and no answer is used
             for e in jev_client.RUN["jev"]:
                 e["outcome"] = "fallback"
     if picked is not None:

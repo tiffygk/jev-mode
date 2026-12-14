@@ -277,6 +277,12 @@ def order(sections: list, scores: dict, cutoff: float, forced: set, contradicts_
     return first + above + [dict(s, jev_label="contradicts") for s in contra], cut, None
 
 
+def free_trim(sections: list, sem: dict, floor: float) -> list:
+    """The free trim: the sections whose meaning score is at or above floor, highest first (router order on ties).
+    A section with no score is cut."""
+    return sorted((s for s in sections if sem.get(s["id"], -1.0) >= floor), key=lambda s: -sem[s["id"]])
+
+
 # --- freeze_hash interface (plan Task 2 Interfaces) ------------------------------------------------------------
 def _names(part, settings):
     if part == "free-trim":
