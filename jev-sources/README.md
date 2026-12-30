@@ -1,6 +1,6 @@
 # Jev Sources
 
-Hate when your coding harness hallucinates Jev functionality or implements Jev from memory? Want to avoid a research agent getting called every session? Jev Sources (updated for 1.14) matches your question by keywords and meaning. Only the most relevant TypeSafe documentation sections land in your coding harness's context.
+Hate when your coding harness hallucinates Jev functionality or implements Jev from memory? Want to avoid a research agent getting called every session? Jev Sources (updated for 1.16) matches your question by keywords and meaning. Only the most relevant TypeSafe documentation sections land in your coding harness's context.
 
 It answers Jev questions from TypeSafe's official docs, cookbooks, patterns and blog posts. It never calls Jev: your coding agent's Claude or Codex model does the reading, so no TypeSafe key is needed. On 109 requests never used in tuning, it handed over 81% of the facts each needed, on average.
 
